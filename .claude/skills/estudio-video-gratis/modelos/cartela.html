@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Modelo de cartela do estudio-video-gratis. Os campos $tema, $layout, $orientacao e
+     $conteudo são preenchidos pelo estudio.py. As medidas usam vmin para servir em 16:9 e 9:16. -->
+<style>
+$fontes
+:root { $tema; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; }
+body {
+  background:
+    radial-gradient(120vmax 90vmax at 12% 8%, var(--fundo2) 0%, transparent 60%),
+    radial-gradient(90vmax 70vmax at 100% 110%, color-mix(in srgb, var(--destaque) 14%, transparent) 0%, transparent 55%),
+    var(--fundo);
+  color: var(--texto);
+  font-family: 'Outfit', 'Inter', 'Work Sans', 'Helvetica Neue', Arial, sans-serif;
+  display: flex; align-items: center;
+  padding: 0 9vmin;
+  -webkit-font-smoothing: antialiased;
+}
+body::after { /* vinheta suave */
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(closest-side, transparent 65%, rgba(0,0,0,.35) 100%);
+}
+body.vertical { padding: 13vh 8vmin 26vh; align-items: center; }
+.caixa { width: 100%; max-width: 150vmin; position: relative; z-index: 1; }
+.vertical .caixa { text-align: left; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 1.6vmin;
+  color: var(--destaque); font-weight: 800; letter-spacing: .18em; text-transform: uppercase;
+  font-size: 3.1vmin; margin-bottom: 3vmin;
+}
+.kicker::before { content: ""; width: 5vmin; height: .7vmin; background: var(--destaque); display: inline-block; }
+.titulo {
+  font-weight: 800; font-size: 9.2vmin; line-height: 1.02; letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.titulo.pequeno { font-size: 6.4vmin; margin-bottom: 3.5vmin; }
+.texto { margin-top: 3.2vmin; font-size: 4vmin; line-height: 1.3; color: var(--suave); font-weight: 400; text-wrap: pretty; max-width: 120vmin; }
+.numero {
+  font-family: 'Big Shoulders', 'Outfit', 'Inter', sans-serif; font-weight: 800;
+  font-size: 27vmin; line-height: .9; letter-spacing: -.01em; color: var(--destaque);
+}
+.rotulo { margin-top: 2.6vmin; font-size: 4.6vmin; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+.aspas { font-family: 'Young Serif', 'Lora', Georgia, serif; color: var(--destaque); font-size: 24vmin; line-height: .6; height: 11vmin; }
+.citacao { font-family: 'Lora', 'Young Serif', Georgia, serif; font-style: italic; font-size: 6.2vmin; line-height: 1.25; text-wrap: balance; }
+.autor { margin-top: 3.4vmin; color: var(--suave); font-size: 3.2vmin; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+.itens { list-style: none; display: grid; gap: 2.4vmin; }
+.itens li { font-size: 4.5vmin; line-height: 1.25; padding-left: 5vmin; position: relative; text-wrap: pretty; }
+.itens li::before { content: ""; position: absolute; left: 0; top: .5em; width: 2vmin; height: 2vmin; background: var(--destaque); }
+.barra { width: 14vmin; height: .9vmin; background: var(--destaque); margin: 1vmin 0 3.5vmin; }
+.layout-capitulo .titulo { font-size: 10.5vmin; }
+/* Shorts: tudo maior, a tela do celular é pequena */
+.vertical .kicker { font-size: 4vmin; }
+.vertical .titulo { font-size: 10vmin; }
+.vertical .titulo.pequeno { font-size: 8.4vmin; }
+.vertical .texto { font-size: 5.2vmin; }
+.vertical .numero { font-size: 21vmin; }
+.vertical .rotulo { font-size: 6vmin; }
+.vertical .citacao { font-size: 7vmin; }
+.vertical .autor { font-size: 4vmin; }
+.vertical .itens li { font-size: 6vmin; padding-left: 6vmin; }
+.vertical .itens li::before { width: 2.6vmin; height: 2.6vmin; }
+</style>
+</head>
+<body class="$orientacao layout-$layout">
+  <div class="caixa">
+    $conteudo
+  </div>
+</body>
+</html>

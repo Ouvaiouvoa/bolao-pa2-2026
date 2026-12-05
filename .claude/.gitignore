@@ -1,0 +1,4 @@
+# Arquivos gerados ao rodar os scripts das skills
+__pycache__/
+*.pyc
+.estudio/

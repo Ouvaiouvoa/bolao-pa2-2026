@@ -1,0 +1,38 @@
+{
+  "titulo": "Exemplo: a padaria que virou rede",
+  "formatos": ["16:9", "9:16"],
+  "voz": { "motor": "auto", "voz": "pt-BR-AntonioNeural", "velocidade": 1.0 },
+  "tema": "escuro",
+  "musica": { "arquivo": "midia/trilha.mp3", "volume": 0.12 },
+  "legendas": { "queimar": true, "estilo": "auto" },
+  "pausa_entre_cenas": 0.35,
+  "cenas": [
+    {
+      "capitulo": "O começo",
+      "narracao": "Em 1998, uma padaria de bairro tinha só quatro funcionários e um forno emprestado.",
+      "visual": { "tipo": "cartela", "layout": "numero", "numero": "1998", "texto": "uma padaria de bairro, quatro funcionários" }
+    },
+    {
+      "narracao": "O dono acordava às três da manhã e anotava tudo num caderno: o que vendia, o que sobrava, o que o cliente pedia.",
+      "visual": { "tipo": "imagem", "arquivo": "midia/foto.jpg", "movimento": "zoom-in" }
+    },
+    {
+      "capitulo": "A virada",
+      "narracao": "Foi esse caderno que mostrou a virada: metade do faturamento vinha de um único produto.",
+      "visual": { "tipo": "video", "arquivo": "midia/broll.mp4", "inicio": 0.5 }
+    },
+    {
+      "narracao": "Em três anos, as vendas daquele produto triplicaram.",
+      "visual": { "tipo": "html", "arquivo": "cenas/grafico.html" }
+    },
+    {
+      "capitulo": "A lição",
+      "narracao": "A lição ficou em três pontos simples.",
+      "visual": { "tipo": "cartela", "layout": "lista", "titulo": "A lição", "itens": ["Medir antes de mudar", "Cortar o que não vende", "Dobrar a aposta no que funciona"] }
+    },
+    {
+      "narracao": "Como ele mesmo dizia: o caderno sabia mais do que eu.",
+      "visual": { "tipo": "cartela", "layout": "citacao", "titulo": "O caderno sabia mais do que eu.", "texto": "fundador (personagem fictício)" }
+    }
+  ]
+}
