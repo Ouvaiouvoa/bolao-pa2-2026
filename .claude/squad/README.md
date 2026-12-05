@@ -6,8 +6,8 @@ Seis membros, sete skills. Tudo grátis. Dois membros dependiam de API paga ou d
 funciona na nuvem, e por isso ganharam réplicas grátis em português: `encolher-contexto` (no lugar
 do proxy do Headroom) e `ultimos-30-dias` (no lugar do Last 30 Days).
 
-As estrelas abaixo são aproximadas: vieram de buscas na web em dezembro de 2026, porque o GitHub
-não estava acessível desta sessão. Confira o número atual na página de cada projeto.
+As estrelas abaixo são as do GitHub em 05/12/2026 (busca da API do GitHub). Confira o número atual
+na página de cada projeto.
 
 ## Instalação rápida
 
@@ -42,7 +42,7 @@ Pesados, instale à mão só se precisar (para o REA):
 
 **Papel:** descobre como qualquer app foi feito de verdade.
 
-- **Projeto:** [morluto/rea](https://github.com/morluto/rea), MIT, cerca de 446 mil estrelas
+- **Projeto:** [morluto/rea](https://github.com/morluto/rea), MIT, 490 mil estrelas
   (número visto numa busca; pode estar inflado ou desatualizado).
 - **O que é:** um servidor MCP e um CLI que deixam o agente abrir apps sem código-fonte (Electron,
   JavaScript empacotado, .NET, APK, PyInstaller, binários nativos, sites) e devolvem evidências:
@@ -62,7 +62,7 @@ Pesados, instale à mão só se precisar (para o REA):
 **Papel:** transforma seus arquivos num mapa que dá pra perguntar.
 
 - **Projeto:** [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify), Apache-2.0
-  (partes antigas sob MIT), cerca de 134 mil estrelas (out/2026).
+  (partes antigas sob MIT), 157 mil estrelas.
 - **O que é:** monta um grafo de conhecimento de uma pasta (código, docs, PDFs, imagens) com
   comunidades, nós centrais e um relatório `GRAPH_REPORT.md`, e responde perguntas pelo grafo.
 - **O que foi copiado:** a skill `graphify` com as 8 referências, `LICENSE`, `LICENSE-MIT` e `NOTICE`.
@@ -81,7 +81,7 @@ Pesados, instale à mão só se precisar (para o REA):
 **Papel:** lê X, Reddit e YouTube pro Claude.
 
 - **Projeto:** [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach), MIT,
-  cerca de 114 mil estrelas (nov/2026).
+  117 mil estrelas.
 - **O que é:** um CLI (`agent-reach`) só de leitura que busca e lê conteúdo de plataformas e
   devolve JSON: legendas do YouTube, repositórios e issues do GitHub, páginas web, Reddit, X, etc.
 - **O que foi copiado:** a skill em inglês (`SKILL_en.md`) com a tabela de canais preenchida para a
@@ -111,7 +111,7 @@ Pesados, instale à mão só se precisar (para o REA):
 **Papel:** acha vagas, dá nota e adapta o seu currículo.
 
 - **Projeto:** [career-ops-hq/career-ops](https://github.com/career-ops-hq/career-ops) (antes
-  `santifer/career-ops`), MIT, cerca de 68 a 73 mil estrelas (meados de 2026). O nome "career-ops"
+  `santifer/career-ops`), MIT, 87 mil estrelas. O nome "career-ops"
   tem política de marca (`TRADEMARK.md`, copiado junto): aqui ele é usado só para dar crédito.
 - **O que é:** um sistema local de busca de emprego: varre portais (Greenhouse, Lever, Ashby, Gupy
   e outros) com Playwright, avalia cada vaga num relatório A-H com nota de 1 a 5, gera CV em PDF
@@ -136,7 +136,7 @@ Pesados, instale à mão só se precisar (para o REA):
 **Papel:** encolhe arquivos grandes antes do Claude abrir.
 
 - **Projeto:** [headroomlabs-ai/headroom](https://github.com/headroomlabs-ai/headroom),
-  Apache-2.0 (estrelas: não encontrei um número confiável).
+  Apache-2.0, 82 mil estrelas.
 - **O que é:** uma camada de compressão de contexto para LLMs. O uso principal é um **proxy local**
   por onde passam as chamadas do agente, o que exige trocar a URL base do cliente: impossível numa
   sessão do Claude Code na nuvem.
@@ -159,7 +159,7 @@ Pesados, instale à mão só se precisar (para o REA):
 **Papel:** resume um mês de posts sobre qualquer tema.
 
 - **Projeto:** [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill), MIT,
-  cerca de 64 mil estrelas (out/2026).
+  81 mil estrelas.
 - **Por que não foi copiado:** o original é um motor Python de ~20 MB, com assistente de primeira
   execução que oferece cadastro em API paga (ScrapeCreators) e leitura de cookies do navegador, e
   as fontes principais (X, TikTok, Instagram) dependem de chaves (ScrapeCreators, xAI, OpenAI,
