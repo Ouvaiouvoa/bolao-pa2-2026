@@ -51,7 +51,7 @@ mesmos commits copiados para este branch. Nenhum alvo pede chave ou cartão.
   O script `search.py` (Python puro, sem dependências) monta um sistema de design completo para o
   produto descrito.
 - **Repositório:** [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
-  (MIT). Estrelas: não consultadas (a API do GitHub estava bloqueada nesta sessão).
+  (MIT). 159 mil estrelas no GitHub (05/12/2026).
 - **O que veio:** as skills `ui-ux-pro-max` (SKILL.md, referências, scripts e todos os CSV/JSON que a
   busca usa) e `design-system` (arquitetura de tokens, `generate-tokens.cjs`, `validate-tokens.cjs`,
   busca de slides). Ficaram de fora os testes e as skills `design`, `banner-design`, `brand`,
@@ -71,7 +71,7 @@ mesmos commits copiados para este branch. Nenhum alvo pede chave ou cartão.
   1440, 1024, 768 e 390 px. Tem um linter de texto (`copy-lint.mjs`), um verificador visual
   (`consistency.mjs`) e um portão final (`gate.mjs`) que só libera quando não sobra falha.
 - **Repositório:** [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT).
-  Estrelas: não consultadas.
+  126 mil estrelas no GitHub (05/12/2026).
 - **O que veio:** a skill inteira (SKILL.md, 22 referências, 10 scripts, o kit `assets/` com
   `system.css`, `starter.html`, componentes, diagramas, efeitos, momentos, cenas e a biblioteca de
   paletas e fontes). Para o branch ficar leve, as 151 imagens raster (~27 MB) não entram no git:
@@ -95,7 +95,7 @@ mesmos commits copiados para este branch. Nenhum alvo pede chave ou cartão.
   `live`, `generate`, `craft`) e um detector determinístico com 62 regras que acha os vícios
   visuais de IA (fonte batida, brilho colorido em fundo escuro, texto miúdo, contraste baixo etc.).
 - **Repositório:** [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0, com
-  NOTICE). Estrelas: não consultadas.
+  NOTICE). 122 mil estrelas no GitHub (05/12/2026).
 - **O que veio:** o build oficial para projeto Claude Code (`.claude/skills/impeccable`: SKILL.md, 50
   referências, lançador do motor, índice de fontes), os 5 agentes `impeccable-*` (revisor final,
   revisor de movimento, documentador, produtor de assets, aplicador de edições do modo live) e 4
@@ -118,7 +118,7 @@ mesmos commits copiados para este branch. Nenhum alvo pede chave ou cartão.
   linha do tempo e cascata. Também faz páginas explicativas de uma página, histórias animadas,
   explicação de PR (`archify-pr`) e diagnóstico de arquitetura de um repositório.
 - **Repositório:** [tt-a1i/archify](https://github.com/tt-a1i/archify) (Apache-2.0, partes antigas
-  MIT, com NOTICE). Estrelas: não consultadas.
+  MIT, com NOTICE). 104 mil estrelas no GitHub (05/12/2026).
 - **O que veio:** as skills `archify` (CLI `bin/archify.mjs`, renderizadores, esquemas, exemplos,
   referências, explainer, story) e `archify-pr`. O módulo opcional `modules/code-analysis` (17 MB,
   quase tudo um TypeScript embutido) não entra no git: `instalar.sh archify` o baixa do mesmo commit.
@@ -136,7 +136,7 @@ mesmos commits copiados para este branch. Nenhum alvo pede chave ou cartão.
   Vite) mostra o mapa clicável; os outros comandos respondem perguntas, explicam um arquivo, analisam
   um diff, extraem o domínio de negócio e escrevem um guia de onboarding.
 - **Repositório:** [Egonex-AI/Understand-Anything](https://github.com/Egonex-AI/Understand-Anything)
-  (MIT). Estrelas: não consultadas.
+  (MIT). 96 mil estrelas no GitHub (05/12/2026).
 - **O que veio:** os SKILL.md de `understand`, `understand-chat`, `understand-dashboard`,
   `understand-diff`, `understand-domain`, `understand-explain` e `understand-onboard`, e 10 agentes
   (`project-scanner`, `file-analyzer`, `architecture-analyzer`, `tour-builder`, `graph-reviewer` etc.).
@@ -158,7 +158,7 @@ mesmos commits copiados para este branch. Nenhum alvo pede chave ou cartão.
   do usuário, Sankey, treemap, mapa de calor e muitos outros). Redesenha arquivos Mermaid, draw.io,
   Excalidraw e PlantUML e exporta SVG, PNG e PDF.
 - **Repositório:** [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)
-  (MIT). Estrelas: não consultadas.
+  (MIT). 79 mil estrelas no GitHub (05/12/2026).
 - **O que veio:** a skill `diagram-design` inteira (referências por tipo, exemplos, modelos, scripts
   de checagem e exportação) e 7 comandos: `/export-diagram`, `/import-mermaid`, `/import-drawio`,
   `/import-excalidraw`, `/import-plantuml`, `/diagram-doctor` e `/diagram-profile` (os dois últimos
