@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# gsd-sdk (versão do squad): substituto offline e grátis do CLI `gsd-sdk` do GSD.
+#
+# Os workflows do GSD chamam `gsd-sdk query <verbo> ...`. O SDK oficial vem no pacote npm
+# `get-shit-done-cc`, que o instalador do squad instala (`bash .claude/squad/instalar.sh gsd`).
+# Quando o npm não está disponível, este shim faz o mesmo caminho de fallback que o próprio SDK usa:
+# converte o verbo pontuado (ex.: `state.update`) em argumentos do `gsd-tools.cjs` vendorizado
+# (`state update`). Alguns verbos só existem no SDK (ex.: `phase.list-plans`); para esses, instale o SDK.
+set -euo pipefail
+aqui="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+tools="$aqui/gsd-tools.cjs"
+
+if [ "${1:-}" = "query" ]; then
+  shift
+fi
+if [ $# -eq 0 ] || [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+  echo "gsd-sdk (shim do squad) -> node $tools <comando> [args]"
+  exec node "$tools" --help
+fi
+
+verbo="$1"
+shift
+IFS='.' read -r -a partes <<< "$verbo"
+exec node "$tools" "${partes[@]}" "$@"
