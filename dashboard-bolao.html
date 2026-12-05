@@ -3233,14 +3233,14 @@ function copiarMsgProximoJogo(tipo) {
     const j1 = calcPontos(d.palpite_g3, g3.a, g3.b);
     const j2 = calcPontos(d.palpite_g4, g4.a, g4.b);
     const j3 = g5.a !== null ? calcPontos(d.palpite_g5, g5.a, g5.b) : 0;
-    const j2 = calcPontos(d.palpite_g4, g4.a, g4.b);
-    if (!mapa[d.loja]) mapa[d.loja] = { nome: d.nome, loja: d.loja, j1: 0, j2: 0 };
+    if (!mapa[d.loja]) mapa[d.loja] = { nome: d.nome, loja: d.loja, j1: 0, j2: 0, j3: 0 };
     if (j1 > mapa[d.loja].j1) mapa[d.loja].j1 = j1;
     if (j2 > mapa[d.loja].j2) mapa[d.loja].j2 = j2;
+    if (j3 > mapa[d.loja].j3) mapa[d.loja].j3 = j3;
   });
   const ranking = Object.values(mapa)
-    .map(p => ({ ...p, total: p.j1 + p.j2 }))
-    .sort((a, b) => b.total - a.total || b.j2 - a.j2);
+    .map(p => ({ ...p, total: p.j1 + p.j2 + p.j3 }))
+    .sort((a, b) => b.total - a.total || b.j3 - a.j3 || b.j2 - a.j2 || b.j1 - a.j1);
 
   // Situação de palpites
   const sorted = [...LOJAS_PA2]
@@ -3267,7 +3267,7 @@ function copiarMsgProximoJogo(tipo) {
   if (tipo === 'geral') {
     const top5 = ranking.slice(0, 5);
     const emos = ['🥇','🥈','🥉','4️⃣','5️⃣'];
-    const rankTxt = top5.map((p,i) => `${emos[i]} ${(p.nome||p.loja).split(' ')[0]} (${p.loja}) — *${p.total}pts* _(J1:${p.j1} J2:${p.j2})_`).join('\n');
+    const rankTxt = top5.map((p,i) => `${emos[i]} ${(p.nome||p.loja).split(' ')[0]} (${p.loja}) — *${p.total}pts* _(J1:${p.j1} J2:${p.j2} J3:${p.j3})_`).join('\n');
 
     const palTxt = comDir.map(l => {
       const k = kpiLojas[l];
@@ -3288,7 +3288,7 @@ ${urgencia}
 🕑 ${PROXIMO_JOGO.dataStr} · Faltam ${tempoStr}
 ${fechStr}
 
-🏆 *RANKING PARCIAL (J1+J2)*
+🏆 *RANKING PARCIAL (J1+J2+J3)*
 ${rankTxt}
 
 📊 *SITUAÇÃO ATUAL DE PALPITES — MTD de hoje*
