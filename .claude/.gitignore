@@ -1,0 +1,15 @@
+# Arquivos que .claude/squad/instalar.sh baixa de graça e que não entram no git
+# (assim o branch fica leve e o instalador pode rodar de novo sem sujar o repositório).
+
+# Taste: fotos e imagens do kit (alvo "taste")
+/skills/design-taste-frontend/**/*.jpg
+/skills/design-taste-frontend/**/*.jpeg
+/skills/design-taste-frontend/**/*.webp
+/skills/design-taste-frontend/**/*.png
+/skills/design-taste-frontend/.imagens-ok
+
+# Archify: módulo opcional de análise de código (alvo "archify")
+/skills/archify/modules/
+
+# Python
+__pycache__/
