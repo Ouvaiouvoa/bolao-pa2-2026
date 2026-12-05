@@ -25,8 +25,8 @@ bash .claude/squad/instalar.sh status      # o que já está pronto
 
 O log fica em `~/.cache/squad-conteudo/instalar.log`. Pode rodar de novo quantas vezes quiser.
 
-Estrelas no GitHub: esta sessão não tinha acesso à API do GitHub para consultar o número atual.
-Veja na página de cada repositório.
+Estrelas no GitHub em 05/12/2026: Skills by Anthropic 205 mil, HyperFrames 96 mil, OpenMontage 86 mil,
+PPT Master 83 mil, Humanizer 77 mil, Marketing Skills 64 mil.
 
 ---
 
