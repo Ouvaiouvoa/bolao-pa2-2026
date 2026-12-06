@@ -1,0 +1,577 @@
+<title>Cortador Roda Sem Você</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for one creator, on the phone
+   IDEA a pocket edit bay: the 9:16 frame is the work surface, the timeline is the film strip
+   PICTURE the live 1080x1920 cut, redrawn every frame with hook, captions, watermark and end card
+   COLOUR cobalt #2A45D6 band and buttons, white panels on a pale sky ground; ink #0F1640 at night
+   TYPE Nunito 900 for titles and numbers, Nunito 400/600 for text, Caveat only inside the video
+   LAYOUT laptop: frame left (sticky), controls right; phone: frame sticky on top, tabs and panels below */
+:root{--bg:#EEF2FF;--panel:#FFFFFF;--ink:#0F1640;--muted:#4A5385;--line:#D3DAF6;--cob:#2A45D6;--cobtxt:#2A45D6;--sky:#DDE4FF;--warn:#B3261E;--warnbg:#FDECEA;--ok:#0F6B3A;--okbg:#E5F5EC;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1033;--panel:#121A48;--ink:#EEF1FF;--muted:#A9B3E6;--line:#2A3474;--cobtxt:#9DB0FF;--sky:#2A3474;--warn:#FFB4AB;--warnbg:#3A1512;--ok:#8EE3B0;--okbg:#10301F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A1033;--panel:#121A48;--ink:#EEF1FF;--muted:#A9B3E6;--line:#2A3474;--cobtxt:#9DB0FF;--sky:#2A3474;--warn:#FFB4AB;--warnbg:#3A1512;--ok:#8EE3B0;--okbg:#10301F;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--cob);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:16px;display:flex;align-items:center;gap:14px}
+header svg{width:44px;height:44px;flex:none}
+h1{font-weight:900;font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0}
+header p{margin:2px 0 0;font-size:15px;opacity:.9}
+main{display:grid;gap:20px;padding-block:18px 48px;max-width:1240px;margin:0 auto}
+@media(min-width:900px){main{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start}.stage{position:sticky;top:12px}}
+.stage{display:grid;gap:10px}
+.frame{position:relative;margin:0 auto;height:min(64svh,780px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#2A45D6;box-shadow:0 1px 0 var(--line)}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+@media(max-width:899px){.stage{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:10px;padding-bottom:8px;border-bottom:1px solid var(--line);grid-template-columns:auto minmax(0,1fr);column-gap:14px}.frame{height:min(36svh,340px);margin:0}.transport{flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}.transport .zoomt{margin-left:0}.track,.tl-legend{grid-column:1/-1}.clock small{display:block}}
+.transport{display:flex;align-items:center;gap:10px}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--cob);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.play svg{width:20px;height:20px}
+.clock{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock small{font-weight:600;color:var(--muted);font-size:14px}
+.zoomt{margin-left:auto}
+.track{position:relative;height:46px;border-radius:10px;background:var(--panel);border:1px solid var(--line);overflow:hidden;touch-action:none;cursor:pointer;user-select:none}
+.track .ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 23px,var(--line) 23px 24px);opacity:.8}
+.rail{position:absolute;top:0;bottom:0;left:22px;right:22px}
+.sel{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--cob) 22%,transparent);border-top:3px solid var(--cob);border-bottom:3px solid var(--cob)}
+.hd{position:absolute;top:0;bottom:0;width:22px;background:var(--cob);display:grid;place-items:center;cursor:ew-resize}
+.hd::after{content:"";width:4px;height:18px;border-radius:2px;background:#fff}
+.hd[data-h=a]{border-radius:8px 0 0 8px;transform:translateX(-100%)}
+.hd[data-h=b]{border-radius:0 8px 8px 0}
+.ph{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);pointer-events:none}
+.tl-legend{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.tabs button{scroll-snap-align:start;flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:800 15px Nunito,system-ui,sans-serif;border-radius:999px;padding:10px 16px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--cob);border-color:var(--cob);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:16px}
+.panel h2{font-weight:900;font-size:22px;letter-spacing:-.01em;margin:0;line-height:1.15}
+.hint{color:var(--muted);font-size:14px;margin:0}
+label.f{display:grid;gap:6px;font-weight:800;font-size:15px}
+input[type=text],input[type=number],textarea{font:16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:120px;resize:vertical;line-height:1.45}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--cob) 55%,transparent);outline-offset:2px}
+.btn{font:800 16px Nunito,system-ui,sans-serif;border-radius:12px;padding:12px 18px;min-height:48px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--cob);border-color:var(--cob);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{font-size:14px;padding:8px 12px;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.trim{display:grid;grid-template-columns:auto minmax(0,7.5em) repeat(3,auto);gap:8px;align-items:center}
+.trim b{font-weight:800}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{font:800 14px Nunito,system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 6px;min-height:48px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--cob);color:#fff;border-color:var(--cob)}
+.rng{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-weight:800;font-size:15px}
+.rng output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--cob);height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:800 15px Nunito,system-ui,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;min-height:40px;cursor:pointer}
+.chips button[aria-pressed=true]{background:#fff;color:#2A45D6;border-color:#2A45D6;box-shadow:inset 0 0 0 2px #2A45D6}
+.lines{display:grid;gap:8px}
+.ln{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:8px;align-items:center}
+.ln input{padding:8px 10px}
+.ln .t{font-variant-numeric:tabular-nums}
+.check{display:flex;gap:10px;align-items:center;font-weight:800;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--cob)}
+.note{border-radius:12px;padding:12px 14px;font-size:15px;margin:0}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.note.ok{background:var(--okbg);color:var(--ok)}
+.bar{height:12px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--cob)}
+.out video{width:min(100%,280px);aspect-ratio:9/16;border-radius:12px;background:#000;display:block}
+pre.cap{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Nunito,system-ui,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}
+.file{display:grid;gap:4px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.meta{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.sample{font-size:14px;color:var(--muted);margin:0}
+@media(max-width:420px){.trim{grid-template-columns:auto minmax(0,1fr) auto auto;}.trim .here{grid-column:2/-1}}
+</style>
+
+<header class="gut">
+  <svg viewBox="0 0 800 800" aria-hidden="true"><circle cx="400" cy="400" r="400" fill="#1B2EA0"/><path d="M528.6 246.8A200 200 0 1 1 365.3 203" fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round"/><path d="M434.3 190.8L368.2 265.5L346.6 143.3Z" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round"/><circle cx="400" cy="400" r="46" fill="#fff"/></svg>
+  <div><h1>Cortador</h1><p>Do vídeo longo do canal ao Reel e ao Short, com a marca do Roda Sem Você.</p></div>
+</header>
+
+<main class="gut">
+  <section class="stage" aria-label="Prévia do corte">
+    <div class="frame"><canvas id="cv" width="1080" height="1920" aria-label="Prévia 9:16 do corte"></canvas></div>
+    <div class="transport">
+      <button class="play" id="play" aria-label="Tocar o corte"><svg viewBox="0 0 20 20"><path id="playIcon" d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>
+      <div class="clock"><span id="tNow">00:00.0</span> <small>de <span id="tDur">00:00.0</span> no corte</small></div>
+      <button class="btn sm zoomt" id="zoomTl" aria-pressed="false">Aproximar</button>
+    </div>
+    <div class="track" id="track" aria-label="Linha do tempo: arraste as alças para marcar início e fim">
+      <div class="ticks"></div>
+      <div class="rail" id="rail">
+        <div class="sel" id="sel"></div>
+        <div class="hd" data-h="a" id="ha" role="slider" aria-label="Início do corte"></div>
+        <div class="hd" data-h="b" id="hb" role="slider" aria-label="Fim do corte"></div>
+        <div class="ph" id="ph"></div>
+      </div>
+    </div>
+    <div class="tl-legend"><span id="v0">00:00</span><span id="vInfo"></span><span id="v1">10:00</span></div>
+  </section>
+
+  <section class="controls" style="display:grid;gap:12px">
+    <p class="sample" id="sampleNote">Exemplo com imagem de teste: abra um vídeo do canal na aba Corte.</p>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-p="corte" aria-selected="true">Corte</button>
+      <button role="tab" data-p="enq">Enquadrar</button>
+      <button role="tab" data-p="gancho">Gancho</button>
+      <button role="tab" data-p="leg">Legendas</button>
+      <button role="tab" data-p="marca">Marca</button>
+      <button role="tab" data-p="exp">Exportar</button>
+    </div>
+
+    <div class="panel" data-panel="corte">
+      <h2>Escolha o vídeo e o trecho</h2>
+      <div class="file">
+        <label class="btn pri" for="fileIn">Abrir vídeo do celular</label>
+        <input type="file" id="fileIn" accept="video/*">
+        <span class="meta" id="fileMeta">Nenhum vídeo aberto. Use o MP4 do vídeo longo publicado no canal.</span>
+      </div>
+      <div class="trim">
+        <b>Início</b><input type="text" id="inIni" inputmode="decimal" aria-label="Início do corte (minutos:segundos)">
+        <button class="btn sm" data-nudge="ini:-0.1">−0,1</button><button class="btn sm" data-nudge="ini:0.1">+0,1</button><button class="btn sm here" data-here="ini">Marcar aqui</button>
+        <b>Fim</b><input type="text" id="inFim" inputmode="decimal" aria-label="Fim do corte (minutos:segundos)">
+        <button class="btn sm" data-nudge="fim:-0.1">−0,1</button><button class="btn sm" data-nudge="fim:0.1">+0,1</button><button class="btn sm here" data-here="fim">Marcar aqui</button>
+      </div>
+      <p class="note ok" id="durNote"></p>
+      <p class="hint">Bons cortes têm de 30 a 60 s, começam com número, pergunta ou virada e terminam fechando a ideia. Com a cartela final, o total fica no máximo em 90 s.</p>
+    </div>
+
+    <div class="panel" data-panel="enq" hidden>
+      <h2>Enquadramento 9:16</h2>
+      <div class="seg" id="modo">
+        <button data-m="azul" aria-pressed="true">Azul do canal</button>
+        <button data-m="desfocado" aria-pressed="false">Fundo desfocado</button>
+        <button data-m="cheio" aria-pressed="false">Tela cheia</button>
+      </div>
+      <div class="rng"><span>Zoom</span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1"><output id="zoomO">1,00x</output></div>
+      <div class="rng"><span>Horizontal</span><input type="range" id="px" min="0" max="1" step="0.01" value="0.5"><output id="pxO">50%</output></div>
+      <div class="rng"><span>Vertical</span><input type="range" id="py" min="0" max="1" step="0.01" value="0.5"><output id="pyO">50%</output></div>
+      <div class="row"><button class="btn sm" id="centro">Centralizar</button></div>
+      <p class="hint">Também dá para arrastar a imagem na prévia. Em "Tela cheia" o vídeo 16:9 é recortado: use o horizontal para manter quem fala no centro.</p>
+    </div>
+
+    <div class="panel" data-panel="gancho" hidden>
+      <h2>Gancho no topo</h2>
+      <label class="f">Frase do gancho<input type="text" id="gancho" maxlength="80"></label>
+      <span class="hint" id="ganchoN"></span>
+      <div class="f" style="display:grid;gap:6px"><b style="font-weight:800;font-size:15px">Toque nas palavras que ganham a faixa branca</b><div class="chips" id="chips"></div></div>
+      <label class="check"><input type="checkbox" id="ganchoFixo" checked> Depois dos 3 s, manter o gancho menor no topo</label>
+      <p class="hint">Gancho bom tem até 60 caracteres e cria curiosidade: um número, uma pergunta ou uma virada. Uma ou duas palavras em destaque, não mais.</p>
+    </div>
+
+    <div class="panel" data-panel="leg" hidden>
+      <h2>Legendas palavra por palavra</h2>
+      <label class="check"><input type="checkbox" id="legOn" checked> Mostrar legendas</label>
+      <label class="f">Cole o texto falado no trecho (uma frase por linha)<textarea id="legTxt"></textarea></label>
+      <div class="row"><button class="btn sm pri" id="distrib">Distribuir no tempo</button><span class="hint" id="legState"></span></div>
+      <div class="lines" id="lines"></div>
+      <p class="hint">Cada linha começa no tempo marcado (contado do início do corte). Toque em "agora" quando a pessoa começar a falar aquela frase. As palavras se espalham sozinhas até a linha seguinte.</p>
+    </div>
+
+    <div class="panel" data-panel="marca" hidden>
+      <h2>Marca e cartela final</h2>
+      <label class="check"><input type="checkbox" id="marcaOn" checked> Marca d'água com a roda e @rodasemvoce</label>
+      <label class="check"><input type="checkbox" id="cartelaOn" checked> Cartela final de 2,5 s: "história completa no YouTube", @rodasemvoce, "link na bio"</label>
+      <div class="row"><button class="btn sm" id="verCartela">Ver a cartela na prévia</button></div>
+      <p class="hint">A cartela entra com uma fusão de 0,3 s no fim do trecho. É ela que leva quem assiste no Instagram até o vídeo longo.</p>
+    </div>
+
+    <div class="panel" data-panel="exp" hidden>
+      <h2>Exportar</h2>
+      <p class="note" id="fmtNote"></p>
+      <div class="row"><button class="btn pri" id="gerar">Gerar vídeo</button><button class="btn" id="capaBtn">Salvar capa PNG</button></div>
+      <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+      <p class="hint" id="expState">A gravação acontece em tempo real: um corte de 40 s leva cerca de 43 s. Deixe a tela ligada e esta aba aberta.</p>
+      <div class="out" id="out" hidden>
+        <video id="resVid" controls playsinline></video>
+        <div class="row" style="margin-top:10px"><button class="btn pri" id="salvar">Salvar vídeo</button></div>
+      </div>
+      <label class="f">Tema para as hashtags<input type="text" id="tema" placeholder="ex.: Casas Bahia"></label>
+      <div style="display:grid;gap:6px"><b style="font-weight:800">Legenda para o Instagram</b><pre class="cap" id="capIg"></pre><div class="row"><button class="btn sm" id="copiar">Copiar legenda</button><button class="btn sm" id="jsonBtn">Baixar cortes.json</button></div></div>
+      <p class="hint">No Shorts, publique o mesmo vídeo e escolha o vídeo longo em "Vídeo relacionado". Corte só vídeos do próprio canal; trecho de mentor precisa de autorização.</p>
+    </div>
+  </section>
+</main>
+<video id="vid" playsinline preload="auto" hidden></video>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const W = 1080, H = 1920, VX = 40, VY = 600, VW = 1000, RAIO = 30, LEGY = 1225, FIM = 2.5, TRANS = 0.3, GG = 3, MAXD = 87.8;
+const COB = '#2A45D6', COB2 = '#3653E4', SKY = '#DDE4FF', INK = '#0F1640', WHITE = '#FFFFFF';
+const cv = $('#cv'), ctx = cv.getContext('2d'), vid = $('#vid');
+const demoCv = Object.assign(document.createElement('canvas'), {width: 1920, height: 1080});
+const tiny = Object.assign(document.createElement('canvas'), {width: 36, height: 64});
+const HOOK_TXT = 'Você inventa o futuro e guarda na gaveta?';
+const LEG_TXT = 'Em 2012, a Kodak pediu recuperação judicial.\nSó que foi um engenheiro da própria Kodak que criou a primeira câmera digital, em 1975.\nPensa comigo: você inventa o futuro e guarda na gaveta?\nFoi exatamente isso que aconteceu.\nA empresa ganhava muito dinheiro vendendo filme.\nE a câmera digital ameaçava esse negócio.\nO que faltou foi coragem de mudar o próprio negócio.';
+const S = {ini: 252.5, fim: 290, modo: 'azul', zoom: 1, px: .5, py: .5, gancho: HOOK_TXT, dest: ['gaveta?'], ganchoFixo: true,
+  legOn: true, legTxt: LEG_TXT, linhas: [], legManual: false, marca: true, cartela: true, tema: 'Kodak'};
+let dur = 600, demo = true, sw = 1920, sh = 1080, fileName = '';
+let ph = 252.5, playing = false, cardStart = 0, demoStart = 0, tView = null, showCard = false;
+let exporting = false, blobOut = null, blobExt = 'mp4', actx = null, aDest = null;
+try { const s = JSON.parse(localStorage.getItem('cortador-rsv') || 'null'); if (s && typeof s === 'object') for (const k of ['modo','zoom','px','py','gancho','dest','ganchoFixo','legOn','legTxt','marca','cartela','tema']) if (k in s) S[k] = s[k]; } catch (e) {}
+const salvarLocal = () => { try { const {ini, fim, linhas, legManual, ...r} = S; localStorage.setItem('cortador-rsv', JSON.stringify(r)); } catch (e) {} };
+
+const D = () => S.fim - S.ini;
+const total = () => D() + (S.cartela ? FIM - TRANS : 0);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return String(m).padStart(2, '0') + ':' + r.toFixed(1).padStart(4, '0'); };
+const parseT = v => { const p = String(v).trim().replace(',', '.').split(':').map(Number); if (p.some(isNaN) || !p.length) return null; return p.reduce((a, x) => a * 60 + x, 0); };
+const norm = w => w.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]/gu, '');
+const peso = w => Math.max(1, w.replace(/[^\p{L}\p{N}]/gu, '').length) + (/[,;:.!?]$/.test(w) ? 2 : 0);
+
+/* ---------- desenho ---------- */
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+const ARC = new Path2D('M528.6 246.8A200 200 0 1 1 365.3 203'), TRI = new Path2D('M434.3 190.8L368.2 265.5L346.6 143.3Z');
+function roda(c, x, y, size, cor) { c.save(); c.translate(x, y); c.scale(size / 800, size / 800); c.strokeStyle = cor; c.fillStyle = cor; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 64; c.stroke(ARC); c.lineWidth = 22; c.fill(TRI); c.stroke(TRI); c.beginPath(); c.arc(400, 400, 46, 0, 7); c.fill(); c.restore(); }
+function fundo(c) { c.fillStyle = COB; c.fillRect(0, 0, W, H); c.fillStyle = COB2; c.beginPath(); c.arc(-120, 180, 380, 0, 7); c.fill(); c.beginPath(); c.arc(1200, 1760, 430, 0, 7); c.fill(); }
+const winH = () => Math.min(760, Math.round(VW * sh / sw / 2) * 2);
+function crop(asp) { let cw, ch; if (sw / sh > asp) { ch = sh; cw = sh * asp; } else { cw = sw; ch = sw / asp; } cw /= S.zoom; ch /= S.zoom; return [(sw - cw) * S.px, (sh - ch) * S.py, cw, ch]; }
+function fonte(c, peso, px, fam) { c.font = `${peso} ${px}px ${fam || 'Nunito'}, system-ui, sans-serif`; }
+
+function quebrar(c, toks, maxW, pad) {
+  const esp = c.measureText(' ').width, med = toks.map(t => [t, c.measureText(t[0]).width + (t[1] === 'faixa' ? 2 * pad : 0)]);
+  const q = lim => { const L = []; let at = [], lw = 0; for (const [t, w] of med) { if (at.length && lw + esp + w > lim) { L.push([at, lw]); at = []; lw = 0; } lw += (at.length ? esp : 0) + w; at.push([t, w]); } if (at.length) L.push([at, lw]); return L; };
+  let L = q(maxW);
+  if (L.length > 1) { let lo = Math.max(...med.map(m => m[1])), hi = maxW; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (q(m).length > L.length) lo = m; else hi = m; } L = q(hi); }
+  return {L, esp};
+}
+/* toks: [texto, 'n'|'faixa'|'dest']; base: linha de base da última linha */
+function bloco(c, toks, px, maxW, base, o) {
+  fonte(c, 900, px); const pad = Math.round(px * .16), {L, esp} = quebrar(c, toks, maxW, pad);
+  const lh = Math.round(px * 1.22), cap = px * .72;
+  L.forEach(([itens, lw], i) => {
+    const y = base - (L.length - 1 - i) * lh; let x = W / 2 - lw / 2;
+    for (const [[txt, est], w] of itens) {
+      c.save();
+      if (est === 'faixa') {
+        c.shadowColor = 'rgba(15,22,64,.35)'; c.shadowBlur = 16; c.shadowOffsetY = 8;
+        c.fillStyle = o.faixaBg; rr(c, x, y - cap - px * .24, w, cap + px * .44, px * .22); c.fill();
+        c.shadowColor = 'transparent'; c.fillStyle = o.faixaTx; c.fillText(txt, x + pad, y);
+      } else {
+        if (o.contorno) { c.lineWidth = o.contorno * 2; c.strokeStyle = INK; c.lineJoin = 'round'; c.strokeText(txt, x, y); }
+        else { c.shadowColor = 'rgba(15,22,64,.45)'; c.shadowBlur = 14; c.shadowOffsetY = 6; }
+        c.fillStyle = WHITE; c.fillText(txt, x, y);
+        if (est === 'dest') { c.shadowColor = 'transparent'; c.fillStyle = SKY; rr(c, x, y + px * .12, w, Math.max(5, px * .08), 4); c.fill(); }
+      }
+      c.restore(); x += w + esp;
+    }
+  });
+}
+const hookToks = () => S.gancho.trim().split(/\s+/).filter(Boolean).map(w => [w, S.dest.some(d => norm(d) === norm(w)) ? 'faixa' : 'n']);
+
+/* legendas: linhas -> palavras -> blocos */
+function linhasDoTexto(txt) {
+  const out = [];
+  for (const l of txt.split('\n').map(s => s.trim()).filter(Boolean)) {
+    if (l.split(/\s+/).length > 14) out.push(...(l.match(/[^.!?]+[.!?]*/g) || [l]).map(s => s.trim()).filter(Boolean)); else out.push(l);
+  }
+  return out;
+}
+function distribuir() {
+  const ls = linhasDoTexto(S.legTxt), pesos = ls.map(l => l.split(/\s+/).reduce((a, w) => a + peso(w), 0)), tot = pesos.reduce((a, b) => a + b, 0) || 1;
+  let acc = 0; S.linhas = ls.map((texto, i) => { const t = acc / tot * D(); acc += pesos[i]; return {t: +t.toFixed(1), texto}; });
+  S.legManual = false; palavrasCache = null; uiLinhas();
+}
+let palavrasCache = null;
+function palavras() {
+  if (palavrasCache) return palavrasCache;
+  const ls = [...S.linhas].sort((a, b) => a.t - b.t), out = [];
+  ls.forEach((l, i) => {
+    const ws = l.texto.split(/\s+/).filter(Boolean); if (!ws.length) return;
+    const fimL = Math.min(i + 1 < ls.length ? ls[i + 1].t : D(), l.t + Math.max(1.2, ws.length * .55));
+    const ps = ws.map(peso), tot = ps.reduce((a, b) => a + b, 0); let t = l.t;
+    ws.forEach((w, k) => { const d = (fimL - l.t) * ps[k] / tot; out.push({w, ini: t, fim: t + d}); t += d; });
+  });
+  const blocos = []; let at = [];
+  for (const p of out) {
+    const cand = at.concat(p).map(x => x.w).join(' ');
+    if (at.length && (at.length >= 3 || cand.length > 16)) { blocos.push(at); at = []; }
+    at.push(p); if (/[,;:.!?…]["”')]*$/.test(p.w)) { blocos.push(at); at = []; }
+  }
+  if (at.length) blocos.push(at);
+  return palavrasCache = blocos;
+}
+function legendas(c, t) {
+  if (!S.legOn) return;
+  const bl = palavras(); let b = -1, k = -1;
+  for (let i = 0; i < bl.length && b < 0; i++) {
+    const B = bl[i], prox = i + 1 < bl.length ? bl[i + 1][0].ini : D(), fimB = Math.min(B[B.length - 1].fim + .35, prox);
+    if (t >= B[0].ini && t < fimB) { b = i; k = B.findIndex((p, j) => t < (j + 1 < B.length ? B[j + 1].ini : fimB)); }
+  }
+  if (b < 0) return;
+  const destN = S.dest.map(norm);
+  const toks = bl[b].map((p, j) => [p.w.toUpperCase(), j === k ? 'faixa' : destN.includes(norm(p.w)) ? 'dest' : 'n']);
+  const azul = S.modo === 'azul';
+  bloco(c, toks, 74, 900, LEGY + 24 + 72, {faixaBg: azul ? WHITE : COB, faixaTx: azul ? COB : WHITE, contorno: azul ? 0 : 6});
+}
+function marca(c) {
+  if (!S.marca) return;
+  fonte(c, 800, 30); const lw = c.measureText('@rodasemvoce').width, pw = 38 + 12 + lw + 36, phh = 58;
+  const x = S.modo === 'cheio' ? 40 : VX + 22, y = S.modo === 'cheio' ? 1180 : VY + winH() - phh - 22;
+  c.fillStyle = 'rgba(42,69,214,.92)'; rr(c, x, y, pw, phh, phh / 2); c.fill();
+  roda(c, x + 16, y + 10, 38, WHITE); c.fillStyle = WHITE; c.textBaseline = 'middle'; c.fillText('@rodasemvoce', x + 66, y + phh / 2 + 1); c.textBaseline = 'alphabetic';
+}
+function cartela(c) {
+  fundo(c); roda(c, (W - 230) / 2, 470, 230, WHITE);
+  c.fillStyle = WHITE; c.textAlign = 'center'; fonte(c, 900, 100); c.fillText('história completa', W / 2, 860); c.fillText('no YouTube', W / 2, 980);
+  fonte(c, 900, 62); const lw = c.measureText('@rodasemvoce').width, pw = lw + 84; rr(c, (W - pw) / 2, 1040, pw, 104, 52); c.fill();
+  c.fillStyle = COB; c.textBaseline = 'middle'; c.fillText('@rodasemvoce', W / 2, 1094); c.textBaseline = 'alphabetic';
+  c.fillStyle = SKY; fonte(c, 700, 96, 'Caveat'); c.fillText('link na bio', W / 2, 1300);
+  c.strokeStyle = SKY; c.lineWidth = 12; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(W / 2, 1340); c.lineTo(W / 2, 1418); c.moveTo(W / 2 - 35, 1383); c.lineTo(W / 2, 1418); c.lineTo(W / 2 + 35, 1383); c.stroke();
+  c.textAlign = 'left';
+}
+function demoFrame(abs) {
+  const c = demoCv.getContext('2d'), g = c.createLinearGradient(0, 0, 1920, 1080);
+  g.addColorStop(0, '#1B2EA0'); g.addColorStop(1, '#0F1640'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080);
+  c.fillStyle = 'rgba(221,228,255,.08)'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(300 + i * 280, 540 + Math.sin(abs * .8 + i) * 120, 90 + i * 12, 0, 7); c.fill(); }
+  c.fillStyle = 'rgba(255,255,255,.85)'; c.textAlign = 'center'; fonte(c, 900, 96); c.fillText('seu vídeo 16:9 aparece aqui', 960, 520);
+  fonte(c, 800, 60); c.fillStyle = 'rgba(221,228,255,.7)'; c.fillText(fmt(abs), 960, 640); c.textAlign = 'left';
+}
+function fonteVideo(abs) { if (demo) { demoFrame(abs); return demoCv; } return vid; }
+function principal(c, t, abs) {
+  const src = fonteVideo(abs), cheio = S.modo === 'cheio', wh = winH();
+  fundo(c);
+  if (cheio) { const [x, y, w, h] = crop(W / H); c.drawImage(src, x, y, w, h, 0, 0, W, H); }
+  else {
+    if (S.modo === 'desfocado') {
+      const tc = tiny.getContext('2d'), [x, y, w, h] = crop(W / H); tc.drawImage(src, x, y, w, h, 0, 0, 36, 64);
+      c.imageSmoothingQuality = 'high'; c.drawImage(tiny, 0, 0, 36, 64, -40, -40, W + 80, H + 80); c.fillStyle = 'rgba(15,22,64,.25)'; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(42,69,214,.35)'; c.fillRect(0, 0, W, H);
+    }
+    const [x, y, w, h] = crop(VW / wh); c.save(); rr(c, VX, VY, VW, wh, RAIO); c.clip(); c.drawImage(src, x, y, w, h, VX, VY, VW, wh); c.restore();
+  }
+  const big = t < GG;
+  if (big || S.ganchoFixo) bloco(c, hookToks(), big ? 86 : 58, big ? 960 : 900, cheio ? 560 : VY - 36 - (big ? 22 : 14), {faixaBg: WHITE, faixaTx: COB, contorno: S.modo === 'azul' ? 0 : 5});
+  legendas(c, t); marca(c);
+}
+function quadro(t) {
+  ctx.globalAlpha = 1;
+  if (S.cartela && (t >= D() || showCard)) { cartela(ctx); return; }
+  principal(ctx, Math.min(t, D()), S.ini + Math.min(t, D()));
+  if (S.cartela && t > D() - TRANS) { ctx.globalAlpha = clamp((t - (D() - TRANS)) / TRANS, 0, 1); cartela(ctx); ctx.globalAlpha = 1; }
+}
+
+/* ---------- tempo e reprodução ---------- */
+const relAtual = () => playing ? tNow() : clamp(ph - S.ini, 0, Math.max(0, D() - TRANS - .02));
+function tNow() {
+  if (cardStart) return D() + (performance.now() - cardStart) / 1000;
+  if (demo) return (performance.now() - demoStart) / 1000;
+  return vid.currentTime - S.ini;
+}
+function loop() {
+  if (!playing) return;
+  let t = tNow();
+  if (t >= D() && !cardStart) { if (!demo) vid.pause(); cardStart = performance.now() - (t - D()) * 1000; t = tNow(); }
+  if (t >= total() - 0.001) { quadro(total()); terminar(); return; }
+  quadro(t); ph = S.ini + Math.min(t, D()); uiTempo();
+  if (exporting) uiProg(t / total());
+  requestAnimationFrame(loop);
+}
+function terminar() { playing = false; cardStart = 0; iconPlay(); if (exporting) fimExport(); setTimeout(() => { if (!playing) seek(S.ini); }, 900); }
+function seek(abs) { ph = clamp(abs, 0, dur); showCard = false; if (!demo) { vid.currentTime = ph; } redesenhar(); uiTempo(); }
+const redesenhar = () => { if (!playing) quadro(relAtual()); };
+vid.addEventListener('seeked', () => { if (!playing) quadro(relAtual()); });
+async function tocar(fromStart) {
+  if (playing) { playing = false; cardStart = 0; if (!demo) vid.pause(); iconPlay(); return; }
+  showCard = false; const t0 = fromStart || ph >= S.fim - .05 ? 0 : clamp(ph - S.ini, 0, D());
+  if (!demo) { ligarAudio(); vid.currentTime = S.ini + t0; await new Promise(r => vid.addEventListener('seeked', r, {once: true})); try { await vid.play(); } catch (e) { return; } }
+  else demoStart = performance.now() - t0 * 1000;
+  playing = true; cardStart = 0; iconPlay(); requestAnimationFrame(loop);
+}
+function ligarAudio() {
+  if (actx || demo) { actx && actx.resume(); return; }
+  try { const AC = window.AudioContext || window.webkitAudioContext; actx = new AC(); const src = actx.createMediaElementSource(vid); aDest = actx.createMediaStreamDestination(); src.connect(aDest); src.connect(actx.destination); } catch (e) { actx = null; }
+}
+function iconPlay() { $('#playIcon').setAttribute('d', playing ? 'M5 3h4v14H5zM11 3h4v14h-4z' : 'M5 3l12 7-12 7z'); $('#play').setAttribute('aria-label', playing ? 'Pausar' : 'Tocar o corte'); }
+
+/* ---------- linha do tempo ---------- */
+const track = $('#track');
+const vista = () => tView || [0, dur];
+function uiTimeline() {
+  const [v0, v1] = vista(), pct = a => ((a - v0) / (v1 - v0) * 100) + '%';
+  $('#sel').style.left = pct(S.ini); $('#sel').style.width = ((S.fim - S.ini) / (v1 - v0) * 100) + '%';
+  $('#ha').style.left = pct(S.ini); $('#hb').style.left = pct(S.fim); $('#ph').style.left = pct(ph);
+  $('#v0').textContent = fmt(v0).slice(0, 5); $('#v1').textContent = fmt(v1).slice(0, 5);
+  $('#vInfo').textContent = tView ? 'aproximado' : 'vídeo inteiro';
+}
+let drag = null;
+track.addEventListener('pointerdown', e => { drag = e.target.closest('[data-h]')?.dataset.h || 'ph'; track.setPointerCapture(e.pointerId); mover(e); });
+track.addEventListener('pointermove', e => drag && mover(e));
+const solta = () => { if (drag && drag !== 'ph') { palavrasCache = null; if (!S.legManual) distribuir(); } drag = null; };
+track.addEventListener('pointerup', solta); track.addEventListener('pointercancel', solta);
+function mover(e) {
+  const r = $('#rail').getBoundingClientRect(), [v0, v1] = vista(), v = v0 + clamp((e.clientX - r.left) / r.width, 0, 1) * (v1 - v0);
+  if (drag === 'a') { S.ini = +clamp(v, Math.max(0, S.fim - MAXD), S.fim - 3).toFixed(2); seek(S.ini); }
+  else if (drag === 'b') { S.fim = +clamp(v, S.ini + 3, Math.min(dur, S.ini + MAXD)).toFixed(2); seek(S.fim - .05); }
+  else { if (playing) tocar(); seek(v); }
+  uiCorte();
+}
+$('#zoomTl').onclick = () => { if (tView) tView = null; else { const m = Math.max(5, D() * .35); tView = [Math.max(0, S.ini - m), Math.min(dur, S.fim + m)]; } $('#zoomTl').setAttribute('aria-pressed', !!tView); $('#zoomTl').textContent = tView ? 'Ver tudo' : 'Aproximar'; uiTimeline(); };
+
+/* ---------- interface ---------- */
+function uiTempo() { $('#tNow').textContent = fmt(relAtual()); $('#tDur').textContent = fmt(D()); uiTimeline(); }
+function uiCorte() {
+  if (document.activeElement !== $('#inIni')) $('#inIni').value = fmt(S.ini);
+  if (document.activeElement !== $('#inFim')) $('#inFim').value = fmt(S.fim);
+  const d = D(), n = $('#durNote');
+  n.className = 'note ' + (d >= 30 && d <= 60 ? 'ok' : 'warn');
+  n.textContent = `Trecho de ${d.toFixed(1)} s, total com cartela ${total().toFixed(1)} s. ` + (d < 30 ? 'Curto: tente chegar a 30 s.' : d > 60 ? 'Longo: Reels de até 60 s seguram mais gente.' : 'Na medida.');
+  uiTempo(); legendaIg();
+}
+function setTempo(k, v) {
+  if (v == null) return;
+  if (k === 'ini') S.ini = +clamp(v, Math.max(0, S.fim - MAXD), S.fim - 3).toFixed(2); else S.fim = +clamp(v, S.ini + 3, Math.min(dur, S.ini + MAXD)).toFixed(2);
+  palavrasCache = null; if (!S.legManual) distribuir(); seek(k === 'ini' ? S.ini : S.fim - .05); uiCorte();
+}
+$('#inIni').onchange = e => setTempo('ini', parseT(e.target.value));
+$('#inFim').onchange = e => setTempo('fim', parseT(e.target.value));
+$$('[data-nudge]').forEach(b => b.onclick = () => { const [k, d] = b.dataset.nudge.split(':'); setTempo(k, S[k] + +d); });
+$$('[data-here]').forEach(b => b.onclick = () => setTempo(b.dataset.here, ph));
+
+$$('#tabs button').forEach(b => b.onclick = () => { $$('#tabs button').forEach(x => x.setAttribute('aria-selected', x === b)); $$('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== b.dataset.p); b.scrollIntoView({block: 'nearest', inline: 'nearest'}); });
+
+function uiEnq() {
+  $$('#modo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.modo));
+  $('#zoom').value = S.zoom; $('#px').value = S.px; $('#py').value = S.py;
+  $('#zoomO').textContent = S.zoom.toFixed(2).replace('.', ',') + 'x'; $('#pxO').textContent = Math.round(S.px * 100) + '%'; $('#pyO').textContent = Math.round(S.py * 100) + '%';
+}
+$$('#modo button').forEach(b => b.onclick = () => { S.modo = b.dataset.m; uiEnq(); salvarLocal(); redesenhar(); });
+for (const k of ['zoom', 'px', 'py']) $('#' + k).oninput = e => { S[k] = +e.target.value; uiEnq(); redesenhar(); salvarLocal(); };
+$('#centro').onclick = () => { S.zoom = 1; S.px = .5; S.py = .5; uiEnq(); redesenhar(); salvarLocal(); };
+let pan = null;
+cv.addEventListener('pointerdown', e => { pan = {x: e.clientX, y: e.clientY, px: S.px, py: S.py}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!pan) return; const r = cv.getBoundingClientRect(), k = S.modo === 'cheio' ? 1.6 : 2.2 * S.zoom;
+  S.px = clamp(pan.px - (e.clientX - pan.x) / r.width * k / Math.max(1, S.zoom), 0, 1); S.py = clamp(pan.py - (e.clientY - pan.y) / r.height * k / Math.max(1, S.zoom), 0, 1); uiEnq(); redesenhar(); });
+cv.addEventListener('pointerup', () => { if (pan) salvarLocal(); pan = null; });
+
+function uiGancho() {
+  $('#gancho').value !== S.gancho && ($('#gancho').value = S.gancho);
+  const n = S.gancho.length; $('#ganchoN').textContent = `${n} caracteres` + (n > 60 ? '. Passou de 60: tente encurtar.' : '');
+  const box = $('#chips'); box.textContent = '';
+  for (const w of S.gancho.split(/\s+/).filter(Boolean)) {
+    const b = document.createElement('button'), on = S.dest.some(d => norm(d) === norm(w));
+    b.textContent = w; b.setAttribute('aria-pressed', on);
+    b.onclick = () => { S.dest = on ? S.dest.filter(d => norm(d) !== norm(w)) : [...S.dest, w]; uiGancho(); redesenhar(); salvarLocal(); legendaIg(); };
+    box.append(b);
+  }
+}
+$('#gancho').oninput = e => { S.gancho = e.target.value; uiGancho(); redesenhar(); salvarLocal(); legendaIg(); };
+$('#ganchoFixo').onchange = e => { S.ganchoFixo = e.target.checked; redesenhar(); salvarLocal(); };
+
+function uiLinhas() {
+  const box = $('#lines'); box.textContent = '';
+  S.linhas.forEach((l, i) => {
+    const row = document.createElement('div'); row.className = 'ln';
+    const t = Object.assign(document.createElement('input'), {type: 'text', value: fmt(l.t), className: 't'}); t.setAttribute('inputmode', 'decimal'); t.setAttribute('aria-label', 'Tempo da linha ' + (i + 1));
+    const tx = Object.assign(document.createElement('input'), {type: 'text', value: l.texto}); tx.setAttribute('aria-label', 'Texto da linha ' + (i + 1));
+    const b = Object.assign(document.createElement('button'), {className: 'btn sm', textContent: 'agora'});
+    t.onchange = () => { const v = parseT(t.value); if (v != null) { l.t = clamp(v, 0, D()); S.legManual = true; } palavrasCache = null; uiLinhas(); redesenhar(); };
+    tx.onchange = () => { l.texto = tx.value; S.legManual = true; palavrasCache = null; redesenhar(); };
+    b.onclick = () => { l.t = +relAtual().toFixed(1); S.legManual = true; palavrasCache = null; uiLinhas(); redesenhar(); };
+    row.append(t, tx, b); box.append(row);
+  });
+  $('#legState').textContent = S.legManual ? 'Tempos ajustados à mão.' : 'Tempos distribuídos pelo tamanho das frases.';
+  palavrasCache = null; redesenhar();
+}
+$('#legTxt').oninput = e => { S.legTxt = e.target.value; salvarLocal(); if (!S.legManual) distribuir(); else $('#legState').textContent = 'Texto mudou: toque em Distribuir para aplicar.'; };
+$('#distrib').onclick = distribuir;
+$('#legOn').onchange = e => { S.legOn = e.target.checked; redesenhar(); salvarLocal(); };
+$('#marcaOn').onchange = e => { S.marca = e.target.checked; redesenhar(); salvarLocal(); };
+$('#cartelaOn').onchange = e => { S.cartela = e.target.checked; uiCorte(); redesenhar(); salvarLocal(); };
+$('#verCartela').onclick = () => { if (playing) tocar(); showCard = !showCard; $('#verCartela').textContent = showCard ? 'Voltar ao vídeo' : 'Ver a cartela na prévia'; if (!S.cartela) showCard = false; quadro(relAtual()); };
+$('#play').onclick = () => tocar();
+
+/* ---------- abrir vídeo ---------- */
+$('#fileIn').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (playing) tocar(); fileName = f.name; vid.src = URL.createObjectURL(f); vid.muted = false;
+  $('#fileMeta').textContent = 'Carregando ' + f.name + '...';
+};
+vid.addEventListener('loadedmetadata', () => {
+  demo = false; dur = vid.duration || 1; sw = vid.videoWidth || 1920; sh = vid.videoHeight || 1080; tView = null;
+  S.ini = 0; S.fim = +Math.min(45, dur).toFixed(2); ph = 0;
+  if (sh > sw && S.modo !== 'cheio') { S.modo = 'cheio'; uiEnq(); }
+  $('#fileMeta').textContent = `${fileName}: ${fmt(dur)} de vídeo, ${sw}x${sh}` + (sh > sw ? '. Vídeo vertical: usando tela cheia.' : '.');
+  $('#sampleNote').hidden = true; $('#gerar').disabled = false;
+  palavrasCache = null; if (!S.legManual) distribuir(); uiCorte(); seek(0);
+});
+vid.addEventListener('error', () => { $('#fileMeta').textContent = 'Este navegador não conseguiu abrir o vídeo. Tente um MP4 (H.264).'; });
+
+/* ---------- exportar ---------- */
+const MIMES = ['video/mp4;codecs="avc1.42E01F,mp4a.40.2"', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/mp4;codecs=avc1', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+const mime = (() => { try { return MIMES.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || ''; } catch (e) { return ''; } })();
+const podeGravar = !!(mime && cv.captureStream);
+(() => { const n = $('#fmtNote');
+  if (!podeGravar) { n.className = 'note warn'; n.textContent = 'Este navegador não grava vídeo a partir da página. Use o Chrome atualizado no Android ou o Safari no iPhone, ou o cortador.py no computador.'; }
+  else if (mime.startsWith('video/webm')) { n.className = 'note warn'; n.textContent = 'Atenção: este navegador só grava em WebM, e o Instagram não aceita WebM. Use o Safari no iPhone ou o Chrome atualizado, ou converta para MP4 antes de postar (o cortador.py faz isso).'; }
+  else {
+    const ua = navigator.userAgent, aac = /mp4a/.test(mime) || (mime === 'video/mp4' && /Safari/.test(ua) && !/Chrome|CriOS|Chromium|Android/.test(ua));
+    n.className = 'note ' + (aac ? 'ok' : 'warn');
+    n.textContent = aac ? 'Este navegador grava em MP4 com áudio AAC: o arquivo sai pronto para Reels e Shorts.'
+      : 'Este navegador grava em MP4, mas o áudio pode sair em Opus em vez de AAC. Se o Instagram recusar o arquivo, gere a versão final com o cortador.py no computador.';
+  }
+})();
+let rec = null, chunks = [];
+$('#gerar').onclick = async () => {
+  if (demo) { $('#expState').textContent = 'Abra um vídeo do canal na aba Corte antes de gerar.'; return; }
+  if (!podeGravar || exporting) return;
+  if (playing) tocar();
+  ligarAudio(); try { await actx?.resume(); } catch (e) {}
+  const ms = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...(aDest ? aDest.stream.getAudioTracks() : [])]);
+  try { rec = new MediaRecorder(ms, {mimeType: mime, videoBitsPerSecond: 8e6, audioBitsPerSecond: 160000}); } catch (e) { $('#expState').textContent = 'Não deu para iniciar a gravação neste navegador.'; return; }
+  chunks = []; rec.ondataavailable = ev => ev.data && ev.data.size && chunks.push(ev.data);
+  rec.onstop = () => { blobExt = mime.startsWith('video/mp4') ? 'mp4' : 'webm'; blobOut = new Blob(chunks, {type: mime.split(';')[0]}); const v = $('#resVid'); v.src = URL.createObjectURL(blobOut); $('#out').hidden = false;
+    $('#expState').textContent = `Pronto: ${(blobOut.size / 1048576).toFixed(1)} MB em ${blobExt.toUpperCase()}. Toque em Salvar vídeo.`; $('#gerar').disabled = false; };
+  exporting = true; $('#gerar').disabled = true; $('#out').hidden = true; $('#expState').textContent = 'Gravando em tempo real... deixe esta aba aberta.';
+  showCard = false; ph = S.ini; vid.currentTime = S.ini;
+  await new Promise(r => vid.addEventListener('seeked', r, {once: true}));
+  quadro(0); rec.start(1000);
+  try { await vid.play(); } catch (e) { exporting = false; rec.stop(); $('#expState').textContent = 'O navegador não deixou tocar o vídeo. Toque em Gerar de novo.'; return; }
+  playing = true; cardStart = 0; iconPlay(); requestAnimationFrame(loop);
+};
+function fimExport() { exporting = false; uiProg(1); setTimeout(() => rec && rec.state !== 'inactive' && rec.stop(), 150); }
+function uiProg(p) { $('#prog').style.width = Math.round(clamp(p, 0, 1) * 100) + '%'; }
+async function salvarArquivo(filename, data, okMsg) {
+  const dl = window.claude?.use ? await window.claude.use('downloads') : null;
+  if (!dl) { $('#expState').textContent = 'Salvar arquivos só funciona com esta página aberta no Claude. O vídeo aparece acima para conferir.'; return; }
+  try { await dl.save({filename, data}); $('#expState').textContent = okMsg; }
+  catch (e) { const c = e && e.code; $('#expState').textContent = c === 'declined' ? 'Salvamento cancelado.' : c === 'rate_limited' ? 'Já existe um pedido aberto. Espere um pouco e tente de novo.' : c === 'host_unavailable' ? 'Este app não salva arquivos. Abra a página no navegador ou no computador.' : 'Não foi possível salvar aqui.'; }
+}
+const nomeBase = () => 'corte-' + (S.gancho.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'roda');
+$('#salvar').onclick = () => blobOut && salvarArquivo(nomeBase() + '.' + blobExt, blobOut, 'Vídeo enviado para salvar.');
+$('#capaBtn').onclick = () => {
+  const c2 = Object.assign(document.createElement('canvas'), {width: W, height: H}), c = c2.getContext('2d'), src = fonteVideo(ph), wh = winH();
+  fundo(c); const [x, y, w, h] = crop(VW / wh), yf = 760; c.save(); rr(c, VX, yf, VW, wh, RAIO); c.clip(); c.drawImage(src, x, y, w, h, VX, yf, VW, wh); c.restore();
+  bloco(c, hookToks(), 100, 960, yf - 62, {faixaBg: WHITE, faixaTx: COB, contorno: 0});
+  c.textAlign = 'center'; c.fillStyle = SKY; fonte(c, 700, 76, 'Caveat'); const yy = yf + wh + 110; c.fillText('história completa no YouTube', W / 2, yy);
+  fonte(c, 900, 44); const lw = c.measureText('@rodasemvoce').width, x0 = (W - (72 + lw)) / 2; c.textAlign = 'left'; roda(c, x0, yy + 50, 56, WHITE); c.fillStyle = WHITE; c.textBaseline = 'middle'; c.fillText('@rodasemvoce', x0 + 72, yy + 80);
+  c2.toBlob(b => b && salvarArquivo(nomeBase() + '-capa.png', b, 'Capa enviada para salvar.'), 'image/png');
+};
+function legendaIg() {
+  const tags = ['#RodaSemVocê', '#HistóriasDeNegócios']; const tm = S.tema.trim();
+  if (tm) tags.push('#' + tm.split(/\s+/).map(p => p[0].toUpperCase() + p.slice(1)).join('').replace(/[^\p{L}\p{N}]/gu, ''));
+  tags.push('#negócios', '#empreendedorismo');
+  $('#capIg').textContent = `${S.gancho.trim()}\n\nA história completa está no YouTube. Link na bio, no @rodasemvoce.\n\nSalva este vídeo e manda para alguém que precisa ouvir isso.\n\n${tags.join(' ')}`;
+}
+$('#tema').oninput = e => { S.tema = e.target.value; legendaIg(); salvarLocal(); };
+$('#copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#capIg').textContent); $('#copiar').textContent = 'Copiada'; } catch (e) { $('#copiar').textContent = 'Selecione e copie'; } setTimeout(() => $('#copiar').textContent = 'Copiar legenda', 2000); };
+$('#jsonBtn').onclick = () => {
+  const j = {video: fileName, tema: S.tema, link_youtube: '', cortes: [{id: '01', inicio: S.ini, fim: S.fim, gancho: S.gancho.trim(), destaques: S.dest}]};
+  salvarArquivo('cortes.json', JSON.stringify(j, null, 2) + '\n', 'cortes.json enviado para salvar. Use com o cortador.py para a versão final em -14 LUFS.');
+};
+
+/* ---------- início ---------- */
+$('#legTxt').value = S.legTxt; $('#tema').value = S.tema; $('#legOn').checked = S.legOn; $('#marcaOn').checked = S.marca; $('#cartelaOn').checked = S.cartela; $('#ganchoFixo').checked = S.ganchoFixo;
+uiEnq(); uiGancho(); distribuir(); uiCorte(); legendaIg(); quadro(0);
+const fontes = document.fonts ? Promise.all(['900 80px Nunito', '800 30px Nunito', '700 80px Caveat'].map(f => document.fonts.load(f))) : Promise.resolve();
+Promise.race([fontes, new Promise(r => setTimeout(r, 3000))]).then(() => redesenhar()).catch(() => {});
+}
+</script>

@@ -20,6 +20,20 @@ O visual de cada corte:
 - marca d'água com a roda e `@rodasemvoce`;
 - cartela final de 2,5 s: "história completa no YouTube", `@rodasemvoce`, "link na bio".
 
+## No celular
+
+O editor "Cortador" abre no navegador do celular: https://claude.ai/artifact/QrFPj4p4rKkCKUoA9RHSvH
+(página privada, abre com a conta do dono). Abre o vídeo, marca início e fim, enquadra em 9:16,
+coloca gancho, legendas e cartela, grava o MP4 e salva a capa e um `cortes.json` para este script.
+O código da página está em `editor-celular.html`. Diferenças para o script:
+
+- grava em tempo real (40 s de corte levam uns 43 s) e não normaliza o volume em -14 LUFS;
+- o formato depende do navegador: Safari no iPhone e Chrome atualizado gravam MP4; quando o
+  navegador só grava WebM, a página avisa (o Instagram não aceita WebM);
+- as legendas vêm do texto colado, espalhado no tempo, com ajuste por linha.
+
+Para a versão final de cada semana, prefira este script no computador.
+
 ## Instalar
 
 Precisa de Python 3.10 ou mais novo e do ffmpeg.
