@@ -1,0 +1,4 @@
+# Obrigatório
+Pillow>=10
+# Opcional: só para --legendas auto (transcrição local). Precisa baixar o modelo do huggingface.co
+# faster-whisper>=1.0

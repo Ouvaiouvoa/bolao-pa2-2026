@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+cortes/
+teste-cortador/

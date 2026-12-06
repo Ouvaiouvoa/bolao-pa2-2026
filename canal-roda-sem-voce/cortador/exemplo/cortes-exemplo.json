@@ -1,0 +1,22 @@
+{
+  "video": "casas-bahia-x-pao-de-acucar.mp4",
+  "tema": "Casas Bahia",
+  "link_youtube": "https://youtu.be/COLE-O-LINK-DO-VIDEO-LONGO",
+  "cortes": [
+    {
+      "id": "01",
+      "inicio": "04:12.5",
+      "fim": "04:58.0",
+      "gancho": "Ele vendia de porta em porta e virou dono do varejo",
+      "destaques": ["porta", "varejo"],
+      "hashtags": ["Varejo", "SamuelKlein"]
+    },
+    {
+      "id": "02",
+      "inicio": 431.2,
+      "fim": 482.9,
+      "gancho": "Por que o Pão de Açúcar comprou a Casas Bahia?",
+      "destaques": ["comprou"]
+    }
+  ]
+}
