@@ -1,5 +1,5 @@
 /*
- * Landing de entrada: diagnóstico de cinco perguntas, plano de 7 dias na tela,
+ * Landing de entrada: diagnóstico da agenda em cinco perguntas, plano de 7 dias na tela,
  * "Copiar meu plano" e ponte para o Método RODA.
  * As respostas ficam só no aparelho (sessionStorage desta aba, para o plano
  * continuar na tela quando a pessoa volta da página de oferta).
@@ -241,9 +241,13 @@
     focarPrimeiraPergunta();
   });
 
-  ctaOferta.href = Metricas.linkComOrigem('oferta.html');
-  ctaOferta.addEventListener('click', function () {
-    Metricas.enviar('clique_oferta');
+  // Os dois caminhos para a oferta (ponte e perguntas frequentes) levam a origem da visita.
+  [ctaOferta, doc.getElementById('faq-oferta')].forEach(function (link) {
+    if (!link) return;
+    link.href = Metricas.linkComOrigem('oferta.html');
+    link.addEventListener('click', function () {
+      Metricas.enviar('clique_oferta');
+    });
   });
 
   // Avatar aprovado (só se estiver configurado).

@@ -10,7 +10,7 @@ module.exports = function configOficial() {
     avatar: null,
     oferta: {
       nome: 'Método RODA',
-      paraQuem: 'Para quem testou uma ideia e quer que a operação rode sem depender de você pra tudo.',
+      paraQuem: 'Para você que é dono ou gestor, virou o gargalo da própria operação e quer que ela rode sem depender de você pra tudo.',
       oQueRecebe: ['ITEM DE TESTE 1', 'ITEM DE TESTE 2'],
       comoAcessa: 'ACESSO DE TESTE',
       preco: 'PRECO DE TESTE 123',

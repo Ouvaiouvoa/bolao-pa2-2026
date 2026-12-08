@@ -1,7 +1,7 @@
 /*
  * Plano de 7 dias: lógica pura (sem DOM).
- * Recebe as cinco respostas do diagnóstico e devolve o plano em quatro etapas
- * e o texto para copiar. Nada aqui envia dados para fora do aparelho.
+ * Recebe as cinco respostas do diagnóstico da agenda e devolve o plano nos
+ * quatro movimentos do Método RODA e o texto para copiar. Nada aqui envia dados para fora do aparelho.
  * Funciona no navegador (window.RodaPlano) e no Node (require) para os testes.
  */
 (function (raiz, fabrica) {
@@ -15,11 +15,11 @@
   var MAXIMO = 160;
 
   var PERGUNTAS = [
-    { id: 'oferta', rotulo: 'O que você quer vender e onde?', resumo: 'Ideia' },
-    { id: 'cliente', rotulo: 'Quem precisa disso e quando?', resumo: 'Para quem' },
-    { id: 'hoje', rotulo: 'Como essa pessoa resolve isso hoje?', resumo: 'Como resolve hoje' },
-    { id: 'teste', rotulo: 'Qual é o menor teste possível?', resumo: 'Menor teste' },
-    { id: 'criterio', rotulo: 'Que resultado justificaria avançar?', resumo: 'Avanço se' }
+    { id: 'agenda', rotulo: 'O que mais toma a sua agenda hoje?', resumo: 'Toma sua agenda' },
+    { id: 'decisao', rotulo: 'Que decisão a equipe sempre espera você tomar?', resumo: 'Decisão que espera por você' },
+    { id: 'pessoa', rotulo: 'Quem poderia tomar essa decisão no seu lugar?', resumo: 'Quem assume' },
+    { id: 'regra', rotulo: 'Que regra deixaria essa pessoa decidir sem te chamar?', resumo: 'Regra' },
+    { id: 'sinal', rotulo: 'Como você vai saber que funcionou?', resumo: 'Funcionou se' }
   ];
 
   // Junta espaços e quebras de linha: a resposta vira uma linha só.
@@ -48,57 +48,56 @@
   function montar(r) {
     var etapas = [
       {
-        id: 'observar',
+        id: 'reconhecer',
         dias: 'Dias 1 e 2',
-        nome: 'Observar',
-        objetivo: 'Veja o problema acontecendo antes de oferecer qualquer coisa.',
-        base: { rotulo: 'Quem você vai observar', valor: r.cliente },
+        nome: 'Reconhecer',
+        objetivo: 'Veja o tamanho do gargalo antes de mudar qualquer coisa.',
+        base: { rotulo: 'O que toma sua agenda', valor: r.agenda },
         itens: [
-          'Vá aonde essas pessoas já estão (grupo, rua, loja, perfil) no momento em que precisam disso.',
-          'Anote 5 situações reais em que o problema aparece.',
-          'Veja quanto custa a solução de hoje, ' + aspas(r.hoje) + ', em dinheiro, tempo ou incômodo.',
-          'Feche a etapa respondendo: o problema aparece toda semana ou é raro?'
+          'Durante dois dias, anote cada vez que alguém te procurar: quem foi, o que pediu e quanto tempo levou.',
+          'Marque o que só você pode decidir. O resto você decide por costume.',
+          'Conte quantas vezes apareceu a decisão que você escolheu: ' + aspas(r.decisao) + '.',
+          'Não mude nada ainda. Nesta etapa você só observa e anota.'
         ]
       },
       {
-        id: 'conversar',
+        id: 'organizar',
         dias: 'Dias 3 e 4',
-        nome: 'Conversar',
-        objetivo: 'Ouça como as pessoas resolvem hoje, sem vender a ideia.',
-        base: { rotulo: 'Com quem conversar', valor: r.cliente },
+        nome: 'Organizar',
+        objetivo: 'Tire a decisão da sua cabeça e coloque no papel.',
+        base: { rotulo: 'A decisão', valor: r.decisao },
         itens: [
-          'Converse com 5 pessoas desse perfil. Pergunte sobre o que já aconteceu, não se elas gostariam da ideia.',
-          'Use três perguntas: ' + aspas('Qual foi a última vez que você precisou disso?') + ', ' +
-            aspas('Como resolveu?') + ' e ' + aspas('O que incomodou?'),
-          'Confira se elas resolvem mesmo assim: ' + aspas(r.hoje) + '. Anote o que for diferente.',
-          'Guarde as frases exatas. Elas viram o texto da sua oferta.',
-          'No fim, pergunte: ' + aspas('Posso te avisar quando eu testar?') + ' Quem disser sim entra no teste.'
+          'Escreva, em até cinco linhas, como você decide isso hoje: o que olha, qual é o limite e quando diz não.',
+          'Transforme em regra: ' + aspas(r.regra) + '.',
+          'Escreva também o que fica fora da regra e continua com você.',
+          'Deixe a regra onde a equipe consulta: grupo, mural ou documento fixado.'
         ]
       },
       {
-        id: 'testar',
+        id: 'delegar',
         dias: 'Dias 5 e 6',
-        nome: 'Testar',
-        objetivo: 'Faça a menor versão da oferta e peça um sinal concreto.',
-        base: { rotulo: 'Seu teste', valor: r.teste },
+        nome: 'Delegar',
+        objetivo: 'Passe a decisão para uma pessoa, com a regra e o limite combinados.',
+        base: { rotulo: 'Quem assume', valor: r.pessoa },
         itens: [
-          'Faça o teste do jeito mais simples, sem investir em estrutura, marca ou estoque.',
-          'Ofereça para quem disse sim nos dias 3 e 4 e no lugar onde você quer vender: ' + aspas(r.oferta) + '.',
-          'Peça um sinal concreto: pagamento, encomenda ou horário marcado. Curtida e elogio não contam.',
-          'Registre quantas pessoas viram, quantas perguntaram e quantas pagaram ou se comprometeram.'
+          'Converse com essa pessoa: mostre a regra, explique o porquê e o que ela decide sozinha.',
+          'Combine em que casos ela ainda te chama e por qual canal.',
+          'Quando alguém te procurar por essa decisão, encaminhe para ela em vez de responder.',
+          'Anote cada caso que ela resolveu sem você e cada vez que precisou te chamar.'
         ]
       },
       {
-        id: 'decidir',
+        id: 'acompanhar',
         dias: 'Dia 7',
-        nome: 'Decidir',
-        objetivo: 'Compare o resultado com o critério que você definiu antes de começar.',
-        base: { rotulo: 'Seu critério para avançar', valor: r.criterio },
+        nome: 'Acompanhar',
+        objetivo: 'Compare o que aconteceu com o sinal que você definiu no começo.',
+        base: { rotulo: 'Funcionou se', valor: r.sinal },
         itens: [
-          'Não mude o critério agora. Compare o que aconteceu com o que você escreveu no início.',
-          'Avançar: você atingiu o critério. Planeje o próximo teste, um pouco maior.',
-          'Ajustar: houve interesse, mas abaixo do critério. Mude uma coisa só (público, oferta, preço ou canal) e repita o teste.',
-          'Ficar pra depois: ninguém pediu, pagou ou perguntou. Guarde o que aprendeu e escolha outra ideia.'
+          'Revise com essa pessoa os dias 5 e 6: o que ela decidiu sozinha e onde travou.',
+          'Manter: o sinal apareceu. A decisão fica com ela; marque uma revisão daqui a um mês.',
+          'Ajustar: ela ainda te chamou em casos que a regra deveria cobrir. Reescreva a regra onde travou e teste de novo.',
+          'Trocar: a pessoa não tinha como decidir. Escolha outra pessoa ou outra decisão e comece de novo.',
+          'Depois, volte à lista dos dias 1 e 2 e escolha a próxima decisão para tirar da sua agenda.'
         ]
       }
     ];

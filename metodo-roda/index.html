@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sua ideia tem demanda? Monte seu plano de 7 dias · Roda Sem Você</title>
-  <meta name="description" content="Responda cinco perguntas e receba na hora um plano de 7 dias para testar se a sua ideia tem demanda. Grátis e sem cadastro.">
+  <title>Sua agenda é o gargalo da sua empresa? Monte seu plano de 7 dias · Roda Sem Você</title>
+  <meta name="description" content="Responda cinco perguntas e receba na hora um plano de 7 dias para tirar da sua agenda uma decisão que trava a operação. Grátis e sem cadastro.">
   <meta name="theme-color" content="#030403">
   <link rel="preload" href="assets/fontes/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/roda.css">
@@ -33,80 +33,137 @@
       <div class="fade" aria-hidden="true"><div class="grao"></div></div>
 
       <div class="coluna hero-conteudo">
-        <p class="chapeu entra" style="--i:0">Plano gratuito · 7 dias</p>
-        <h1 id="titulo-principal"><span class="palavra" style="--i:0">Sua</span> <span class="palavra" style="--i:1">ideia</span> <span class="palavra" style="--i:2">tem</span> <span class="palavra" style="--i:3">demanda</span> <span class="palavra" style="--i:4">ou</span> <span class="palavra" style="--i:5">só</span> <span class="palavra" style="--i:6">parece</span> <span class="palavra" style="--i:7">boa?</span></h1>
-        <p class="lead entra" style="--i:5">Responda cinco perguntas curtas e veja, aqui mesmo, um plano de 7 dias para testar a ideia antes de investir nela.</p>
+        <p class="chapeu entra" style="--i:0">Para donos e gestores</p>
+        <h1 id="titulo-principal"><span class="palavra" style="--i:0">Sua</span> <span class="palavra" style="--i:1">agenda</span> <span class="palavra" style="--i:2">é</span> <span class="palavra" style="--i:3">o</span> <span class="palavra destaque" style="--i:4">gargalo</span> <span class="palavra" style="--i:5">da</span> <span class="palavra" style="--i:6">sua</span> <span class="palavra" style="--i:7">empresa?</span></h1>
+        <p class="lead entra" style="--i:5">Quando toda decisão espera uma brecha sua, a operação anda no ritmo da sua agenda. Em 3 minutos, monte um plano de 7 dias para tirar a primeira decisão das suas mãos.</p>
         <a id="botao-comecar" class="botao entra" style="--i:6" href="#diagnostico">Montar meu plano gratuito<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></a>
-        <p class="nota entra" style="--i:7">Leva uns 3 minutos. Sem cadastro e sem e-mail.</p>
+        <p class="nota entra" style="--i:7">Grátis. Sem cadastro e sem e-mail.</p>
       </div>
     </section>
 
-    <section class="secao" aria-labelledby="titulo-atos">
+    <section id="problema" class="secao" aria-labelledby="titulo-problema">
       <div class="coluna">
+        <div class="cabeca">
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">01</span> · O problema</span></p>
+          <h2 id="titulo-problema" data-revelar style="--i:1">O gargalo tem nome: <span class="destaque">sua agenda</span></h2>
+          <p class="chamada" data-revelar style="--i:2">A equipe tem demanda. O cliente tem pressa. E tudo <span class="destaque">espera uma resposta sua</span>.</p>
+          <p class="lead" data-revelar style="--i:3">Aprovação, desconto, dúvida de cliente, problema com fornecedor. Quando a decisão só sai de você, a fila cresce entre uma reunião e outra, e o dia acaba sem você fazer o que só você pode fazer.</p>
+        </div>
+        <ol class="gargalo">
+          <li class="gargalo-item" data-revelar>
+            <h3 class="gargalo-cab"><span class="gargalo-num" aria-hidden="true">01</span><span class="gargalo-nome">Demandas</span><span class="gargalo-tag">Equipe e clientes</span></h3>
+            <p class="gargalo-texto">Chegam o dia inteiro.</p>
+            <span class="gargalo-barra" style="--w:100%" aria-hidden="true"></span>
+          </li>
+          <li class="gargalo-item gargalo-trava" data-revelar style="--i:1">
+            <h3 class="gargalo-cab"><span class="gargalo-num" aria-hidden="true">02</span><span class="gargalo-nome">Sua agenda</span><span class="gargalo-tag">O gargalo</span></h3>
+            <p class="gargalo-texto">Tudo espera uma brecha sua.</p>
+            <span class="gargalo-barra" style="--w:16%" aria-hidden="true"></span>
+          </li>
+          <li class="gargalo-item gargalo-saida" data-revelar style="--i:2">
+            <h3 class="gargalo-cab"><span class="gargalo-num" aria-hidden="true">03</span><span class="gargalo-nome">Operação</span><span class="gargalo-tag">O que anda</span></h3>
+            <p class="gargalo-texto">No ritmo da sua agenda.</p>
+            <span class="gargalo-barra" style="--w:46%" aria-hidden="true"></span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="saida" class="secao" aria-labelledby="titulo-saida">
+      <div class="coluna">
+        <div class="cabeca">
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">02</span> · A saída</span></p>
+          <h2 id="titulo-saida" data-revelar style="--i:1">Tire uma decisão <span class="destaque">da sua agenda</span></h2>
+          <p class="lead" data-revelar style="--i:2">Arrumar a agenda inteira de uma vez costuma durar até a próxima segunda. O plano gratuito começa por uma decisão que sempre espera por você: uma regra escrita, uma pessoa decidindo no seu lugar e um sinal para saber se funcionou.</p>
+        </div>
         <ul class="numeros" aria-label="O plano em números">
           <li class="numero-card" data-revelar style="--i:0"><strong>5</strong><span>perguntas curtas</span></li>
-          <li class="numero-card" data-revelar style="--i:1"><strong>7</strong><span>dias de teste</span></li>
-          <li class="numero-card" data-revelar style="--i:2"><strong>0</strong><span>cadastro ou e-mail</span></li>
+          <li class="numero-card" data-revelar style="--i:1"><strong>7</strong><span>dias de plano</span></li>
+          <li class="numero-card" data-revelar style="--i:2"><strong>0</strong><span>cadastro ou e&#8209;mail</span></li>
         </ul>
+      </div>
+    </section>
 
-        <p class="rotulo" data-revelar style="margin-top:3.25rem">Como funciona</p>
-        <h2 id="titulo-atos" data-revelar style="--i:1">Quatro atos, sete dias</h2>
-        <p class="lead" data-revelar style="--i:2">Você não precisa de site, marca nem estoque para descobrir se alguém quer o que você tem para vender.</p>
+    <section id="como-funciona" class="secao" aria-labelledby="titulo-movimentos">
+      <div class="coluna">
+        <div class="cabeca">
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">03</span> · Como funciona</span></p>
+          <h2 id="titulo-movimentos" data-revelar style="--i:1">Os 4 movimentos do <span class="destaque">Método RODA</span></h2>
+          <p class="lead" data-revelar style="--i:2">O plano aplica os quatro movimentos numa decisão da sua agenda, um por etapa.</p>
+        </div>
         <ol class="atos">
-          <li class="ato" data-revelar style="--i:0"><span class="ato-num" aria-hidden="true">01</span><span class="ato-dias">Dias 1 e 2</span><h3 class="ato-nome">Observar</h3><p class="ato-texto">Veja o problema acontecendo antes de oferecer qualquer coisa.</p></li>
-          <li class="ato" data-revelar style="--i:1"><span class="ato-num" aria-hidden="true">02</span><span class="ato-dias">Dias 3 e 4</span><h3 class="ato-nome">Conversar</h3><p class="ato-texto">Ouça como as pessoas resolvem hoje, sem vender a ideia.</p></li>
-          <li class="ato" data-revelar style="--i:2"><span class="ato-num" aria-hidden="true">03</span><span class="ato-dias">Dias 5 e 6</span><h3 class="ato-nome">Testar</h3><p class="ato-texto">Faça a menor versão da oferta e peça um sinal concreto.</p></li>
-          <li class="ato" data-revelar style="--i:3"><span class="ato-num" aria-hidden="true">04</span><span class="ato-dias">Dia 7</span><h3 class="ato-nome">Decidir</h3><p class="ato-texto">Avançar, ajustar ou ficar pra depois, com o critério que você definiu.</p></li>
+          <li class="ato" data-revelar style="--i:0"><span class="ato-num" aria-hidden="true">R</span><span class="ato-dias">Dias 1 e 2</span><h3 class="ato-nome">Reconhecer</h3><p class="ato-texto">Anote tudo o que chega até você e veja o que trava quando você não responde.</p></li>
+          <li class="ato" data-revelar style="--i:1"><span class="ato-num" aria-hidden="true">O</span><span class="ato-dias">Dias 3 e 4</span><h3 class="ato-nome">Organizar</h3><p class="ato-texto">Escreva como você decide hoje e transforme isso numa regra simples.</p></li>
+          <li class="ato" data-revelar style="--i:2"><span class="ato-num" aria-hidden="true">D</span><span class="ato-dias">Dias 5 e 6</span><h3 class="ato-nome">Delegar</h3><p class="ato-texto">Passe a decisão para uma pessoa, com a regra e o limite combinados.</p></li>
+          <li class="ato" data-revelar style="--i:3"><span class="ato-num" aria-hidden="true">A</span><span class="ato-dias">Dia 7</span><h3 class="ato-nome">Acompanhar</h3><p class="ato-texto">Revise o que ela decidiu, ajuste a regra e escolha a próxima decisão.</p></li>
         </ol>
+      </div>
+    </section>
+
+    <section id="o-que-muda" class="secao" aria-labelledby="titulo-muda">
+      <div class="coluna">
+        <div class="cabeca">
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">04</span> · O que muda</span></p>
+          <h2 id="titulo-muda" data-revelar style="--i:1">O que você leva <span class="destaque">em 7 dias</span></h2>
+        </div>
+        <ul class="ganhos">
+          <li data-revelar><strong>Uma decisão a menos</strong> esperando por você</li>
+          <li data-revelar style="--i:1"><strong>Uma regra escrita</strong> que a equipe consulta</li>
+          <li data-revelar style="--i:2"><strong>Uma pessoa</strong> decidindo no seu lugar</li>
+          <li data-revelar style="--i:3"><strong>Um sinal claro</strong> para saber se funcionou</li>
+        </ul>
+        <p class="impacto" data-revelar>Menos gente esperando por você. Mais operação rodando sem você.</p>
       </div>
     </section>
 
     <section id="diagnostico" class="secao" aria-labelledby="titulo-diagnostico">
       <div class="coluna">
-        <p class="rotulo" data-revelar>Diagnóstico</p>
-        <h2 id="titulo-diagnostico" data-revelar style="--i:1">Cinco perguntas sobre a sua ideia</h2>
-        <p class="lead" data-revelar style="--i:2">Escolha uma ideia só e responda do jeito que você explicaria para um amigo. Dá para mudar depois.</p>
+        <div class="cabeca">
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">05</span> · Diagnóstico</span></p>
+          <h2 id="titulo-diagnostico" data-revelar style="--i:1">Cinco perguntas sobre <span class="destaque">a sua agenda</span></h2>
+          <p class="lead" data-revelar style="--i:2">Pense numa semana normal e escolha uma decisão só. Responda do jeito que você explicaria para alguém da equipe.</p>
+        </div>
 
-        <form id="form-diagnostico" novalidate>
+        <form id="form-diagnostico" class="ficha" data-revelar style="--i:3" novalidate>
           <div class="progresso" aria-hidden="true">
             <span id="progresso-texto">0 de 5 respondidas</span>
             <span class="progresso-barra"><span id="progresso-barra"></span></span>
           </div>
 
-          <div class="pergunta" data-revelar>
-            <label for="q-oferta"><span class="numero" aria-hidden="true">01</span><span>O que você quer vender e onde?</span></label>
-            <p class="dica" id="dica-oferta">Ex.: marmita fit pelo WhatsApp, no meu bairro</p>
-            <input type="text" id="q-oferta" name="oferta" maxlength="160" autocomplete="off" required aria-describedby="dica-oferta erro-oferta">
-            <p class="erro" id="erro-oferta" hidden></p>
-          </div>
+            <div class="pergunta">
+              <label for="q-agenda"><span class="numero" aria-hidden="true">01</span><span>O que mais toma a sua agenda hoje?</span></label>
+              <p class="dica" id="dica-agenda">Ex.: aprovar orçamento, responder a equipe no WhatsApp, resolver problema de cliente</p>
+              <input type="text" id="q-agenda" name="agenda" maxlength="160" autocomplete="off" required aria-describedby="dica-agenda erro-agenda">
+              <p class="erro" id="erro-agenda" hidden></p>
+            </div>
 
-          <div class="pergunta" data-revelar>
-            <label for="q-cliente"><span class="numero" aria-hidden="true">02</span><span>Quem precisa disso e quando?</span></label>
-            <p class="dica" id="dica-cliente">Ex.: quem trabalha no centro e almoça no escritório, de segunda a sexta</p>
-            <input type="text" id="q-cliente" name="cliente" maxlength="160" autocomplete="off" required aria-describedby="dica-cliente erro-cliente">
-            <p class="erro" id="erro-cliente" hidden></p>
-          </div>
+            <div class="pergunta">
+              <label for="q-decisao"><span class="numero" aria-hidden="true">02</span><span>Que decisão a equipe sempre espera você tomar?</span></label>
+              <p class="dica" id="dica-decisao">Ex.: dar desconto para cliente antigo</p>
+              <input type="text" id="q-decisao" name="decisao" maxlength="160" autocomplete="off" required aria-describedby="dica-decisao erro-decisao">
+              <p class="erro" id="erro-decisao" hidden></p>
+            </div>
 
-          <div class="pergunta" data-revelar>
-            <label for="q-hoje"><span class="numero" aria-hidden="true">03</span><span>Como essa pessoa resolve isso hoje?</span></label>
-            <p class="dica" id="dica-hoje">Ex.: pede delivery de restaurante ou leva comida de casa</p>
-            <input type="text" id="q-hoje" name="hoje" maxlength="160" autocomplete="off" required aria-describedby="dica-hoje erro-hoje">
-            <p class="erro" id="erro-hoje" hidden></p>
-          </div>
+            <div class="pergunta">
+              <label for="q-pessoa"><span class="numero" aria-hidden="true">03</span><span>Quem poderia tomar essa decisão no seu lugar?</span></label>
+              <p class="dica" id="dica-pessoa">Ex.: a gerente da loja, o vendedor mais antigo, seu sócio</p>
+              <input type="text" id="q-pessoa" name="pessoa" maxlength="160" autocomplete="off" required aria-describedby="dica-pessoa erro-pessoa">
+              <p class="erro" id="erro-pessoa" hidden></p>
+            </div>
 
-          <div class="pergunta" data-revelar>
-            <label for="q-teste"><span class="numero" aria-hidden="true">04</span><span>Qual é o menor teste possível?</span></label>
-            <p class="dica" id="dica-teste">Ex.: oferecer 10 marmitas por encomenda para colegas na quinta</p>
-            <input type="text" id="q-teste" name="teste" maxlength="160" autocomplete="off" required aria-describedby="dica-teste erro-teste">
-            <p class="erro" id="erro-teste" hidden></p>
-          </div>
+            <div class="pergunta">
+              <label for="q-regra"><span class="numero" aria-hidden="true">04</span><span>Que regra deixaria essa pessoa decidir sem te chamar?</span></label>
+              <p class="dica" id="dica-regra">Ex.: desconto de até 10% ela aprova sozinha; acima disso, me chama</p>
+              <input type="text" id="q-regra" name="regra" maxlength="160" autocomplete="off" required aria-describedby="dica-regra erro-regra">
+              <p class="erro" id="erro-regra" hidden></p>
+            </div>
 
-          <div class="pergunta" data-revelar>
-            <label for="q-criterio"><span class="numero" aria-hidden="true">05</span><span>Que resultado justificaria avançar?</span></label>
-            <p class="dica" id="dica-criterio">Ex.: 7 marmitas pagas antes de quinta</p>
-            <input type="text" id="q-criterio" name="criterio" maxlength="160" autocomplete="off" required aria-describedby="dica-criterio erro-criterio">
-            <p class="erro" id="erro-criterio" hidden></p>
-          </div>
+            <div class="pergunta">
+              <label for="q-sinal"><span class="numero" aria-hidden="true">05</span><span>Como você vai saber que funcionou?</span></label>
+              <p class="dica" id="dica-sinal">Ex.: passar dois dias sem ninguém me chamar para aprovar desconto</p>
+              <input type="text" id="q-sinal" name="sinal" maxlength="160" autocomplete="off" required aria-describedby="dica-sinal erro-sinal">
+              <p class="erro" id="erro-sinal" hidden></p>
+            </div>
 
           <div class="enviar">
             <button type="submit" class="botao">Ver meu plano de 7 dias<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></button>
@@ -121,7 +178,7 @@
       <div class="coluna">
         <p class="rotulo">Seu roteiro</p>
         <h2 id="resultado-titulo" tabindex="-1">Seu plano de 7 dias</h2>
-        <p class="lead">Observar, conversar, testar e decidir. Siga uma etapa por vez.</p>
+        <p class="lead">Reconhecer, organizar, delegar e acompanhar. Siga uma etapa por vez.</p>
         <dl id="resultado-resumo" class="resumo"></dl>
         <ol id="resultado-etapas" class="etapas"></ol>
 
@@ -139,8 +196,39 @@
         <div class="ponte-bloco">
           <div class="ponte-roda" aria-hidden="true"><svg viewBox="0 0 600 600" fill="none" stroke="currentColor"><circle cx="300" cy="300" r="290" stroke-width="3"/><circle cx="300" cy="300" r="250" stroke-width="10" stroke-dasharray="3 23.18"/><path d="M380 300L536 300M369.3 340L504.4 418M340 369.3L418 504.4M300 380L300 536M260 369.3L182 504.4M230.7 340L95.6 418M220 300L64 300M230.7 260L95.6 182M260 230.7L182 95.6M300 220L300 64M340 230.7L418 95.6M369.3 260L504.4 182" stroke-width="4"/><circle cx="300" cy="300" r="80" stroke-width="4"/><circle cx="300" cy="300" r="22" fill="currentColor" stroke="none"/></svg></div>
           <p class="rotulo">Próximo passo</p>
-          <p id="ponte-frase" class="ponte-frase">Você testou a ideia. Agora, como fazer a operação rodar sem depender de você pra tudo?</p>
+          <p id="ponte-frase" class="ponte-frase">Você tirou uma decisão da sua agenda. Agora, como fazer a operação inteira rodar sem depender de você pra tudo?</p>
           <a id="cta-oferta" class="botao botao-escuro" href="oferta.html">Quero conhecer o Método RODA<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="duvidas" class="secao" aria-labelledby="titulo-duvidas">
+      <div class="coluna">
+        <div class="cabeca">
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">06</span> · Tire suas dúvidas</span></p>
+          <h2 id="titulo-duvidas" data-revelar style="--i:1">Perguntas <span class="destaque">frequentes</span></h2>
+        </div>
+        <div class="faq">
+          <details class="faq-item" data-revelar style="--i:0">
+            <summary>Preciso me cadastrar ou deixar meu e-mail?<span class="faq-icone" aria-hidden="true"></span></summary>
+            <div class="faq-resposta"><p>Não. Você responde as cinco perguntas e o plano aparece aqui mesmo, na tela. Para guardar, toque em Copiar meu plano e cole no WhatsApp ou nas Notas.</p></div>
+          </details>
+          <details class="faq-item" data-revelar style="--i:1">
+            <summary>Para onde vão as minhas respostas?<span class="faq-icone" aria-hidden="true"></span></summary>
+            <div class="faq-resposta"><p>Para lugar nenhum. O plano é montado no seu aparelho. As respostas não são enviadas para a Roda Sem Você nem para ferramentas de métricas.</p></div>
+          </details>
+          <details class="faq-item" data-revelar style="--i:2">
+            <summary>Quanto isso vai tomar da minha agenda?<span class="faq-icone" aria-hidden="true"></span></summary>
+            <div class="faq-resposta"><p>Uns 3 minutos para responder. Depois, o plano pede tarefas curtas a cada etapa: anotar, escrever uma regra, conversar com uma pessoa e revisar o que aconteceu.</p></div>
+          </details>
+          <details class="faq-item" data-revelar style="--i:3">
+            <summary>E se eu não tiver ninguém para assumir?<span class="faq-icone" aria-hidden="true"></span></summary>
+            <div class="faq-resposta"><p>Escolha quem está mais perto da decisão: sócio, funcionário, parceiro ou até um fornecedor. Se ninguém puder assumir agora, faça os dias 1 a 4. A regra escrita já mostra o que a próxima pessoa vai precisar saber.</p></div>
+          </details>
+          <details class="faq-item" data-revelar style="--i:4">
+            <summary>O que é o Método RODA?<span class="faq-icone" aria-hidden="true"></span></summary>
+            <div class="faq-resposta"><p>É o método para estruturar a operação com rotinas, responsabilidades, decisões e indicadores, em quatro movimentos: Reconhecer, Organizar, Delegar e Acompanhar. O plano gratuito usa os quatro numa decisão só.</p><p><a id="faq-oferta" href="oferta.html">Conhecer o Método RODA</a></p></div>
+          </details>
         </div>
       </div>
     </section>

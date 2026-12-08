@@ -14,7 +14,7 @@ Bloqueio principal: a landing atual, `https://rodasemvoce.haxiscore.com.br/`, es
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | Landing de entrada: título, botão "Montar meu plano gratuito", cinco perguntas, plano de 7 dias, "Copiar meu plano" e a ponte para o Método RODA. |
+| `index.html` | Landing de entrada sobre a agenda como gargalo do gestor: título, botão "Montar meu plano gratuito", seções numeradas, cinco perguntas, plano de 7 dias, "Copiar meu plano", ponte para o Método RODA e perguntas frequentes. |
 | `oferta.html` | Página do Método RODA. Mostra venda, lista de interesse ou "inscrições não abertas", conforme o `config.js`. |
 | `config.js` | Dados oficiais da oferta, do checkout, da lista e do avatar. Hoje só tem o que é oficial; o resto está `null`. |
 | `assets/plano.js` | Monta o plano a partir das respostas e gera o texto para copiar. Não usa a rede. |
@@ -27,14 +27,27 @@ Bloqueio principal: a landing atual, `https://rodasemvoce.haxiscore.com.br/`, es
 | `mensagem-direct.txt` | Mensagem do direct com o link e a origem da visita. |
 | `tests/` | Testes (unidade e navegador), servidor local e verificação. |
 
+## Tema da landing
+
+Desde 08/12 a landing fala do maior gargalo do dono ou gestor: **a agenda**. Quando toda decisão espera uma brecha dele, a operação anda no ritmo da agenda.
+
+- **Diagnóstico (5 perguntas):** o que mais toma a agenda; que decisão a equipe sempre espera; quem poderia decidir no lugar; que regra deixaria essa pessoa decidir sem chamar; como saber que funcionou.
+- **Plano de 7 dias, nos quatro movimentos do Método RODA:** Reconhecer (dias 1 e 2), Organizar (3 e 4), Delegar (5 e 6) e Acompanhar (dia 7). No fim: manter, ajustar ou trocar.
+- **Um método só, com nome:** a página não usa mais os "quatro atos" sem nome da versão anterior. O plano gratuito e a oferta falam do mesmo Método RODA.
+- **Ponte:** "Você tirou uma decisão da sua agenda. Agora, como fazer a operação inteira rodar sem depender de você pra tudo?" (adaptada da frase do brief, que falava de testar uma ideia).
+
+A versão anterior, sobre testar uma ideia, está no histórico do git (commit `62fe19e`).
+
+**Textos para a Andrea validar:** a frase de cada movimento na seção "Como funciona", os passos do plano, as respostas das perguntas frequentes e o "Para quem é" do `config.js`. Os nomes dos quatro movimentos são os oficiais; o resto foi escrito para este plano gratuito e não descreve o conteúdo do Método RODA pago.
+
 ## Visual
 
-Inspirado no clima da página de bio de caiocarneiro.com (fundo preto, título grande condensado, retrato no alto, movimento lento), sem copiar texto, marca, foto ou código de lá.
+Inspirado no clima da página de bio de caiocarneiro.com (fundo preto, título grande condensado, retrato no alto, movimento lento) e na estrutura da página do VENDE-C PASS (seções numeradas "01 · O problema", diagrama do gargalo em barras, palavra-chave do título na cor de destaque, formulário em ficha clara, bloco de impacto e perguntas frequentes). Nada de texto, marca, foto, cor ou código dessas páginas foi copiado: a cor continua o verde `#00C87A`.
 
 - Abertura de cinema: faixas pretas que se abrem ao carregar, título que sobe palavra por palavra, granulado de filme e vinheta.
 - No lugar da foto, uma roda em camadas que gira devagar, com o arco verde brilhando. Ela vira fundo discreto quando entra o retrato.
 - No celular a roda fica acima do título; no desktop o texto vai para a esquerda e a roda para a direita.
-- Seções entram em cena ao rolar; o plano aparece etapa por etapa numa linha do tempo; barra mostra quantas perguntas já foram respondidas.
+- Seções entram em cena ao rolar; as barras do gargalo crescem na tela; o plano aparece etapa por etapa numa linha do tempo; barra mostra quantas perguntas já foram respondidas.
 - Quem pede menos movimento no aparelho vê tudo parado e já visível. Sem `IntersectionObserver` ou sem JavaScript, nada fica escondido.
 - As fontes saem do próprio site: nenhuma chamada ao Google Fonts.
 
@@ -46,7 +59,7 @@ Precisa de Node 18+ e do Playwright com Chromium (já vêm no ambiente de nuvem 
 
 ```bash
 cd metodo-roda
-npm test            # 22 testes: lógica + navegador (iPhone 13, Pixel 7, desktop)
+npm test            # 23 testes: lógica + navegador (iPhone 13, Pixel 7, desktop)
 npm run verificar   # sintaxe, arquivos citados nos HTMLs e estado da oferta
 npm run servir      # abre em http://127.0.0.1:8080/ para ver no navegador
 ```
@@ -63,12 +76,13 @@ O que os testes cobrem:
 - Contraste WCAG AA em todos os textos das duas páginas e botões com pelo menos 44 px de altura.
 - Oferta: sem dado oficial, não aparece preço, botão de pagamento, lista, garantia, vagas, desconto, depoimento ou módulo. Com uma configuração fictícia completa, mostra exatamente o que está no config e leva ao link de pagamento com a origem. Faltando um campo, volta a fechar.
 - Lista de interesse: só aparece com destino conectado e marcado como testado; só confirma quando o destino responde com sucesso (erro do servidor e falta de rede mostram erro, sem confirmação falsa).
+- Perguntas frequentes: abrem pelo teclado e o link para o Método RODA leva a origem da visita.
 - Links internos e âncoras das duas páginas.
 
 ## Mensagem do direct
 
 ```
-Oi! Vi teu comentário PLANO. Aqui você monta um teste de 7 dias pra descobrir se tua ideia merece avançar, ajustar ou ficar pra depois. Escolhe uma ideia e um ponto pra começar: https://rodasemvoce.haxiscore.com.br/?utm_source=instagram&utm_medium=direct&utm_campaign=plano
+Oi! Vi teu comentário PLANO. Aqui você monta, em 3 minutos, um plano de 7 dias pra tirar da tua agenda uma decisão que trava a operação. Escolhe uma decisão só e começa por ela: https://rodasemvoce.haxiscore.com.br/?utm_source=instagram&utm_medium=direct&utm_campaign=plano
 ```
 
 Os parâmetros `utm_*` identificam a origem (Instagram, direct, campanha PLANO). Eles seguem da landing para a página de oferta e para o link de pagamento. Só use a mensagem depois que a landing estiver pública e com este módulo. Se o plano ficar em outro caminho (por exemplo `/plano`), troque o caminho no link e mantenha os parâmetros.
@@ -107,7 +121,7 @@ Se preferir, esta pasta inteira pode ser a landing num endereço público. Isso 
 | O que falta | De quem depende | Onde entra |
 |---|---|---|
 | Landing pública: tirar o login do site no Sites do ChatGPT, ou publicar esta pasta num endereço público | dono da conta do ChatGPT e do domínio haxiscore.com.br | configuração do site / DNS |
-| Conferir os textos com o `LANDING_PLANO_METODO_RODA.md` (não foi encontrado; os textos saíram do brief de 08/12) | você | `index.html`, `assets/plano.js` |
+| Validar os textos do tema da agenda (veja "Tema da landing"); o `LANDING_PLANO_METODO_RODA.md` não foi encontrado | você e a Andrea | `index.html`, `assets/plano.js`, `config.js` |
 | O que a pessoa recebe, como acessa, preço exato, condições e o que acontece depois da compra | Andrea / você | `config.js` → `oferta` |
 | Produto no checkout oficial e o link dele | plataforma de pagamento (o `FUNIL-KIWIFY-MANYCHAT.md`, citado nos briefs, não foi encontrado) | `config.js` → `oferta.checkoutUrl` |
 | Entrega liberada só com pagamento aprovado e mensagem certa ao comprador | configuração da plataforma de pagamento (área de membros ou e-mail de acesso) | na plataforma |

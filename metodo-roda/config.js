@@ -17,7 +17,7 @@ window.RODA_CONFIG = {
   oferta: {
     nome: 'Método RODA',
     // Texto do brief de 08/12/2026.
-    paraQuem: 'Para quem testou uma ideia e quer que a operação rode sem depender de você pra tudo.',
+    paraQuem: 'Para você que é dono ou gestor, virou o gargalo da própria operação e quer que ela rode sem depender de você pra tudo.',
 
     // ---- Campos de venda: todos obrigatórios para o botão de pagamento aparecer ----
     oQueRecebe: null, // lista de itens oficiais, ex.: ['...', '...']

@@ -11,11 +11,11 @@ const Plano = require('../assets/plano.js');
 const configOficial = require('./config-oficial.js');
 
 const RESPOSTAS = {
-  oferta: 'SENTINELA-OFERTA bolo de pote no Instagram',
-  cliente: 'SENTINELA-CLIENTE quem faz aniversário no escritório',
-  hoje: 'SENTINELA-HOJE compra torta na padaria',
-  teste: 'SENTINELA-TESTE 10 potes por encomenda no sábado',
-  criterio: 'SENTINELA-CRITERIO 6 potes pagos até sexta'
+  agenda: 'SENTINELA-AGENDA aprovar orçamento no WhatsApp',
+  decisao: 'SENTINELA-DECISAO troca de produto sem nota',
+  pessoa: 'SENTINELA-PESSOA a gerente da loja',
+  regra: 'SENTINELA-REGRA até 30 dias ela troca sozinha',
+  sinal: 'SENTINELA-SINAL dois dias sem me chamarem para troca'
 };
 const SENTINELA = 'SENTINELA';
 
@@ -96,13 +96,13 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
     const { contexto, pagina, registro } = await abrir({ dispositivo });
     await pagina.goto(`${servidor.url}/${LINK_DIRECT.search}`);
 
-    assert.equal(await pagina.textContent('h1'), 'Sua ideia tem demanda ou só parece boa?');
+    assert.equal(await pagina.textContent('h1'), 'Sua agenda é o gargalo da sua empresa?');
     assert.equal((await pagina.textContent('#botao-comecar')).trim(), 'Montar meu plano gratuito');
     const largura = await pagina.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     assert.ok(largura[0] <= largura[1], `rolagem lateral no celular: ${largura}`);
 
     await pagina.tap('#botao-comecar');
-    assert.equal(await focado(pagina), 'q-oferta');
+    assert.equal(await focado(pagina), 'q-agenda');
 
     await preencher(pagina);
     await pagina.tap('button[type=submit]');
@@ -110,7 +110,7 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
     assert.equal(await focado(pagina), 'resultado-titulo');
 
     const etapas = await pagina.$$eval('.etapa-titulo', (els) => els.map((e) => e.textContent.trim()));
-    assert.deepEqual(etapas, ['Dias 1 e 2Observar', 'Dias 3 e 4Conversar', 'Dias 5 e 6Testar', 'Dia 7Decidir']);
+    assert.deepEqual(etapas, ['Dias 1 e 2Reconhecer', 'Dias 3 e 4Organizar', 'Dias 5 e 6Delegar', 'Dia 7Acompanhar']);
     const textoResultado = await pagina.textContent('#resultado');
     Object.values(RESPOSTAS).forEach((r) => assert.ok(textoResultado.includes(r), `resposta fora do plano: ${r}`));
 
@@ -124,7 +124,7 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
     // Ponte e CTA
     assert.equal(
       (await pagina.textContent('#ponte-frase')).trim(),
-      'Você testou a ideia. Agora, como fazer a operação rodar sem depender de você pra tudo?'
+      'Você tirou uma decisão da sua agenda. Agora, como fazer a operação inteira rodar sem depender de você pra tudo?'
     );
     assert.equal((await pagina.textContent('#cta-oferta')).trim(), 'Quero conhecer o Método RODA');
     const destino = new URL(await pagina.getAttribute('#cta-oferta', 'href'));
@@ -138,7 +138,7 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
     // Volta para o plano: ele continua na tela
     await Promise.all([pagina.waitForURL((u) => !u.pathname.endsWith('oferta.html')), pagina.tap('[data-voltar-plano] >> nth=1')]);
     await pagina.waitForSelector('#resultado:not([hidden])');
-    assert.ok((await pagina.textContent('#resultado')).includes(RESPOSTAS.criterio));
+    assert.ok((await pagina.textContent('#resultado')).includes(RESPOSTAS.sinal));
     assert.equal(eventos(registro).filter((e) => e === 'plano_gerado').length, 1, 'plano_gerado contado duas vezes');
 
     assert.deepEqual(registro.erros, []);
@@ -159,22 +159,22 @@ test('validação: campos obrigatórios, mensagens e foco', { timeout: 30000 }, 
     assert.equal(await pagina.textContent(`#erro-${p.id}`), 'Responda esta pergunta para montar o plano.');
     assert.ok(await pagina.isVisible(`#erro-${p.id}`));
   }
-  assert.equal(await focado(pagina), 'q-oferta');
+  assert.equal(await focado(pagina), 'q-agenda');
   assert.ok(await pagina.isHidden('#resultado'));
 
-  await preencher(pagina, { oferta: 'bolo', cliente: 'vizinhos', hoje: 'ab', teste: '', criterio: 'ok, 5 vendas' });
+  await preencher(pagina, { agenda: 'reuniões', decisao: 'desconto', pessoa: 'Jo', regra: '', sinal: 'ninguém me chamar' });
   await pagina.click('button[type=submit]');
   assert.equal(await pagina.textContent('#form-status'), 'Faltam 2 respostas para montar o plano.');
-  assert.equal(await pagina.textContent('#erro-hoje'), 'Escreva um pouco mais (pelo menos 3 letras).');
-  assert.equal(await focado(pagina), 'q-hoje');
-  assert.ok(await pagina.isHidden('#erro-oferta'));
+  assert.equal(await pagina.textContent('#erro-pessoa'), 'Escreva um pouco mais (pelo menos 3 letras).');
+  assert.equal(await focado(pagina), 'q-pessoa');
+  assert.ok(await pagina.isHidden('#erro-agenda'));
 
-  await pagina.fill('#q-hoje', 'compra na padaria');
-  assert.ok(await pagina.isHidden('#erro-hoje'), 'o erro deveria sumir ao corrigir');
-  assert.equal(await pagina.getAttribute('#q-hoje', 'aria-invalid'), null);
+  await pagina.fill('#q-pessoa', 'a gerente da loja');
+  assert.ok(await pagina.isHidden('#erro-pessoa'), 'o erro deveria sumir ao corrigir');
+  assert.equal(await pagina.getAttribute('#q-pessoa', 'aria-invalid'), null);
 
   // aria-describedby liga dica e erro ao campo
-  assert.equal(await pagina.getAttribute('#q-teste', 'aria-describedby'), 'dica-teste erro-teste');
+  assert.equal(await pagina.getAttribute('#q-regra', 'aria-describedby'), 'dica-regra erro-regra');
 
   assert.ok(!eventos(registro).includes('plano_gerado'));
   assert.deepEqual(registro.erros, []);
@@ -202,7 +202,7 @@ test('teclado: fluxo completo sem mouse e foco sempre visível', { timeout: 3000
   assert.equal(await focado(pagina), 'botao-comecar');
   await confirmaFocoVisivel();
   await pagina.keyboard.press('Enter');
-  assert.equal(await focado(pagina), 'q-oferta');
+  assert.equal(await focado(pagina), 'q-agenda');
 
   for (const p of Plano.PERGUNTAS) {
     assert.equal(await focado(pagina), `q-${p.id}`);
@@ -261,7 +261,7 @@ test('copiar: quando o aparelho bloqueia a cópia, o plano aparece numa caixa pa
   assert.match(await pagina.textContent('#copia-status'), /Não deu para copiar sozinho/);
   const manual = await pagina.inputValue('#copia-manual');
   assert.ok(manual.startsWith('MEU PLANO DE 7 DIAS'));
-  assert.ok(manual.includes(RESPOSTAS.teste));
+  assert.ok(manual.includes(RESPOSTAS.regra));
   assert.equal(await focado(pagina), 'copia-manual');
   assert.deepEqual(registro.erros, []);
   await contexto.close();
@@ -383,7 +383,7 @@ test('oferta com o config atual: sem preço, sem checkout, sem lista, sem promes
   assert.ok(!/R\$|garantia|vagas?\b|depoimento|desconto|b[oô]nus|m[oó]dulo/i.test(texto), 'texto de venda sem base oficial');
   assert.equal(
     (await pagina.textContent('#para-quem-texto')).trim(),
-    'Para quem testou uma ideia e quer que a operação rode sem depender de você pra tudo.'
+    'Para você que é dono ou gestor, virou o gargalo da própria operação e quer que ela rode sem depender de você pra tudo.'
   );
   assert.equal(await pagina.getAttribute('[data-instagram]', 'href'), 'https://www.instagram.com/rodasemvoce/');
   const voltar = new URL(await pagina.getAttribute('a[data-voltar-plano] >> nth=0', 'href'));
@@ -493,6 +493,30 @@ test('lista de interesse: só com captura testada; confirma só quando o destino
     assert.deepEqual(errosEsperados, []);
     await contexto.close();
   }
+});
+
+// ---------- Perguntas frequentes ----------
+
+test('dúvidas: abrem pelo teclado e o link do Método RODA leva a origem da visita', { timeout: 30000 }, async () => {
+  const { contexto, pagina, registro } = await abrir({ dispositivo: 'iPhone 13' });
+  await pagina.goto(`${servidor.url}/${LINK_DIRECT.search}`);
+  const itens = pagina.locator('.faq-item');
+  assert.equal(await itens.count(), 5);
+  for (let i = 0; i < 5; i++) assert.equal(await itens.nth(i).getAttribute('open'), null, 'pergunta já aberta');
+
+  const pergunta = pagina.locator('.faq-item summary', { hasText: 'Para onde vão as minhas respostas?' });
+  await pergunta.focus();
+  await pagina.keyboard.press('Enter');
+  assert.ok(await pagina.isVisible('text=As respostas não são enviadas para a Roda Sem Você nem para ferramentas de métricas.'));
+
+  await pagina.locator('.faq-item summary', { hasText: 'O que é o Método RODA?' }).tap();
+  const destino = new URL(await pagina.getAttribute('#faq-oferta', 'href'));
+  assert.equal(destino.pathname, '/oferta.html');
+  assert.equal(destino.searchParams.get('utm_campaign'), 'plano');
+  await Promise.all([pagina.waitForURL(/oferta\.html/), pagina.tap('#faq-oferta')]);
+  assert.deepEqual(eventos(registro), ['visita_campanha', 'clique_oferta']);
+  assert.deepEqual(registro.erros, []);
+  await contexto.close();
 });
 
 // ---------- Links ----------

@@ -8,37 +8,37 @@ const Oferta = require('../assets/oferta.js');
 const configOficial = require('./config-oficial.js');
 
 const RESPOSTAS = {
-  oferta: 'marmita fit pelo WhatsApp, no meu bairro',
-  cliente: 'quem trabalha no centro, de segunda a sexta',
-  hoje: 'pede delivery de restaurante',
-  teste: '10 marmitas por encomenda na quinta',
-  criterio: '7 marmitas pagas antes de quinta'
+  agenda: 'aprovar orçamento e responder a equipe no WhatsApp',
+  decisao: 'dar desconto para cliente antigo',
+  pessoa: 'a gerente da loja',
+  regra: 'até 10% ela aprova sozinha; acima disso, me chama',
+  sinal: 'dois dias sem ninguém me chamar para aprovar desconto'
 };
 
 test('validar: aceita as cinco respostas e limpa espaços', () => {
-  const v = Plano.validar({ ...RESPOSTAS, oferta: '  marmita   fit\n pelo WhatsApp  ' });
+  const v = Plano.validar({ ...RESPOSTAS, agenda: '  aprovar   orçamento\n no WhatsApp  ' });
   assert.equal(v.ok, true);
-  assert.equal(v.respostas.oferta, 'marmita fit pelo WhatsApp');
+  assert.equal(v.respostas.agenda, 'aprovar orçamento no WhatsApp');
 });
 
 test('validar: aponta cada resposta vazia ou curta', () => {
-  const v = Plano.validar({ oferta: '', cliente: 'ab', hoje: '   ', teste: 'ok!', criterio: undefined });
+  const v = Plano.validar({ agenda: '', decisao: 'ab', pessoa: '   ', regra: 'ok!', sinal: undefined });
   assert.equal(v.ok, false);
-  assert.deepEqual(Object.keys(v.erros).sort(), ['cliente', 'criterio', 'hoje', 'oferta']);
-  assert.match(v.erros.oferta, /Responda esta pergunta/);
-  assert.match(v.erros.cliente, /pelo menos 3 letras/);
+  assert.deepEqual(Object.keys(v.erros).sort(), ['agenda', 'decisao', 'pessoa', 'sinal']);
+  assert.match(v.erros.agenda, /Responda esta pergunta/);
+  assert.match(v.erros.decisao, /pelo menos 3 letras/);
 });
 
 test('validar: corta respostas acima do limite', () => {
-  const v = Plano.validar({ ...RESPOSTAS, hoje: 'x'.repeat(500) });
-  assert.equal(v.respostas.hoje.length, Plano.MAXIMO);
+  const v = Plano.validar({ ...RESPOSTAS, pessoa: 'x'.repeat(500) });
+  assert.equal(v.respostas.pessoa.length, Plano.MAXIMO);
 });
 
-test('montar: quatro etapas na ordem e nos dias pedidos', () => {
+test('montar: os quatro movimentos do Método RODA, na ordem e nos dias', () => {
   const plano = Plano.montar(RESPOSTAS);
   assert.deepEqual(
     plano.etapas.map((e) => [e.dias, e.nome]),
-    [['Dias 1 e 2', 'Observar'], ['Dias 3 e 4', 'Conversar'], ['Dias 5 e 6', 'Testar'], ['Dia 7', 'Decidir']]
+    [['Dias 1 e 2', 'Reconhecer'], ['Dias 3 e 4', 'Organizar'], ['Dias 5 e 6', 'Delegar'], ['Dia 7', 'Acompanhar']]
   );
 });
 
@@ -46,17 +46,21 @@ test('montar: o plano usa as respostas da pessoa', () => {
   const plano = Plano.montar(RESPOSTAS);
   const tudo = JSON.stringify(plano);
   Object.values(RESPOSTAS).forEach((r) => assert.ok(tudo.includes(r), `faltou a resposta: ${r}`));
-  const decidir = plano.etapas.find((e) => e.id === 'decidir');
-  assert.equal(decidir.base.valor, RESPOSTAS.criterio);
-  assert.ok(decidir.itens.some((i) => i.startsWith('Avançar')));
-  assert.ok(decidir.itens.some((i) => i.startsWith('Ajustar')));
-  assert.ok(decidir.itens.some((i) => i.startsWith('Ficar pra depois')));
+  const por = (id) => plano.etapas.find((e) => e.id === id);
+  assert.equal(por('reconhecer').base.valor, RESPOSTAS.agenda);
+  assert.equal(por('organizar').base.valor, RESPOSTAS.decisao);
+  assert.equal(por('delegar').base.valor, RESPOSTAS.pessoa);
+  const acompanhar = por('acompanhar');
+  assert.equal(acompanhar.base.valor, RESPOSTAS.sinal);
+  assert.ok(acompanhar.itens.some((i) => i.startsWith('Manter')));
+  assert.ok(acompanhar.itens.some((i) => i.startsWith('Ajustar')));
+  assert.ok(acompanhar.itens.some((i) => i.startsWith('Trocar')));
 });
 
 test('texto: legível fora da landing, sem HTML e com as respostas', () => {
   const t = Plano.texto(Plano.montar(RESPOSTAS), 'https://rodasemvoce.haxiscore.com.br/');
   assert.ok(t.startsWith('MEU PLANO DE 7 DIAS\n'));
-  ['DIAS 1 E 2 · OBSERVAR', 'DIAS 3 E 4 · CONVERSAR', 'DIAS 5 E 6 · TESTAR', 'DIA 7 · DECIDIR'].forEach((c) =>
+  ['DIAS 1 E 2 · RECONHECER', 'DIAS 3 E 4 · ORGANIZAR', 'DIAS 5 E 6 · DELEGAR', 'DIA 7 · ACOMPANHAR'].forEach((c) =>
     assert.ok(t.includes(c), `faltou o cabeçalho ${c}`)
   );
   Object.values(RESPOSTAS).forEach((r) => assert.ok(t.includes(r)));
@@ -66,9 +70,9 @@ test('texto: legível fora da landing, sem HTML e com as respostas', () => {
 });
 
 test('texto: resposta com sinais de HTML sai como texto puro', () => {
-  const v = Plano.validar({ ...RESPOSTAS, oferta: '<b>bolo</b> & café' });
+  const v = Plano.validar({ ...RESPOSTAS, agenda: '<b>reunião</b> & aprovação' });
   const t = Plano.texto(Plano.montar(v.respostas), '');
-  assert.ok(t.includes('Ideia: <b>bolo</b> & café'));
+  assert.ok(t.includes('Toma sua agenda: <b>reunião</b> & aprovação'));
 });
 
 // ---------- Regras da oferta ----------
