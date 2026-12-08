@@ -13,6 +13,8 @@
 
   var MINIMO = 3;
   var MAXIMO = 160;
+  // Espaço em branco dos modelos de regra, que a pessoa troca pelo próprio limite.
+  var LACUNA = '___';
 
   var PERGUNTAS = [
     { id: 'agenda', rotulo: 'O que mais toma a sua agenda hoje?', resumo: 'Toma sua agenda' },
@@ -36,6 +38,7 @@
       respostas[p.id] = v;
       if (!v) erros[p.id] = 'Responda esta pergunta para montar o plano.';
       else if (v.length < MINIMO) erros[p.id] = 'Escreva um pouco mais (pelo menos ' + MINIMO + ' letras).';
+      else if (v.indexOf(LACUNA) !== -1) erros[p.id] = 'Troque o ' + LACUNA + ' pelo seu limite. Ex.: 10% de desconto.';
     });
     return { ok: Object.keys(erros).length === 0, respostas: respostas, erros: erros };
   }
@@ -134,6 +137,7 @@
     PERGUNTAS: PERGUNTAS,
     MINIMO: MINIMO,
     MAXIMO: MAXIMO,
+    LACUNA: LACUNA,
     limpar: limpar,
     validar: validar,
     montar: montar,

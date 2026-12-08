@@ -15,7 +15,15 @@
 
   var EVENTOS = {
     visita_campanha: { ga: 'visita_campanha', meta: ['trackCustom', 'VisitaCampanha'] },
+    // Funil do diagnóstico: só o número da pergunta que a pessoa alcançou, nunca a resposta.
+    diagnostico_iniciado: { ga: 'diagnostico_iniciado', meta: ['trackCustom', 'DiagnosticoIniciado'] },
+    diagnostico_pergunta_2: { ga: 'diagnostico_pergunta_2', meta: ['trackCustom', 'DiagnosticoPergunta2'] },
+    diagnostico_pergunta_3: { ga: 'diagnostico_pergunta_3', meta: ['trackCustom', 'DiagnosticoPergunta3'] },
+    diagnostico_pergunta_4: { ga: 'diagnostico_pergunta_4', meta: ['trackCustom', 'DiagnosticoPergunta4'] },
+    diagnostico_pergunta_5: { ga: 'diagnostico_pergunta_5', meta: ['trackCustom', 'DiagnosticoPergunta5'] },
     plano_gerado: { ga: 'plano_gerado', meta: ['trackCustom', 'PlanoGerado'] },
+    // Clique em "Mandar pelo WhatsApp". O texto do plano não vai junto.
+    plano_whatsapp: { ga: 'plano_whatsapp', meta: ['trackCustom', 'PlanoWhatsApp'] },
     clique_oferta: { ga: 'clique_oferta', meta: ['trackCustom', 'CliqueOferta'] },
     inicio_checkout: { ga: 'begin_checkout', meta: ['track', 'InitiateCheckout'] }
   };

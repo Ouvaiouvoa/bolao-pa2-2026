@@ -1283,6 +1283,173 @@ input[aria-invalid="true"]:focus-visible {
   margin-top: 1.4rem;
 }
 
+/* ---------- Diagnóstico em passos: uma pergunta por tela ---------- */
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+fieldset.pergunta {
+  min-width: 0;
+}
+
+.passo legend {
+  display: flex;
+  gap: 0.7rem;
+  align-items: baseline;
+  width: 100%;
+  margin: 0 0 0.85rem;
+  padding: 0;
+  font-weight: 800;
+  font-size: 1.2rem;
+  line-height: 1.32;
+}
+
+.passo legend:focus {
+  outline: none;
+}
+
+/* Com JS, só a pergunta da vez aparece. Sem JS, todas ficam na tela. */
+.js .passo:not(.ativo) {
+  display: none;
+}
+
+.js .ficha .passo {
+  border-bottom: 0;
+  padding-bottom: 0.4rem;
+}
+
+.sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0 0 0.2rem;
+}
+
+.sugestao {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1.5px solid var(--ficha-campo, var(--borda-forte));
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ficha-texto, var(--preto));
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s var(--curva);
+}
+
+.sugestao:hover {
+  border-color: var(--ficha-verde, var(--verde));
+}
+
+.sugestao:active {
+  transform: scale(0.97);
+}
+
+.sugestao[aria-pressed="true"] {
+  border-color: var(--ficha-verde, var(--verde));
+  background: var(--ficha-verde, var(--verde));
+  color: #fff;
+}
+
+.sugestao[aria-pressed="true"]::before {
+  content: "✓" / "";
+  margin-right: 0.45rem;
+  font-weight: 800;
+}
+
+/* Modelos de regra: frase inteira, um por linha. */
+.sugestao-modelo {
+  width: 100%;
+  border-style: dashed;
+  border-radius: 14px;
+}
+
+.ficha .rotulo-campo {
+  display: block;
+  margin: 1rem 0 0.4rem;
+  color: var(--ficha-apoio);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.navegacao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 1.3rem;
+}
+
+.botao-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ficha-apoio);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botao-voltar:hover {
+  color: var(--ficha-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Respostas em caixa de duas linhas: a frase inteira fica à vista. */
+.ficha .campo {
+  min-height: 0;
+  background: #fff;
+  color: var(--ficha-texto);
+  border-color: var(--ficha-campo);
+  line-height: 1.4;
+  resize: none;
+  field-sizing: content;
+}
+
+.ficha .campo:focus-visible {
+  border-color: var(--ficha-verde);
+}
+
+.ficha .campo[aria-invalid="true"],
+.ficha .campo[aria-invalid="true"]:focus-visible {
+  border-color: var(--ficha-erro);
+}
+
+/* Sem JS não há passos: só o botão de gerar o plano. */
+html:not(.js) #botao-proxima,
+html:not(.js) #botao-voltar {
+  display: none;
+}
+
+/* Aviso que só aparece quando o JavaScript está desligado. */
+.js .sem-js {
+  display: none;
+}
+
+.nota-whatsapp {
+  margin-top: 0.75rem;
+}
+
 /* ---------- Perguntas frequentes ---------- */
 
 .faq {
@@ -1372,6 +1539,9 @@ input[aria-invalid="true"]:focus-visible {
 @media (min-width: 48rem) {
   .acoes {
     grid-template-columns: 1fr 1fr;
+  }
+  .acoes #botao-whatsapp {
+    grid-column: 1 / -1;
   }
   .roda {
     top: 38%;
@@ -1476,6 +1646,11 @@ input[aria-invalid="true"]:focus-visible {
   to { opacity: 1; transform: none; }
 }
 
+@keyframes entra-passo {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: none; }
+}
+
 @keyframes grao {
   0% { transform: translate(0, 0); }
   25% { transform: translate(-3%, 2%); }
@@ -1502,6 +1677,10 @@ input[aria-invalid="true"]:focus-visible {
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+
+  .js .passo.ativo {
+    animation: entra-passo 0.4s var(--curva) both;
   }
 
   .faixas::before {

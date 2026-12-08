@@ -76,9 +76,24 @@ function eventos(registro) {
   return registro.metricas.filter((m) => m.ferramenta === 'evento-dom').map((m) => m.args[0].evento);
 }
 
+// Responde pergunta por pergunta, como a pessoa: escreve e passa para a próxima.
+// Para na última, com o botão "Ver meu plano de 7 dias" na tela.
 async function preencher(pagina, respostas = RESPOSTAS) {
-  for (const [id, valor] of Object.entries(respostas)) await pagina.fill(`#q-${id}`, valor);
+  const ids = Plano.PERGUNTAS.map((p) => p.id);
+  for (const [n, id] of ids.entries()) {
+    await pagina.fill(`#q-${id}`, respostas[id]);
+    if (n < ids.length - 1) {
+      await pagina.click('#botao-proxima');
+      await pagina.waitForSelector(`.passo.ativo[data-pergunta="${ids[n + 1]}"]`);
+    }
+  }
 }
+
+async function passoAtivo(pagina) {
+  return pagina.getAttribute('.passo.ativo', 'data-pergunta');
+}
+
+const FUNIL = ['diagnostico_iniciado', 'diagnostico_pergunta_2', 'diagnostico_pergunta_3', 'diagnostico_pergunta_4', 'diagnostico_pergunta_5'];
 
 async function focado(pagina) {
   return pagina.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.textContent.trim()));
@@ -102,9 +117,12 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
     assert.ok(largura[0] <= largura[1], `rolagem lateral no celular: ${largura}`);
 
     await pagina.tap('#botao-comecar');
-    assert.equal(await focado(pagina), 'q-agenda');
+    assert.equal(await focado(pagina), 'titulo-agenda');
+    assert.equal(await pagina.textContent('#progresso-texto'), 'Pergunta 1 de 5');
+    assert.ok(await pagina.isHidden('#botao-gerar'), 'o botão do plano só aparece na última pergunta');
 
     await preencher(pagina);
+    assert.equal(await pagina.textContent('#progresso-texto'), 'Pergunta 5 de 5');
     await pagina.tap('button[type=submit]');
     await pagina.waitForSelector('#resultado:not([hidden])');
     assert.equal(await focado(pagina), 'resultado-titulo');
@@ -121,6 +139,15 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
     const esperado = Plano.texto(Plano.montar(Plano.validar(RESPOSTAS).respostas), 'https://rodasemvoce.haxiscore.com.br/');
     assert.equal(copiado, esperado);
 
+    // Mandar pelo WhatsApp: abre o WhatsApp com o mesmo texto, sem número (a pessoa escolhe a conversa)
+    const whats = new URL(await pagina.getAttribute('#botao-whatsapp', 'href'));
+    assert.equal(whats.origin + whats.pathname, 'https://wa.me/');
+    assert.equal(whats.searchParams.get('text'), esperado);
+    await contexto.route('https://wa.me/**', (r) => r.fulfill({ contentType: 'text/html', body: 'whatsapp de teste' }));
+    const [aba] = await Promise.all([contexto.waitForEvent('page'), pagina.tap('#botao-whatsapp')]);
+    assert.equal(new URL(aba.url()).searchParams.get('text'), esperado);
+    await aba.close();
+
     // Ponte e CTA
     assert.equal(
       (await pagina.textContent('#ponte-frase')).trim(),
@@ -133,13 +160,15 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
 
     await Promise.all([pagina.waitForURL(/oferta\.html/), pagina.tap('#cta-oferta')]);
     await pagina.waitForSelector('#bloco-fechado:not([hidden])');
-    assert.deepEqual(eventos(registro), ['visita_campanha', 'plano_gerado', 'clique_oferta']);
+    assert.deepEqual(eventos(registro), ['visita_campanha', ...FUNIL, 'plano_gerado', 'plano_whatsapp', 'clique_oferta']);
 
     // Volta para o plano: ele continua na tela
     await Promise.all([pagina.waitForURL((u) => !u.pathname.endsWith('oferta.html')), pagina.tap('[data-voltar-plano] >> nth=1')]);
     await pagina.waitForSelector('#resultado:not([hidden])');
     assert.ok((await pagina.textContent('#resultado')).includes(RESPOSTAS.sinal));
     assert.equal(eventos(registro).filter((e) => e === 'plano_gerado').length, 1, 'plano_gerado contado duas vezes');
+    assert.equal(eventos(registro).filter((e) => e === 'diagnostico_iniciado').length, 1, 'início contado duas vezes');
+    assert.equal(await pagina.getAttribute('#botao-whatsapp', 'href'), whats.href, 'o WhatsApp perdeu o plano na volta');
 
     assert.deepEqual(registro.erros, []);
     await contexto.close();
@@ -148,35 +177,121 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
 
 // ---------- Validação ----------
 
-test('validação: campos obrigatórios, mensagens e foco', { timeout: 30000 }, async () => {
+test('validação: uma pergunta por vez, mensagens, foco e voltar', { timeout: 30000 }, async () => {
   const { contexto, pagina, registro } = await abrir();
   await pagina.goto(`${servidor.url}/`);
 
-  await pagina.click('button[type=submit]');
-  assert.equal(await pagina.textContent('#form-status'), 'Faltam 5 respostas para montar o plano.');
-  for (const p of Plano.PERGUNTAS) {
-    assert.equal(await pagina.getAttribute(`#q-${p.id}`, 'aria-invalid'), 'true');
-    assert.equal(await pagina.textContent(`#erro-${p.id}`), 'Responda esta pergunta para montar o plano.');
-    assert.ok(await pagina.isVisible(`#erro-${p.id}`));
-  }
+  // Só a primeira pergunta aparece; sem resposta, não avança
+  assert.equal(await pagina.locator('.passo:visible').count(), 1);
+  await pagina.click('#botao-proxima');
+  assert.equal(await passoAtivo(pagina), 'agenda');
+  assert.equal(await pagina.getAttribute('#q-agenda', 'aria-invalid'), 'true');
+  assert.equal(await pagina.textContent('#erro-agenda'), 'Responda esta pergunta para montar o plano.');
   assert.equal(await focado(pagina), 'q-agenda');
-  assert.ok(await pagina.isHidden('#resultado'));
 
-  await preencher(pagina, { agenda: 'reuniões', decisao: 'desconto', pessoa: 'Jo', regra: '', sinal: 'ninguém me chamar' });
-  await pagina.click('button[type=submit]');
-  assert.equal(await pagina.textContent('#form-status'), 'Faltam 2 respostas para montar o plano.');
-  assert.equal(await pagina.textContent('#erro-pessoa'), 'Escreva um pouco mais (pelo menos 3 letras).');
-  assert.equal(await focado(pagina), 'q-pessoa');
-  assert.ok(await pagina.isHidden('#erro-agenda'));
+  await pagina.fill('#q-agenda', 'ab');
+  await pagina.click('#botao-proxima');
+  assert.equal(await pagina.textContent('#erro-agenda'), 'Escreva um pouco mais (pelo menos 3 letras).');
+  await pagina.fill('#q-agenda', 'reuniões');
+  assert.ok(await pagina.isHidden('#erro-agenda'), 'o erro deveria sumir ao corrigir');
+  assert.equal(await pagina.getAttribute('#q-agenda', 'aria-invalid'), null);
 
+  // Enter no campo também avança; o foco vai para a pergunta seguinte
+  await pagina.press('#q-agenda', 'Enter');
+  assert.equal(await passoAtivo(pagina), 'decisao');
+  assert.equal(await focado(pagina), 'titulo-decisao');
+  assert.equal(await pagina.textContent('#progresso-texto'), 'Pergunta 2 de 5');
+
+  // Voltar mantém o que já foi respondido
+  await pagina.click('#botao-voltar');
+  assert.equal(await passoAtivo(pagina), 'agenda');
+  assert.equal(await focado(pagina), 'titulo-agenda');
+  assert.equal(await pagina.inputValue('#q-agenda'), 'reuniões');
+  assert.ok(await pagina.isHidden('#botao-voltar'), 'não há para onde voltar na primeira pergunta');
+
+  // Modelo de regra: o ___ precisa virar um limite
+  await pagina.click('#botao-proxima');
+  await pagina.fill('#q-decisao', 'desconto');
+  await pagina.click('#botao-proxima');
   await pagina.fill('#q-pessoa', 'a gerente da loja');
-  assert.ok(await pagina.isHidden('#erro-pessoa'), 'o erro deveria sumir ao corrigir');
-  assert.equal(await pagina.getAttribute('#q-pessoa', 'aria-invalid'), null);
-
-  // aria-describedby liga dica e erro ao campo
+  await pagina.click('#botao-proxima');
+  await pagina.click('.passo.ativo .sugestao >> nth=0');
+  await pagina.click('#botao-proxima');
+  assert.equal(await passoAtivo(pagina), 'regra');
+  assert.equal(await pagina.textContent('#erro-regra'), 'Troque o ___ pelo seu limite. Ex.: 10% de desconto.');
   assert.equal(await pagina.getAttribute('#q-regra', 'aria-describedby'), 'dica-regra erro-regra');
 
+  await pagina.fill('#q-regra', 'Até 10% de desconto, pode decidir sem me chamar; acima disso, me chama');
+  await pagina.click('#botao-proxima');
+  await pagina.fill('#q-sinal', 'ninguém me chamar');
+
+  // Se uma resposta anterior sumiu, o plano leva de volta até ela
+  await pagina.evaluate(() => { document.getElementById('q-pessoa').value = ''; });
+  await pagina.click('#botao-gerar');
+  assert.equal(await passoAtivo(pagina), 'pessoa');
+  assert.equal(await pagina.textContent('#form-status'), 'Falta 1 resposta para montar o plano.');
+  assert.equal(await focado(pagina), 'q-pessoa');
+  assert.ok(await pagina.isHidden('#resultado'));
+
   assert.ok(!eventos(registro).includes('plano_gerado'));
+  assert.deepEqual(registro.erros, []);
+  await contexto.close();
+});
+
+// ---------- Opções de toque ----------
+
+test('toque: as opções preenchem as respostas, o modelo pede o limite e nada vai para as métricas', { timeout: 30000 }, async () => {
+  const { contexto, pagina, registro } = await abrir({ dispositivo: 'iPhone 13' });
+  await pagina.goto(`${servidor.url}/${LINK_DIRECT.search}`);
+
+  const opcao = (texto) => pagina.locator('.passo.ativo .sugestao', { hasText: texto });
+  const tocarETrocar = async () => {
+    await pagina.tap('#botao-proxima');
+  };
+
+  await opcao('Responder dúvidas da equipe').tap();
+  assert.equal(await pagina.inputValue('#q-agenda'), 'Responder dúvidas da equipe');
+  assert.equal(await opcao('Responder dúvidas da equipe').getAttribute('aria-pressed'), 'true');
+  // Escrever outra coisa desmarca a opção
+  await pagina.fill('#q-agenda', 'Responder dúvidas da equipe no WhatsApp');
+  assert.equal(await pagina.locator('.passo.ativo .sugestao[aria-pressed="true"]').count(), 0);
+  await opcao('Responder dúvidas da equipe').tap();
+  await tocarETrocar();
+
+  await pagina.fill('#q-decisao', 'dar desconto para cliente antigo');
+  await tocarETrocar();
+
+  await opcao('Meu braço direito').tap();
+  await tocarETrocar();
+
+  await opcao('Até ___').tap();
+  const selecao = await pagina.evaluate(() => {
+    const c = document.getElementById('q-regra');
+    return [document.activeElement.id, c.value.slice(c.selectionStart, c.selectionEnd)];
+  });
+  assert.deepEqual(selecao, ['q-regra', '___'], 'o cursor deveria cair no ___');
+  await pagina.keyboard.type('10% de desconto');
+  assert.equal(await pagina.inputValue('#q-regra'), 'Até 10% de desconto, pode decidir sem me chamar; acima disso, me chama');
+  await tocarETrocar();
+
+  await opcao('Dois dias sem me chamarem').tap();
+  await pagina.tap('#botao-gerar');
+  await pagina.waitForSelector('#resultado:not([hidden])');
+
+  const resumo = await pagina.$$eval('#resultado-resumo dd', (els) => els.map((e) => e.textContent));
+  assert.deepEqual(resumo, [
+    'Responder dúvidas da equipe',
+    'dar desconto para cliente antigo',
+    'Meu braço direito',
+    'Até 10% de desconto, pode decidir sem me chamar; acima disso, me chama',
+    'Dois dias sem me chamarem para essa decisão'
+  ]);
+  assert.ok((await pagina.textContent('#resultado')).includes('Transforme em regra: “Até 10% de desconto, pode decidir sem me chamar; acima disso, me chama”.'));
+
+  const tudo = JSON.stringify(registro.metricas);
+  for (const r of resumo) assert.ok(!tudo.includes(r), `resposta nas métricas: ${r}`);
+  assert.ok(!tudo.includes('10%'));
+  assert.deepEqual(eventos(registro), ['visita_campanha', ...FUNIL, 'plano_gerado']);
   assert.deepEqual(registro.erros, []);
   await contexto.close();
 });
@@ -190,7 +305,8 @@ test('teclado: fluxo completo sem mouse e foco sempre visível', { timeout: 3000
   async function confirmaFocoVisivel() {
     const estilo = await pagina.evaluate(() => {
       const s = getComputedStyle(document.activeElement);
-      return { tipo: s.outlineStyle, largura: s.outlineWidth, id: document.activeElement.id };
+      const a = document.activeElement;
+      return { tipo: s.outlineStyle, largura: s.outlineWidth, id: a.id || a.tagName + ' ' + a.textContent.trim().slice(0, 30) };
     });
     assert.ok(estilo.tipo !== 'none' && estilo.largura !== '0px', `foco invisível em ${estilo.id}`);
   }
@@ -202,20 +318,41 @@ test('teclado: fluxo completo sem mouse e foco sempre visível', { timeout: 3000
   assert.equal(await focado(pagina), 'botao-comecar');
   await confirmaFocoVisivel();
   await pagina.keyboard.press('Enter');
-  assert.equal(await focado(pagina), 'q-agenda');
+  assert.equal(await focado(pagina), 'titulo-agenda');
+
+  // Anda com Tab até o alvo, conferindo o foco visível em cada parada.
+  async function tabAte(alvo) {
+    for (let i = 0; i < 12; i++) {
+      await pagina.keyboard.press('Tab');
+      await confirmaFocoVisivel();
+      if ((await focado(pagina)) === alvo) return;
+    }
+    assert.fail(`o Tab não chegou em ${alvo}`);
+  }
 
   for (const p of Plano.PERGUNTAS) {
-    assert.equal(await focado(pagina), `q-${p.id}`);
-    await confirmaFocoVisivel();
+    assert.equal(await focado(pagina), `titulo-${p.id}`, 'a pergunta nova deveria receber o foco');
+    if (p.id === 'pessoa') {
+      // Uma opção escolhida só pelo teclado
+      await pagina.keyboard.press('Tab');
+      assert.equal(await focado(pagina), 'Quem gerencia a equipe');
+      await confirmaFocoVisivel();
+      await pagina.keyboard.press('Space');
+      assert.equal(await pagina.inputValue('#q-pessoa'), 'Quem gerencia a equipe');
+      await tabAte('botao-proxima');
+      await pagina.keyboard.press('Enter');
+      continue;
+    }
+    await tabAte(`q-${p.id}`);
     await pagina.keyboard.type(RESPOSTAS[p.id]);
-    await pagina.keyboard.press('Tab');
+    await pagina.keyboard.press('Enter');
   }
-  assert.equal(await focado(pagina), 'Ver meu plano de 7 dias');
-  await confirmaFocoVisivel();
-  await pagina.keyboard.press('Enter');
   await pagina.waitForSelector('#resultado:not([hidden])');
   assert.equal(await focado(pagina), 'resultado-titulo');
 
+  await pagina.keyboard.press('Tab');
+  assert.equal(await focado(pagina), 'botao-whatsapp');
+  await confirmaFocoVisivel();
   await pagina.keyboard.press('Tab');
   assert.equal(await focado(pagina), 'botao-copiar');
   await confirmaFocoVisivel();
@@ -280,9 +417,17 @@ test('métricas: eventos certos nas ferramentas e nenhuma resposta enviada', { t
   await pagina.waitForSelector('#bloco-fechado:not([hidden])');
 
   const gtag = registro.metricas.filter((m) => m.ferramenta === 'gtag').map((m) => m.args[1]);
-  assert.deepEqual(gtag, ['visita_campanha', 'plano_gerado', 'clique_oferta']);
+  assert.deepEqual(gtag, ['visita_campanha', ...FUNIL, 'plano_gerado', 'clique_oferta']);
   const fbq = registro.metricas.filter((m) => m.ferramenta === 'fbq').map((m) => m.args[1]);
-  assert.deepEqual(fbq, ['VisitaCampanha', 'PlanoGerado', 'CliqueOferta']);
+  assert.deepEqual(fbq, [
+    'VisitaCampanha', 'DiagnosticoIniciado', 'DiagnosticoPergunta2', 'DiagnosticoPergunta3', 'DiagnosticoPergunta4',
+    'DiagnosticoPergunta5', 'PlanoGerado', 'CliqueOferta'
+  ]);
+  // Todo evento leva só a origem da visita e o nome da página
+  const permitidos = new Set(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'pagina']);
+  for (const m of registro.metricas.filter((x) => x.ferramenta === 'gtag')) {
+    for (const k of Object.keys(m.args[2])) assert.ok(permitidos.has(k), `parâmetro inesperado em ${m.args[1]}: ${k}`);
+  }
   const visita = registro.metricas.find((m) => m.ferramenta === 'gtag' && m.args[1] === 'visita_campanha').args[2];
   assert.deepEqual(visita, { utm_source: 'instagram', utm_medium: 'direct', utm_campaign: 'plano', pagina: 'plano' });
 
@@ -332,7 +477,7 @@ async function auditarContraste(pagina) {
       conferidos++;
       if (razao < minimo) falhas.push(`${el.tagName}#${el.id}.${el.className} "${el.textContent.trim().slice(0, 30)}" ${razao.toFixed(2)}`);
     }
-    const pequenos = [...document.querySelectorAll('a.botao, button, input[type=text], input[type=email]')]
+    const pequenos = [...document.querySelectorAll('a.botao, button, input[type=text], input[type=email], textarea.campo')]
       .filter((e) => e.getClientRects().length)
       .map((e) => [e.id || e.textContent.trim(), e.getBoundingClientRect().height])
       .filter(([, h]) => h < 44);
@@ -343,10 +488,17 @@ async function auditarContraste(pagina) {
 test('contraste (WCAG AA) e alvos de toque nas duas páginas', { timeout: 60000 }, async () => {
   const { contexto, pagina, registro } = await abrir({ dispositivo: 'iPhone 13' });
   await pagina.goto(`${servidor.url}/`);
-  await pagina.tap('button[type=submit]'); // mostra as mensagens de erro
+  await pagina.tap('#botao-proxima'); // mostra a mensagem de erro
   let r = await auditarContraste(pagina);
   assert.deepEqual(r.falhas, []);
+  await pagina.tap('.passo.ativo .sugestao >> nth=1'); // opção marcada
+  r = await auditarContraste(pagina);
+  assert.deepEqual(r.falhas, []);
+  assert.deepEqual(r.pequenos, []);
   await preencher(pagina);
+  r = await auditarContraste(pagina); // última pergunta, com Voltar e o botão do plano
+  assert.deepEqual(r.falhas, []);
+  assert.deepEqual(r.pequenos, []);
   await pagina.tap('button[type=submit]');
   await pagina.tap('#botao-copiar');
   r = await auditarContraste(pagina);
@@ -533,6 +685,8 @@ test('links: todos os links internos e âncoras levam a algum lugar', { timeout:
         if (u.hash && u.pathname === new URL(pagina.url()).pathname) {
           assert.ok(await pagina.$(u.hash), `âncora sem destino: ${href}`);
         }
+      } else if (u.origin === 'https://wa.me') {
+        assert.ok(u.pathname === '/' && u.searchParams.get('text').startsWith('MEU PLANO DE 7 DIAS'), `WhatsApp sem o plano: ${href}`);
       } else {
         assert.equal(u.href, 'https://www.instagram.com/rodasemvoce/', `link externo inesperado: ${href}`);
       }
@@ -545,5 +699,25 @@ test('links: todos os links internos e âncoras levam a algum lugar', { timeout:
   assert.ok((await conferir()) >= 3);
   await pagina.goto(`${servidor.url}/oferta.html`);
   assert.ok((await conferir()) >= 4);
+  await contexto.close();
+});
+
+// ---------- Sem JavaScript ----------
+
+test('sem JavaScript: as cinco perguntas aparecem e nada é enviado', { timeout: 30000 }, async () => {
+  const contexto = await navegador.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const requisicoes = [];
+  contexto.on('request', (req) => requisicoes.push(req.url()));
+  const pagina = await contexto.newPage();
+  await pagina.goto(`${servidor.url}/`);
+  assert.equal(await pagina.locator('.passo:visible').count(), 5);
+  assert.ok(await pagina.isVisible('text=ative o JavaScript'));
+  await pagina.fill('#q-agenda', RESPOSTAS.agenda);
+  const antes = requisicoes.length;
+  // force: sem JavaScript na página, a checagem de estabilidade do Playwright não termina.
+  await pagina.click('#botao-gerar', { force: true });
+  await pagina.waitForTimeout(300);
+  assert.equal(requisicoes.length, antes, 'o formulário fez uma requisição sem JavaScript');
+  assert.ok(!requisicoes.some((r) => r.includes(SENTINELA)), 'uma resposta saiu no endereço');
   await contexto.close();
 });

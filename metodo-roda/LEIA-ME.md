@@ -14,11 +14,11 @@ Bloqueio principal: a landing atual, `https://rodasemvoce.haxiscore.com.br/`, es
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | Landing de entrada sobre a agenda como gargalo do gestor: título, botão "Montar meu plano gratuito", seções numeradas, cinco perguntas, plano de 7 dias, "Copiar meu plano", ponte para o Método RODA e perguntas frequentes. |
+| `index.html` | Landing de entrada sobre a agenda como gargalo do gestor: título, botão "Montar meu plano gratuito", seções numeradas, cinco perguntas (uma por tela, com opções de toque), plano de 7 dias, "Mandar pelo WhatsApp", "Copiar meu plano", ponte para o Método RODA e perguntas frequentes. |
 | `oferta.html` | Página do Método RODA. Mostra venda, lista de interesse ou "inscrições não abertas", conforme o `config.js`. |
 | `config.js` | Dados oficiais da oferta, do checkout, da lista e do avatar. Hoje só tem o que é oficial; o resto está `null`. |
 | `assets/plano.js` | Monta o plano a partir das respostas e gera o texto para copiar. Não usa a rede. |
-| `assets/landing.js` | Comportamento da landing (validação, plano na tela, cópia, métricas). |
+| `assets/landing.js` | Comportamento da landing (perguntas em passos, opções de toque, validação, plano na tela, WhatsApp, cópia, métricas). |
 | `assets/oferta.js` | Regras da página de oferta (quando pode vender, quando mostra a lista). |
 | `assets/metricas.js` | Eventos do funil para a ferramenta de métricas que estiver na página. |
 | `assets/cinema.js` | Entrada em cena das seções conforme a pessoa rola a página. Só visual. |
@@ -31,14 +31,18 @@ Bloqueio principal: a landing atual, `https://rodasemvoce.haxiscore.com.br/`, es
 
 Desde 08/12 a landing fala do maior gargalo do dono ou gestor: **a agenda**. Quando toda decisão espera uma brecha dele, a operação anda no ritmo da agenda.
 
-- **Diagnóstico (5 perguntas):** o que mais toma a agenda; que decisão a equipe sempre espera; quem poderia decidir no lugar; que regra deixaria essa pessoa decidir sem chamar; como saber que funcionou.
+- **Diagnóstico (5 perguntas, uma por tela):** o que mais toma a agenda; que decisão a equipe sempre espera; quem poderia decidir no lugar; que regra deixaria essa pessoa decidir sem chamar; como saber que funcionou.
+  - Nas perguntas 1, 3 e 5 a pessoa pode tocar numa opção pronta ou escrever do seu jeito. A pergunta 2 (a decisão) é sempre escrita.
+  - A pergunta 4 traz dois modelos de regra com um espaço `___`. Ao tocar, o cursor já cai no espaço; o plano só sai quando ele vira um limite (ex.: "10% de desconto").
+  - Barra "Pergunta N de 5", botão "Voltar" que mantém as respostas e Enter para passar à próxima.
+- **Depois do plano:** "Mandar pelo WhatsApp" abre o WhatsApp com o plano pronto, sem número, para a pessoa escolher a conversa (a dica é mandar para si mesma). "Copiar meu plano" continua.
 - **Plano de 7 dias, nos quatro movimentos do Método RODA:** Reconhecer (dias 1 e 2), Organizar (3 e 4), Delegar (5 e 6) e Acompanhar (dia 7). No fim: manter, ajustar ou trocar.
 - **Um método só, com nome:** a página não usa mais os "quatro atos" sem nome da versão anterior. O plano gratuito e a oferta falam do mesmo Método RODA.
 - **Ponte:** "Você tirou uma decisão da sua agenda. Agora, como fazer a operação inteira rodar sem depender de você pra tudo?" (adaptada da frase do brief, que falava de testar uma ideia).
 
 A versão anterior, sobre testar uma ideia, está no histórico do git (commit `62fe19e`).
 
-**Textos para a Andrea validar:** a frase de cada movimento na seção "Como funciona", os passos do plano, as respostas das perguntas frequentes e o "Para quem é" do `config.js`. Os nomes dos quatro movimentos são os oficiais; o resto foi escrito para este plano gratuito e não descreve o conteúdo do Método RODA pago.
+**Textos para a Andrea validar:** a frase de cada movimento na seção "Como funciona", os passos do plano, as opções de toque e os modelos de regra do diagnóstico, as respostas das perguntas frequentes e o "Para quem é" do `config.js`. Os nomes dos quatro movimentos são os oficiais; o resto foi escrito para este plano gratuito e não descreve o conteúdo do Método RODA pago.
 
 ## Visual
 
@@ -47,11 +51,15 @@ Inspirado no clima da página de bio de caiocarneiro.com (fundo preto, título g
 - Abertura de cinema: faixas pretas que se abrem ao carregar, título que sobe palavra por palavra, granulado de filme e vinheta.
 - No lugar da foto, uma roda em camadas que gira devagar, com o arco verde brilhando. Ela vira fundo discreto quando entra o retrato.
 - No celular a roda fica acima do título; no desktop o texto vai para a esquerda e a roda para a direita.
-- Seções entram em cena ao rolar; as barras do gargalo crescem na tela; o plano aparece etapa por etapa numa linha do tempo; barra mostra quantas perguntas já foram respondidas.
+- Seções entram em cena ao rolar; as barras do gargalo crescem na tela; cada pergunta entra deslizando; o plano aparece etapa por etapa numa linha do tempo.
 - Quem pede menos movimento no aparelho vê tudo parado e já visível. Sem `IntersectionObserver` ou sem JavaScript, nada fica escondido.
 - As fontes saem do próprio site: nenhuma chamada ao Google Fonts.
 
-**Retrato.** Com a foto aprovada, preencha `avatar` no `config.js` (`{ src: 'assets/avatar.jpg', alt: '' }`; `alt` vazio porque a foto é decorativa, ou uma descrição curta se ela disser algo). No celular a foto ocupa o alto da tela e o texto entra abaixo do rosto; no desktop ela fica à direita, sumindo no preto. Funciona melhor com foto vertical, rosto no terço de cima, fundo escuro, pelo menos 1200 px de altura e até uns 300 KB (JPG ou WebP). Depois de colocar a foto, confira o enquadramento no celular; se o rosto ficar cortado, ajuste o `object-position` de `.retrato img` no `roda.css`.
+**Retrato.** Desde 08/12 a landing usa `assets/retrato.jpg` (1054x1400, 109 KB), a foto enviada pela dona do projeto, só sem a barra do print. Está em `avatar` no `config.js` com `alt` vazio, porque a foto é decorativa ao lado do título.
+
+- No celular a foto vai na largura da tela, inteira e presa ao topo, e o texto entra logo abaixo do queixo. O rótulo "Para donos e gestores" ganha uma pílula escura para continuar legível sobre a foto.
+- No desktop ela fica à direita, sumindo no preto; em 1024 px a coluna de texto fica mais estreita para não encostar no cabelo. Celular deitado usa a foto à direita.
+- **Para trocar a foto:** use uma vertical, com fundo escuro e o queixo perto de 45% da altura. Se a proporção não for 1054x1400, ajuste o `1400 / 1054` e o `60vw` de `.hero.com-retrato` no `roda.css`. Depois confira no celular.
 
 ## Como testar
 
@@ -59,7 +67,7 @@ Precisa de Node 18+ e do Playwright com Chromium (já vêm no ambiente de nuvem 
 
 ```bash
 cd metodo-roda
-npm test            # 23 testes: lógica + navegador (iPhone 13, Pixel 7, desktop)
+npm test            # 26 testes: lógica + navegador (iPhone 13, Pixel 7, desktop, sem JavaScript)
 npm run verificar   # sintaxe, arquivos citados nos HTMLs e estado da oferta
 npm run servir      # abre em http://127.0.0.1:8080/ para ver no navegador
 ```
@@ -68,11 +76,13 @@ O site é estático e não tem etapa de build: os arquivos vão para o ar como e
 
 O que os testes cobrem:
 
-- Celular (iPhone 13 e Pixel 7): abre a landing com a origem do link do direct, monta o plano, copia, vai para a oferta e volta com o plano ainda na tela. Sem rolagem lateral.
-- Campos obrigatórios: mensagem em cada campo, aviso de quantas respostas faltam, foco no primeiro campo com problema, erro some ao corrigir.
-- Teclado: o fluxo inteiro só com Tab e Enter, com foco visível em cada parada.
+- Celular (iPhone 13 e Pixel 7): abre a landing com a origem do link do direct, responde pergunta por pergunta, monta o plano, copia, abre o WhatsApp com o mesmo texto, vai para a oferta e volta com o plano ainda na tela. Sem rolagem lateral.
+- Uma pergunta por vez: não avança sem resposta, mensagem embaixo do campo, foco na pergunta nova, Voltar mantém as respostas, modelo de regra só passa sem o `___`, e se uma resposta anterior sumir o plano leva de volta até ela.
+- Opções de toque: preenchem a resposta, ficam marcadas, desmarcam quando a pessoa escreve outra coisa, e nenhuma delas vai para as métricas.
+- Teclado: o fluxo inteiro só com Tab, Enter e Espaço (uma opção escolhida pelo teclado), com foco visível em cada parada.
 - Cópia: o texto copiado é o plano completo em texto puro; se o aparelho bloquear a cópia, o plano aparece numa caixa para copiar à mão.
-- Métricas: eventos certos no GA4/gtag e no Meta Pixel, com a origem da visita; nenhuma resposta do diagnóstico vai para as métricas ou para a rede; nenhuma compra disparada pelo navegador.
+- Métricas: eventos certos no GA4/gtag e no Meta Pixel, na ordem do funil, só com a origem da visita e o nome da página; nenhuma resposta do diagnóstico vai para as métricas ou para a rede; nenhuma compra disparada pelo navegador.
+- Sem JavaScript: as cinco perguntas aparecem com um aviso, e o botão não envia nada (o formulário usa `method="dialog"`, então as respostas não vão no endereço da página).
 - Contraste WCAG AA em todos os textos das duas páginas e botões com pelo menos 44 px de altura.
 - Oferta: sem dado oficial, não aparece preço, botão de pagamento, lista, garantia, vagas, desconto, depoimento ou módulo. Com uma configuração fictícia completa, mostra exatamente o que está no config e leva ao link de pagamento com a origem. Faltando um campo, volta a fechar.
 - Lista de interesse: só aparece com destino conectado e marcado como testado; só confirma quando o destino responde com sucesso (erro do servidor e falta de rede mostram erro, sem confirmação falsa).
@@ -94,12 +104,15 @@ Os parâmetros `utm_*` identificam a origem (Instagram, direct, campanha PLANO).
 | Etapa | Evento | GA4 | Meta Pixel |
 |---|---|---|---|
 | Visita da campanha | `visita_campanha` (só com `utm_source` ou `utm_campaign`) | `visita_campanha` | `trackCustom VisitaCampanha` |
+| Diagnóstico iniciado | `diagnostico_iniciado` (primeiro toque ou letra digitada) | `diagnostico_iniciado` | `trackCustom DiagnosticoIniciado` |
+| Chegou à pergunta 2, 3, 4 ou 5 | `diagnostico_pergunta_2` … `diagnostico_pergunta_5` (cada uma uma vez) | igual | `trackCustom DiagnosticoPergunta2` … `5` |
 | Plano gerado | `plano_gerado` (uma vez por visita) | `plano_gerado` | `trackCustom PlanoGerado` |
+| Plano mandado pelo WhatsApp | `plano_whatsapp` (clique no botão; o texto não vai junto) | `plano_whatsapp` | `trackCustom PlanoWhatsApp` |
 | Clique na oferta | `clique_oferta` | `clique_oferta` | `trackCustom CliqueOferta` |
 | Início de checkout | `inicio_checkout` | `begin_checkout` | `track InitiateCheckout` |
 | Compra confirmada | não sai do navegador | `purchase` pela plataforma | `Purchase` pela plataforma |
 
-Parâmetros enviados: só `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` e o nome da página. A função não aceita outros dados, então as respostas do diagnóstico não têm caminho para as métricas.
+Parâmetros enviados: só `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` e o nome da página. A função não aceita outros dados, então as respostas do diagnóstico não têm caminho para as métricas. Os eventos de pergunta dizem só até onde a pessoa chegou; comparando `diagnostico_iniciado`, cada `diagnostico_pergunta_N` e `plano_gerado`, dá para ver em que pergunta mais gente desiste.
 
 Compra confirmada fica na integração nativa da plataforma de pagamento com o GA4 ou o Pixel, que dispara só com pagamento aprovado. Uma página de obrigado pode ser aberta por qualquer pessoa, então não serve para contar compra.
 

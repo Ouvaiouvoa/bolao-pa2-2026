@@ -29,6 +29,14 @@ test('validar: aponta cada resposta vazia ou curta', () => {
   assert.match(v.erros.decisao, /pelo menos 3 letras/);
 });
 
+test('validar: o modelo de regra só passa quando o ___ vira um limite', () => {
+  const v = Plano.validar({ ...RESPOSTAS, regra: 'Até ___, pode decidir sem me chamar; acima disso, me chama' });
+  assert.equal(v.ok, false);
+  assert.deepEqual(Object.keys(v.erros), ['regra']);
+  assert.match(v.erros.regra, /Troque o ___ pelo seu limite/);
+  assert.equal(Plano.validar({ ...RESPOSTAS, regra: 'Até R$ 500, pode decidir sem me chamar; acima disso, me chama' }).ok, true);
+});
+
 test('validar: corta respostas acima do limite', () => {
   const v = Plano.validar({ ...RESPOSTAS, pessoa: 'x'.repeat(500) });
   assert.equal(v.respostas.pessoa.length, Plano.MAXIMO);

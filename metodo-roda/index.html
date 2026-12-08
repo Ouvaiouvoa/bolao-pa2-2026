@@ -121,54 +121,80 @@
         <div class="cabeca">
           <p class="rotulo" data-revelar><span><span class="rotulo-num">05</span> · Diagnóstico</span></p>
           <h2 id="titulo-diagnostico" data-revelar style="--i:1">Cinco perguntas sobre <span class="destaque">a sua agenda</span></h2>
-          <p class="lead" data-revelar style="--i:2">Pense numa semana normal e escolha uma decisão só. Responda do jeito que você explicaria para alguém da equipe.</p>
+          <p class="lead" data-revelar style="--i:2">Pense numa semana normal e escolha uma decisão só. Uma pergunta por vez: toque numa opção ou escreva do seu jeito.</p>
         </div>
 
-        <form id="form-diagnostico" class="ficha" data-revelar style="--i:3" novalidate>
+        <form id="form-diagnostico" class="ficha" data-revelar style="--i:3" method="dialog" novalidate>
           <div class="progresso" aria-hidden="true">
-            <span id="progresso-texto">0 de 5 respondidas</span>
+            <span id="progresso-texto">Pergunta 1 de 5</span>
             <span class="progresso-barra"><span id="progresso-barra"></span></span>
           </div>
 
-            <div class="pergunta">
-              <label for="q-agenda"><span class="numero" aria-hidden="true">01</span><span>O que mais toma a sua agenda hoje?</span></label>
-              <p class="dica" id="dica-agenda">Ex.: aprovar orçamento, responder a equipe no WhatsApp, resolver problema de cliente</p>
-              <input type="text" id="q-agenda" name="agenda" maxlength="160" autocomplete="off" required aria-describedby="dica-agenda erro-agenda">
-              <p class="erro" id="erro-agenda" hidden></p>
+          <fieldset class="pergunta passo" data-pergunta="agenda">
+            <legend id="titulo-agenda" tabindex="-1"><span class="numero" aria-hidden="true">01</span><span><span class="so-leitor">Pergunta 1 de 5: </span>O que mais toma a sua agenda hoje?</span></legend>
+            <div class="sugestoes" role="group" aria-label="Toque numa opção">
+              <button type="button" class="sugestao" aria-pressed="false" data-valor="Aprovar pedidos e exceções">Aprovar pedidos e exceções</button>
+              <button type="button" class="sugestao" aria-pressed="false" data-valor="Responder dúvidas da equipe">Responder dúvidas da equipe</button>
+              <button type="button" class="sugestao" aria-pressed="false" data-valor="Resolver problemas de clientes">Resolver problemas de clientes</button>
+              <button type="button" class="sugestao" aria-pressed="false" data-valor="Conferir o trabalho da equipe">Conferir o trabalho da equipe</button>
             </div>
+            <label class="rotulo-campo" for="q-agenda">Ou escreva do seu jeito</label>
+            <textarea class="campo" rows="2" id="q-agenda" name="agenda" maxlength="160" autocomplete="off" enterkeyhint="next" required aria-describedby="erro-agenda"></textarea>
+            <p class="erro" id="erro-agenda" hidden></p>
+          </fieldset>
 
-            <div class="pergunta">
-              <label for="q-decisao"><span class="numero" aria-hidden="true">02</span><span>Que decisão a equipe sempre espera você tomar?</span></label>
-              <p class="dica" id="dica-decisao">Ex.: dar desconto para cliente antigo</p>
-              <input type="text" id="q-decisao" name="decisao" maxlength="160" autocomplete="off" required aria-describedby="dica-decisao erro-decisao">
-              <p class="erro" id="erro-decisao" hidden></p>
+          <fieldset class="pergunta passo" data-pergunta="decisao">
+            <legend id="titulo-decisao" tabindex="-1"><span class="numero" aria-hidden="true">02</span><span><span class="so-leitor">Pergunta 2 de 5: </span>Que decisão a equipe sempre espera você tomar?</span></legend>
+            <p class="dica" id="dica-decisao">Escolha uma só. Ex.: dar desconto para cliente antigo, aceitar troca sem nota, liberar uma compra</p>
+            <label class="rotulo-campo" for="q-decisao">A decisão</label>
+            <textarea class="campo" rows="2" id="q-decisao" name="decisao" maxlength="160" autocomplete="off" enterkeyhint="next" required aria-describedby="dica-decisao erro-decisao"></textarea>
+            <p class="erro" id="erro-decisao" hidden></p>
+          </fieldset>
+
+          <fieldset class="pergunta passo" data-pergunta="pessoa">
+            <legend id="titulo-pessoa" tabindex="-1"><span class="numero" aria-hidden="true">03</span><span><span class="so-leitor">Pergunta 3 de 5: </span>Quem poderia tomar essa decisão no seu lugar?</span></legend>
+            <div class="sugestoes" role="group" aria-label="Toque numa opção">
+              <button type="button" class="sugestao" aria-pressed="false" data-valor="Quem gerencia a equipe">Quem gerencia a equipe</button>
+              <button type="button" class="sugestao" aria-pressed="false" data-valor="A pessoa mais experiente do time">A pessoa mais experiente do time</button>
+              <button type="button" class="sugestao" aria-pressed="false" data-valor="Meu braço direito">Meu braço direito</button>
+              <button type="button" class="sugestao" aria-pressed="false" data-valor="Meu sócio ou sócia">Meu sócio ou sócia</button>
             </div>
+            <label class="rotulo-campo" for="q-pessoa">Ou escreva o nome ou o cargo</label>
+            <textarea class="campo" rows="2" id="q-pessoa" name="pessoa" maxlength="160" autocomplete="off" enterkeyhint="next" required aria-describedby="erro-pessoa"></textarea>
+            <p class="erro" id="erro-pessoa" hidden></p>
+          </fieldset>
 
-            <div class="pergunta">
-              <label for="q-pessoa"><span class="numero" aria-hidden="true">03</span><span>Quem poderia tomar essa decisão no seu lugar?</span></label>
-              <p class="dica" id="dica-pessoa">Ex.: a gerente da loja, o vendedor mais antigo, seu sócio</p>
-              <input type="text" id="q-pessoa" name="pessoa" maxlength="160" autocomplete="off" required aria-describedby="dica-pessoa erro-pessoa">
-              <p class="erro" id="erro-pessoa" hidden></p>
+          <fieldset class="pergunta passo" data-pergunta="regra">
+            <legend id="titulo-regra" tabindex="-1"><span class="numero" aria-hidden="true">04</span><span><span class="so-leitor">Pergunta 4 de 5: </span>Que regra deixaria essa pessoa decidir sem te chamar?</span></legend>
+            <p class="dica" id="dica-regra">Toque num modelo e troque o ___ pelo seu limite. Ex.: 10% de desconto, R$ 500, 30 dias</p>
+            <div class="sugestoes" role="group" aria-label="Modelos de regra">
+              <button type="button" class="sugestao sugestao-modelo" aria-pressed="false" data-valor="Até ___, pode decidir sem me chamar; acima disso, me chama">Até ___, pode decidir sem me chamar; acima disso, me chama</button>
+              <button type="button" class="sugestao sugestao-modelo" aria-pressed="false" data-valor="Se ___, pode resolver na hora; se não, me chama">Se ___, pode resolver na hora; se não, me chama</button>
             </div>
+            <label class="rotulo-campo" for="q-regra">A regra</label>
+            <textarea class="campo" rows="2" id="q-regra" name="regra" maxlength="160" autocomplete="off" enterkeyhint="next" required aria-describedby="dica-regra erro-regra"></textarea>
+            <p class="erro" id="erro-regra" hidden></p>
+          </fieldset>
 
-            <div class="pergunta">
-              <label for="q-regra"><span class="numero" aria-hidden="true">04</span><span>Que regra deixaria essa pessoa decidir sem te chamar?</span></label>
-              <p class="dica" id="dica-regra">Ex.: desconto de até 10% ela aprova sozinha; acima disso, me chama</p>
-              <input type="text" id="q-regra" name="regra" maxlength="160" autocomplete="off" required aria-describedby="dica-regra erro-regra">
-              <p class="erro" id="erro-regra" hidden></p>
+          <fieldset class="pergunta passo" data-pergunta="sinal">
+            <legend id="titulo-sinal" tabindex="-1"><span class="numero" aria-hidden="true">05</span><span><span class="so-leitor">Pergunta 5 de 5: </span>Como você vai saber que funcionou?</span></legend>
+            <div class="sugestoes" role="group" aria-label="Toque numa opção">
+              <button type="button" class="sugestao" aria-pressed="false" data-valor="Dois dias sem me chamarem para essa decisão">Dois dias sem me chamarem para essa decisão</button>
+              <button type="button" class="sugestao" aria-pressed="false" data-valor="A pessoa decidiu sozinha e deu certo">A pessoa decidiu sozinha e deu certo</button>
+              <button type="button" class="sugestao" aria-pressed="false" data-valor="Sobrou tempo na minha agenda">Sobrou tempo na minha agenda</button>
             </div>
+            <label class="rotulo-campo" for="q-sinal">Ou escreva do seu jeito</label>
+            <textarea class="campo" rows="2" id="q-sinal" name="sinal" maxlength="160" autocomplete="off" enterkeyhint="done" required aria-describedby="erro-sinal"></textarea>
+            <p class="erro" id="erro-sinal" hidden></p>
+          </fieldset>
 
-            <div class="pergunta">
-              <label for="q-sinal"><span class="numero" aria-hidden="true">05</span><span>Como você vai saber que funcionou?</span></label>
-              <p class="dica" id="dica-sinal">Ex.: passar dois dias sem ninguém me chamar para aprovar desconto</p>
-              <input type="text" id="q-sinal" name="sinal" maxlength="160" autocomplete="off" required aria-describedby="dica-sinal erro-sinal">
-              <p class="erro" id="erro-sinal" hidden></p>
-            </div>
-
-          <div class="enviar">
-            <button type="submit" class="botao">Ver meu plano de 7 dias<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></button>
+          <div class="navegacao">
+            <button type="button" id="botao-proxima" class="botao botao-centro">Próxima pergunta</button>
+            <button type="submit" id="botao-gerar" class="botao">Ver meu plano de 7 dias<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></button>
+            <button type="button" id="botao-voltar" class="botao-voltar" hidden><span aria-hidden="true">←</span> Voltar</button>
           </div>
           <p id="form-status" class="status status-erro" role="status" aria-live="polite"></p>
+          <p class="status status-erro sem-js">Para montar o plano, ative o JavaScript do navegador. As respostas continuam só no seu aparelho.</p>
           <p class="privacidade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Suas respostas não saem deste aparelho: o plano é montado aqui, na tela.</span></p>
         </form>
       </div>
@@ -183,9 +209,11 @@
         <ol id="resultado-etapas" class="etapas"></ol>
 
         <div class="acoes">
-          <button type="button" id="botao-copiar" class="botao botao-centro">Copiar meu plano</button>
+          <a id="botao-whatsapp" class="botao botao-centro" href="#resultado" target="_blank" rel="noopener">Mandar pelo WhatsApp</a>
+          <button type="button" id="botao-copiar" class="botao botao-secundario">Copiar meu plano</button>
           <button type="button" id="botao-editar" class="botao botao-secundario">Editar respostas</button>
         </div>
+        <p class="nota nota-whatsapp">Abre o WhatsApp com o plano pronto. Mande para você mesmo e fixe a conversa.</p>
         <p id="copia-status" class="status" role="status" aria-live="polite"></p>
         <textarea id="copia-manual" class="copia-manual" readonly hidden aria-label="Texto do plano para copiar"></textarea>
       </div>
@@ -211,11 +239,11 @@
         <div class="faq">
           <details class="faq-item" data-revelar style="--i:0">
             <summary>Preciso me cadastrar ou deixar meu e-mail?<span class="faq-icone" aria-hidden="true"></span></summary>
-            <div class="faq-resposta"><p>Não. Você responde as cinco perguntas e o plano aparece aqui mesmo, na tela. Para guardar, toque em Copiar meu plano e cole no WhatsApp ou nas Notas.</p></div>
+            <div class="faq-resposta"><p>Não. Você responde as cinco perguntas e o plano aparece aqui mesmo, na tela. Para guardar, toque em Mandar pelo WhatsApp ou em Copiar meu plano.</p></div>
           </details>
           <details class="faq-item" data-revelar style="--i:1">
             <summary>Para onde vão as minhas respostas?<span class="faq-icone" aria-hidden="true"></span></summary>
-            <div class="faq-resposta"><p>Para lugar nenhum. O plano é montado no seu aparelho. As respostas não são enviadas para a Roda Sem Você nem para ferramentas de métricas.</p></div>
+            <div class="faq-resposta"><p>Para lugar nenhum. O plano é montado no seu aparelho. As respostas não são enviadas para a Roda Sem Você nem para ferramentas de métricas. Elas só saem daqui se você mesmo mandar o plano pelo WhatsApp.</p></div>
           </details>
           <details class="faq-item" data-revelar style="--i:2">
             <summary>Quanto isso vai tomar da minha agenda?<span class="faq-icone" aria-hidden="true"></span></summary>
