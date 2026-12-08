@@ -1,0 +1,10 @@
+{
+  "name": "metodo-roda-landing",
+  "private": true,
+  "description": "Landing do plano de 7 dias e página do Método RODA (Roda Sem Você). Site estático, sem build.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "verificar": "node tests/verificar.js",
+    "servir": "node tests/servidor.js"
+  }
+}

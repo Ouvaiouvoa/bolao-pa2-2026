@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sua ideia tem demanda? Monte seu plano de 7 dias · Roda Sem Você</title>
+  <meta name="description" content="Responda cinco perguntas e receba na hora um plano de 7 dias para testar se a sua ideia tem demanda. Grátis e sem cadastro.">
+  <meta name="theme-color" content="#141613">
+  <link rel="stylesheet" href="assets/roda.css">
+</head>
+<body data-pagina="plano">
+  <a class="pular" href="#diagnostico">Pular para as perguntas</a>
+
+  <header class="topo">
+    <div class="conteudo">
+      <span class="marca">Roda Sem Você</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="titulo-principal">
+      <div class="conteudo">
+        <div id="avatar" class="avatar" hidden></div>
+        <p class="chapeu">Plano gratuito · 7 dias</p>
+        <h1 id="titulo-principal">Sua ideia tem demanda ou só parece boa?</h1>
+        <p class="lead">Responda cinco perguntas curtas e veja, aqui mesmo, um plano de 7 dias para testar a ideia antes de investir nela.</p>
+        <a id="botao-comecar" class="botao botao-largo" href="#diagnostico">Montar meu plano gratuito</a>
+        <p class="nota">Leva uns 3 minutos. Sem cadastro e sem e-mail.</p>
+      </div>
+    </section>
+
+    <section id="diagnostico" class="secao" aria-labelledby="titulo-diagnostico">
+      <div class="conteudo">
+        <h2 id="titulo-diagnostico">Cinco perguntas sobre a sua ideia</h2>
+        <p class="lead">Escolha uma ideia só e responda do jeito que você explicaria para um amigo. Dá para mudar depois.</p>
+
+        <form id="form-diagnostico" novalidate>
+          <div class="pergunta">
+            <label for="q-oferta"><span class="numero">1.</span> O que você quer vender e onde?</label>
+            <p class="dica" id="dica-oferta">Ex.: marmita fit pelo WhatsApp, no meu bairro</p>
+            <input type="text" id="q-oferta" name="oferta" maxlength="160" autocomplete="off" required aria-describedby="dica-oferta erro-oferta">
+            <p class="erro" id="erro-oferta" hidden></p>
+          </div>
+
+          <div class="pergunta">
+            <label for="q-cliente"><span class="numero">2.</span> Quem precisa disso e quando?</label>
+            <p class="dica" id="dica-cliente">Ex.: quem trabalha no centro e almoça no escritório, de segunda a sexta</p>
+            <input type="text" id="q-cliente" name="cliente" maxlength="160" autocomplete="off" required aria-describedby="dica-cliente erro-cliente">
+            <p class="erro" id="erro-cliente" hidden></p>
+          </div>
+
+          <div class="pergunta">
+            <label for="q-hoje"><span class="numero">3.</span> Como essa pessoa resolve isso hoje?</label>
+            <p class="dica" id="dica-hoje">Ex.: pede delivery de restaurante ou leva comida de casa</p>
+            <input type="text" id="q-hoje" name="hoje" maxlength="160" autocomplete="off" required aria-describedby="dica-hoje erro-hoje">
+            <p class="erro" id="erro-hoje" hidden></p>
+          </div>
+
+          <div class="pergunta">
+            <label for="q-teste"><span class="numero">4.</span> Qual é o menor teste possível?</label>
+            <p class="dica" id="dica-teste">Ex.: oferecer 10 marmitas por encomenda para colegas na quinta</p>
+            <input type="text" id="q-teste" name="teste" maxlength="160" autocomplete="off" required aria-describedby="dica-teste erro-teste">
+            <p class="erro" id="erro-teste" hidden></p>
+          </div>
+
+          <div class="pergunta">
+            <label for="q-criterio"><span class="numero">5.</span> Que resultado justificaria avançar?</label>
+            <p class="dica" id="dica-criterio">Ex.: 7 marmitas pagas antes de quinta</p>
+            <input type="text" id="q-criterio" name="criterio" maxlength="160" autocomplete="off" required aria-describedby="dica-criterio erro-criterio">
+            <p class="erro" id="erro-criterio" hidden></p>
+          </div>
+
+          <button type="submit" class="botao botao-largo">Ver meu plano de 7 dias</button>
+          <p id="form-status" class="status status-erro" role="status" aria-live="polite"></p>
+          <p class="privacidade">Suas respostas não saem deste aparelho: o plano é montado aqui, na tela.</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="resultado" class="secao" aria-labelledby="resultado-titulo" hidden>
+      <div class="conteudo">
+        <h2 id="resultado-titulo" tabindex="-1">Seu plano de 7 dias</h2>
+        <p class="lead">Observar, conversar, testar e decidir. Siga uma etapa por vez.</p>
+        <dl id="resultado-resumo" class="resumo"></dl>
+        <ol id="resultado-etapas" class="etapas"></ol>
+
+        <div class="acoes">
+          <button type="button" id="botao-copiar" class="botao">Copiar meu plano</button>
+          <button type="button" id="botao-editar" class="botao botao-secundario">Editar respostas</button>
+        </div>
+        <p id="copia-status" class="status" role="status" aria-live="polite"></p>
+        <textarea id="copia-manual" class="copia-manual" readonly hidden aria-label="Texto do plano para copiar"></textarea>
+      </div>
+    </section>
+
+    <section id="ponte" class="ponte secao" aria-labelledby="ponte-frase" hidden>
+      <div class="conteudo">
+        <p id="ponte-frase" class="ponte-frase">Você testou a ideia. Agora, como fazer a operação rodar sem depender de você pra tudo?</p>
+        <a id="cta-oferta" class="botao botao-largo" href="oferta.html">Quero conhecer o Método RODA</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="conteudo">
+      <p>Roda Sem Você · @rodasemvoce</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="assets/metricas.js"></script>
+  <script src="assets/plano.js"></script>
+  <script src="assets/landing.js"></script>
+</body>
+</html>

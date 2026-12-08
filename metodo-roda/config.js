@@ -1,0 +1,38 @@
+/*
+ * Dados oficiais da oferta. Preencha SÓ com informação aprovada.
+ * Enquanto faltar qualquer campo de venda, a página de oferta não mostra
+ * preço nem botão de pagamento. Veja LEIA-ME.md, seção "O que falta para vender".
+ */
+window.RODA_CONFIG = {
+  // Endereço público da landing de entrada (vai no fim do plano copiado).
+  urlLanding: 'https://rodasemvoce.haxiscore.com.br/',
+
+  // Perfil do Instagram (sem @).
+  instagram: 'rodasemvoce',
+
+  // Avatar aprovado. Deixe null até ter o arquivo oficial; não gere outro rosto.
+  // Exemplo: { src: 'assets/avatar.jpg', alt: 'Foto de ...' }
+  avatar: null,
+
+  oferta: {
+    nome: 'Método RODA',
+    // Texto do brief de 08/12/2026.
+    paraQuem: 'Para quem testou uma ideia e quer que a operação rode sem depender de você pra tudo.',
+
+    // ---- Campos de venda: todos obrigatórios para o botão de pagamento aparecer ----
+    oQueRecebe: null, // lista de itens oficiais, ex.: ['...', '...']
+    comoAcessa: null, // texto oficial
+    preco: null, // texto exato, como aparece no checkout
+    condicoes: null, // opcional: parcelamento ou outra condição oficial
+    posCompra: null, // o que acontece depois da compra (texto oficial)
+    checkoutUrl: null // link do produto na plataforma de pagamento (https)
+  },
+
+  // Lista de interesse. O formulário só aparece com endpoint E testada: true,
+  // depois de um envio real conferido no destino.
+  captura: {
+    endpoint: null,
+    cabecalhos: {},
+    testada: false
+  }
+};

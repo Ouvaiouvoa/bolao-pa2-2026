@@ -1,0 +1,104 @@
+# Método RODA · caminho de venda a partir do plano gratuito
+
+Funil: Instagram → comentário PLANO → link no direct → diagnóstico gratuito → plano de 7 dias na tela → página do Método RODA → checkout → confirmação e acesso.
+
+Branch: `claude/stoic-galileo-17nqc9` do repositório `bolao-pa2-2026`. **Não junte no `main`**: o `main` publica o repositório inteiro no GitHub Pages, e esta pasta iria ao ar no endereço do bolão.
+
+## Status em 08/12/2026
+
+**Não está pronto para vender nem para captar interesse.** O trecho do link do direct até o plano na tela está pronto e testado. A página do Método RODA funciona, mas mostra que as inscrições não abriram, porque ainda não há oferta oficial, checkout nem destino para a lista.
+
+Bloqueio principal: a landing atual, `https://rodasemvoce.haxiscore.com.br/`, está hospedada no Sites do ChatGPT e pede login ("Sign in required · Continue with ChatGPT"). Todas as rotas respondem 401, inclusive `/robots.txt`. Quem tocar no link do direct hoje cai numa tela de login, não na landing. O código dessa landing também não está em nenhum repositório nem no Drive que esta sessão acessa, por isso este trabalho foi feito como módulo para levar até ela.
+
+## Arquivos
+
+| Arquivo | O que é |
+|---|---|
+| `index.html` | Landing de entrada: título, botão "Montar meu plano gratuito", cinco perguntas, plano de 7 dias, "Copiar meu plano" e a ponte para o Método RODA. |
+| `oferta.html` | Página do Método RODA. Mostra venda, lista de interesse ou "inscrições não abertas", conforme o `config.js`. |
+| `config.js` | Dados oficiais da oferta, do checkout, da lista e do avatar. Hoje só tem o que é oficial; o resto está `null`. |
+| `assets/plano.js` | Monta o plano a partir das respostas e gera o texto para copiar. Não usa a rede. |
+| `assets/landing.js` | Comportamento da landing (validação, plano na tela, cópia, métricas). |
+| `assets/oferta.js` | Regras da página de oferta (quando pode vender, quando mostra a lista). |
+| `assets/metricas.js` | Eventos do funil para a ferramenta de métricas que estiver na página. |
+| `assets/roda.css` | Visual: fundo carvão, texto off-white, verde `#00C87A` só nos elementos de ação. |
+| `mensagem-direct.txt` | Mensagem do direct com o link e a origem da visita. |
+| `tests/` | Testes (unidade e navegador), servidor local e verificação. |
+
+## Como testar
+
+Precisa de Node 18+ e do Playwright com Chromium (já vêm no ambiente de nuvem do Claude Code).
+
+```bash
+cd metodo-roda
+npm test            # 22 testes: lógica + navegador (iPhone 13, Pixel 7, desktop)
+npm run verificar   # sintaxe, arquivos citados nos HTMLs e estado da oferta
+npm run servir      # abre em http://127.0.0.1:8080/ para ver no navegador
+```
+
+O site é estático e não tem etapa de build: os arquivos vão para o ar como estão.
+
+O que os testes cobrem:
+
+- Celular (iPhone 13 e Pixel 7): abre a landing com a origem do link do direct, monta o plano, copia, vai para a oferta e volta com o plano ainda na tela. Sem rolagem lateral.
+- Campos obrigatórios: mensagem em cada campo, aviso de quantas respostas faltam, foco no primeiro campo com problema, erro some ao corrigir.
+- Teclado: o fluxo inteiro só com Tab e Enter, com foco visível em cada parada.
+- Cópia: o texto copiado é o plano completo em texto puro; se o aparelho bloquear a cópia, o plano aparece numa caixa para copiar à mão.
+- Métricas: eventos certos no GA4/gtag e no Meta Pixel, com a origem da visita; nenhuma resposta do diagnóstico vai para as métricas ou para a rede; nenhuma compra disparada pelo navegador.
+- Contraste WCAG AA em todos os textos das duas páginas e botões com pelo menos 44 px de altura.
+- Oferta: sem dado oficial, não aparece preço, botão de pagamento, lista, garantia, vagas, desconto, depoimento ou módulo. Com uma configuração fictícia completa, mostra exatamente o que está no config e leva ao link de pagamento com a origem. Faltando um campo, volta a fechar.
+- Lista de interesse: só aparece com destino conectado e marcado como testado; só confirma quando o destino responde com sucesso (erro do servidor e falta de rede mostram erro, sem confirmação falsa).
+- Links internos e âncoras das duas páginas.
+
+## Mensagem do direct
+
+```
+Oi! Vi teu comentário PLANO. Aqui você monta um teste de 7 dias pra descobrir se tua ideia merece avançar, ajustar ou ficar pra depois. Escolhe uma ideia e um ponto pra começar: https://rodasemvoce.haxiscore.com.br/?utm_source=instagram&utm_medium=direct&utm_campaign=plano
+```
+
+Os parâmetros `utm_*` identificam a origem (Instagram, direct, campanha PLANO). Eles seguem da landing para a página de oferta e para o link de pagamento. Só use a mensagem depois que a landing estiver pública e com este módulo. Se o plano ficar em outro caminho (por exemplo `/plano`), troque o caminho no link e mantenha os parâmetros.
+
+## Métricas
+
+`assets/metricas.js` usa o que já estiver carregado na página: GA4 (`gtag`), Google Tag Manager (`dataLayer`), Meta Pixel (`fbq`), Plausible ou Umami. Sempre dispara também o evento `roda:metrica` no `document`, para ligar em outra ferramenta.
+
+| Etapa | Evento | GA4 | Meta Pixel |
+|---|---|---|---|
+| Visita da campanha | `visita_campanha` (só com `utm_source` ou `utm_campaign`) | `visita_campanha` | `trackCustom VisitaCampanha` |
+| Plano gerado | `plano_gerado` (uma vez por visita) | `plano_gerado` | `trackCustom PlanoGerado` |
+| Clique na oferta | `clique_oferta` | `clique_oferta` | `trackCustom CliqueOferta` |
+| Início de checkout | `inicio_checkout` | `begin_checkout` | `track InitiateCheckout` |
+| Compra confirmada | não sai do navegador | `purchase` pela plataforma | `Purchase` pela plataforma |
+
+Parâmetros enviados: só `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` e o nome da página. A função não aceita outros dados, então as respostas do diagnóstico não têm caminho para as métricas.
+
+Compra confirmada fica na integração nativa da plataforma de pagamento com o GA4 ou o Pixel, que dispara só com pagamento aprovado. Uma página de obrigado pode ser aberta por qualquer pessoa, então não serve para contar compra.
+
+Se a landing usar gravação de sessão (Hotjar, Clarity ou parecido), mascare os campos do diagnóstico: a página promete que as respostas não saem do aparelho.
+
+## Como levar para a landing atual
+
+1. Copie `assets/` e `config.js` para a landing.
+2. Na página de entrada, use as seções `hero`, `#diagnostico`, `#resultado` e `#ponte` do `index.html` (os `id` precisam ficar iguais) e carregue, nesta ordem: `config.js`, `assets/metricas.js`, `assets/plano.js`, `assets/landing.js`.
+3. A página de oferta pode ser o `oferta.html` inteiro, com `config.js`, `assets/metricas.js`, `assets/oferta.js` e a chamada `RodaOferta.iniciar(...)` do fim do arquivo.
+4. Coloque o código da ferramenta de métricas que a landing já usa nas duas páginas, antes dos scripts acima.
+5. Rode `npm test` de novo se mudar textos ou `id`.
+
+Se preferir, esta pasta inteira pode ser a landing num endereço público. Isso troca o site atual em vez de criar um segundo: decida antes qual dos dois fica.
+
+## O que falta para vender
+
+| O que falta | De quem depende | Onde entra |
+|---|---|---|
+| Landing pública: tirar o login do site no Sites do ChatGPT, ou publicar esta pasta num endereço público | dono da conta do ChatGPT e do domínio haxiscore.com.br | configuração do site / DNS |
+| Conferir os textos com o `LANDING_PLANO_METODO_RODA.md` (não foi encontrado; os textos saíram do brief de 08/12) | você | `index.html`, `assets/plano.js` |
+| O que a pessoa recebe, como acessa, preço exato, condições e o que acontece depois da compra | Andrea / você | `config.js` → `oferta` |
+| Produto no checkout oficial e o link dele | plataforma de pagamento (o `FUNIL-KIWIFY-MANYCHAT.md`, citado nos briefs, não foi encontrado) | `config.js` → `oferta.checkoutUrl` |
+| Entrega liberada só com pagamento aprovado e mensagem certa ao comprador | configuração da plataforma de pagamento (área de membros ou e-mail de acesso) | na plataforma |
+| Teste em modo de teste ou sandbox: aprovada, pendente, cancelada e com falha | você, com acesso à plataforma | na plataforma |
+| Compra confirmada nas métricas | integração nativa da plataforma com GA4 ou Pixel | na plataforma |
+| Qual ferramenta de métricas a landing usa (ID do GA4 ou do Pixel) | você | código da ferramenta nas duas páginas |
+| Avatar aprovado (arquivo) | você | `config.js` → `avatar` |
+| Opcional: destino da lista de interesse e um envio real conferido | você (por exemplo, uma tabela no Supabase da HAXIS) | `config.js` → `captura`, com `testada: true` só depois do teste |
+
+Quando os dados oficiais entrarem no `config.js`, `npm run verificar` passa a dizer "pronto para vender". Antes de divulgar, faça a compra em modo de teste nos quatro casos acima e confira que o acesso só chega no pagamento aprovado.

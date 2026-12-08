@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Método RODA · Roda Sem Você</title>
+  <meta name="description" content="O Método RODA mostra como estruturar a operação com rotinas, responsabilidades, decisões e indicadores, para ela rodar sem depender de você pra tudo.">
+  <meta name="theme-color" content="#141613">
+  <link rel="stylesheet" href="assets/roda.css">
+</head>
+<body data-pagina="oferta">
+  <a class="pular" href="#inscricoes">Pular para as inscrições</a>
+
+  <header class="topo">
+    <div class="conteudo">
+      <a class="marca" href="index.html" data-voltar-plano>← Voltar ao meu plano</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="titulo-oferta">
+      <div class="conteudo">
+        <p class="chapeu">Método RODA</p>
+        <h1 id="titulo-oferta">Faça a operação rodar sem depender de você pra tudo.</h1>
+        <p class="lead">O plano gratuito ajuda a decidir o que vale testar. O Método RODA mostra como estruturar a operação, com rotinas, responsabilidades, decisões e indicadores.</p>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-movimentos">
+      <div class="conteudo">
+        <h2 id="titulo-movimentos">Quatro movimentos</h2>
+        <ul class="movimentos">
+          <li class="movimento"><span class="movimento-letra" aria-hidden="true">R</span><span class="movimento-nome">Reconhecer</span></li>
+          <li class="movimento"><span class="movimento-letra" aria-hidden="true">O</span><span class="movimento-nome">Organizar</span></li>
+          <li class="movimento"><span class="movimento-letra" aria-hidden="true">D</span><span class="movimento-nome">Delegar</span></li>
+          <li class="movimento"><span class="movimento-letra" aria-hidden="true">A</span><span class="movimento-nome">Acompanhar</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-para-quem">
+      <div class="conteudo">
+        <h2 id="titulo-para-quem">Para quem é</h2>
+        <p id="para-quem-texto" class="lead"></p>
+      </div>
+    </section>
+
+    <section id="inscricoes" class="secao" aria-labelledby="titulo-inscricoes">
+      <div class="conteudo">
+        <h2 id="titulo-inscricoes">Inscrições</h2>
+
+        <!-- Modo venda: só aparece com todos os dados oficiais em config.js -->
+        <div id="bloco-venda" class="bloco" hidden>
+          <h3>O que você recebe</h3>
+          <ul id="venda-recebe"></ul>
+          <h3>Como acessa</h3>
+          <p id="venda-acesso"></p>
+          <h3>Quanto custa</h3>
+          <p id="venda-preco" class="preco"></p>
+          <p id="venda-condicoes"></p>
+          <h3>Depois da compra</h3>
+          <p id="venda-pos"></p>
+          <div class="links">
+            <a id="botao-checkout" class="botao botao-largo" href="#inscricoes" rel="noopener">Ir para o pagamento</a>
+          </div>
+        </div>
+
+        <!-- Modo interesse: só aparece com captura conectada e testada -->
+        <div id="bloco-interesse" class="bloco" hidden>
+          <p>As inscrições do Método RODA ainda não estão abertas. Deixe seu e-mail para receber o aviso de abertura.</p>
+          <form id="form-interesse" novalidate>
+            <div class="pergunta">
+              <label for="interesse-email">Seu e-mail</label>
+              <input type="email" id="interesse-email" name="email" autocomplete="email" inputmode="email" required aria-describedby="interesse-email-erro">
+              <p class="erro" id="interesse-email-erro" hidden></p>
+            </div>
+            <div class="check">
+              <input type="checkbox" id="interesse-aceite" name="aceite" required aria-describedby="interesse-aceite-erro">
+              <label for="interesse-aceite">Quero receber por e-mail o aviso de abertura do Método RODA.</label>
+            </div>
+            <p class="erro" id="interesse-aceite-erro" hidden></p>
+            <div class="links">
+              <button type="submit" id="botao-interesse" class="botao botao-largo">Entrar na lista de interesse</button>
+            </div>
+            <p id="interesse-status" class="status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <!-- Modo fechado: sem venda e sem captura -->
+        <div id="bloco-fechado" class="bloco" hidden>
+          <p>As inscrições do Método RODA ainda não estão abertas.</p>
+          <p>Enquanto isso, siga o seu plano de 7 dias: ele mostra se a ideia merece avançar, ajustar ou ficar pra depois.</p>
+          <div class="links">
+            <a class="botao botao-largo" href="index.html" data-voltar-plano>Voltar ao meu plano</a>
+            <a class="botao botao-secundario botao-largo" href="#" data-instagram rel="noopener">Instagram</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="conteudo">
+      <p>Roda Sem Você · @rodasemvoce</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="assets/metricas.js"></script>
+  <script src="assets/oferta.js"></script>
+  <script>
+    window.RodaOferta.iniciar(document, window.RODA_CONFIG, window.RodaMetricas);
+  </script>
+</body>
+</html>
