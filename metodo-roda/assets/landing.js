@@ -24,6 +24,8 @@
   var statusCopia = doc.getElementById('copia-status');
   var areaManual = doc.getElementById('copia-manual');
   var ctaOferta = doc.getElementById('cta-oferta');
+  var progressoTexto = doc.getElementById('progresso-texto');
+  var progressoBarra = doc.getElementById('progresso-barra');
 
   var textoAtual = '';
   var planoJaContado = false;
@@ -50,6 +52,15 @@
       r[p.id] = campo(p.id).value;
     });
     return r;
+  }
+
+  // Barra "N de 5 respondidas" (conta só respostas que já passariam na validação).
+  function atualizarProgresso() {
+    var v = Plano.validar(lerRespostas());
+    var total = Plano.PERGUNTAS.length;
+    var feitas = total - Object.keys(v.erros).length;
+    progressoTexto.textContent = feitas + ' de ' + total + ' respondidas';
+    progressoBarra.style.setProperty('--p', String(feitas / total));
   }
 
   function mostrarErros(erros) {
@@ -85,10 +96,12 @@
       listaResumo.appendChild(linha);
     });
 
+    listaResumo.style.setProperty('--i', '0');
     listaEtapas.textContent = '';
-    plano.etapas.forEach(function (e) {
+    plano.etapas.forEach(function (e, n) {
       var li = el('li', 'etapa');
       li.setAttribute('data-etapa', e.id);
+      li.style.setProperty('--i', String(n + 1));
       var cab = el('h3', 'etapa-titulo');
       cab.appendChild(el('span', 'etapa-dias', e.dias));
       cab.appendChild(el('span', 'etapa-nome', e.nome));
@@ -111,7 +124,10 @@
     var plano = Plano.montar(respostas);
     textoAtual = Plano.texto(plano, cfg.urlLanding || (raiz.location.origin + raiz.location.pathname));
     desenhar(plano);
+    secaoResultado.classList.remove('em-cena');
     secaoResultado.hidden = false;
+    void secaoResultado.offsetWidth; // reinicia a animação quando o plano é refeito
+    secaoResultado.classList.add('em-cena');
     secaoPonte.hidden = false;
     areaManual.hidden = true;
     statusCopia.textContent = '';
@@ -150,6 +166,7 @@
   // Depois da primeira tentativa, o erro some assim que a pessoa corrige.
   Plano.PERGUNTAS.forEach(function (p) {
     campo(p.id).addEventListener('input', function () {
+      atualizarProgresso();
       if (!tentouEnviar) return;
       var v = Plano.validar(lerRespostas());
       var so = {};
@@ -235,10 +252,10 @@
     var img = doc.createElement('img');
     img.src = cfg.avatar.src;
     img.alt = cfg.avatar.alt || '';
-    img.width = 96;
-    img.height = 96;
+    img.decoding = 'async';
     slot.appendChild(img);
     slot.hidden = false;
+    doc.getElementById('abertura').classList.add('com-retrato');
   }
 
   if (Metricas.temCampanha()) Metricas.enviar('visita_campanha');
@@ -253,6 +270,7 @@
           campo(p.id).value = v.respostas[p.id];
         });
         gerar(v.respostas, { restaurado: true });
+        atualizarProgresso();
         if (raiz.location.hash === '#resultado') rolarPara(secaoResultado);
       }
     }

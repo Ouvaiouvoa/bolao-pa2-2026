@@ -21,9 +21,24 @@ Bloqueio principal: a landing atual, `https://rodasemvoce.haxiscore.com.br/`, es
 | `assets/landing.js` | Comportamento da landing (validação, plano na tela, cópia, métricas). |
 | `assets/oferta.js` | Regras da página de oferta (quando pode vender, quando mostra a lista). |
 | `assets/metricas.js` | Eventos do funil para a ferramenta de métricas que estiver na página. |
-| `assets/roda.css` | Visual: fundo carvão, texto off-white, verde `#00C87A` só nos elementos de ação. |
+| `assets/cinema.js` | Entrada em cena das seções conforme a pessoa rola a página. Só visual. |
+| `assets/roda.css` | Visual cinematográfico: preto profundo, títulos condensados em caixa alta, verde `#00C87A` como única cor de destaque. |
+| `assets/fontes/` | Fontes Anton (títulos) e Inter (texto), servidas pelo próprio site, com as licenças OFL. |
 | `mensagem-direct.txt` | Mensagem do direct com o link e a origem da visita. |
 | `tests/` | Testes (unidade e navegador), servidor local e verificação. |
+
+## Visual
+
+Inspirado no clima da página de bio de caiocarneiro.com (fundo preto, título grande condensado, retrato no alto, movimento lento), sem copiar texto, marca, foto ou código de lá.
+
+- Abertura de cinema: faixas pretas que se abrem ao carregar, título que sobe palavra por palavra, granulado de filme e vinheta.
+- No lugar da foto, uma roda em camadas que gira devagar, com o arco verde brilhando. Ela vira fundo discreto quando entra o retrato.
+- No celular a roda fica acima do título; no desktop o texto vai para a esquerda e a roda para a direita.
+- Seções entram em cena ao rolar; o plano aparece etapa por etapa numa linha do tempo; barra mostra quantas perguntas já foram respondidas.
+- Quem pede menos movimento no aparelho vê tudo parado e já visível. Sem `IntersectionObserver` ou sem JavaScript, nada fica escondido.
+- As fontes saem do próprio site: nenhuma chamada ao Google Fonts.
+
+**Retrato.** Com a foto aprovada, preencha `avatar` no `config.js` (`{ src: 'assets/avatar.jpg', alt: '' }`; `alt` vazio porque a foto é decorativa, ou uma descrição curta se ela disser algo). No celular a foto ocupa o alto da tela e o texto entra abaixo do rosto; no desktop ela fica à direita, sumindo no preto. Funciona melhor com foto vertical, rosto no terço de cima, fundo escuro, pelo menos 1200 px de altura e até uns 300 KB (JPG ou WebP). Depois de colocar a foto, confira o enquadramento no celular; se o rosto ficar cortado, ajuste o `object-position` de `.retrato img` no `roda.css`.
 
 ## Como testar
 
@@ -78,11 +93,12 @@ Se a landing usar gravação de sessão (Hotjar, Clarity ou parecido), mascare o
 
 ## Como levar para a landing atual
 
-1. Copie `assets/` e `config.js` para a landing.
-2. Na página de entrada, use as seções `hero`, `#diagnostico`, `#resultado` e `#ponte` do `index.html` (os `id` precisam ficar iguais) e carregue, nesta ordem: `config.js`, `assets/metricas.js`, `assets/plano.js`, `assets/landing.js`.
-3. A página de oferta pode ser o `oferta.html` inteiro, com `config.js`, `assets/metricas.js`, `assets/oferta.js` e a chamada `RodaOferta.iniciar(...)` do fim do arquivo.
-4. Coloque o código da ferramenta de métricas que a landing já usa nas duas páginas, antes dos scripts acima.
-5. Rode `npm test` de novo se mudar textos ou `id`.
+1. Copie `assets/` (com `assets/fontes/`) e `config.js` para a landing.
+2. No `<head>` das duas páginas, mantenha o `preload` da fonte Anton, o `roda.css` e a linha `document.documentElement.classList.add('js')`: é ela que liga as entradas em cena.
+3. Na página de entrada, use as seções `hero`, `#diagnostico`, `#resultado` e `#ponte` do `index.html` (os `id` precisam ficar iguais) e carregue, nesta ordem: `config.js`, `assets/metricas.js`, `assets/plano.js`, `assets/cinema.js`, `assets/landing.js`.
+4. A página de oferta pode ser o `oferta.html` inteiro, com `config.js`, `assets/metricas.js`, `assets/oferta.js`, `assets/cinema.js` e a chamada `RodaOferta.iniciar(...)` do fim do arquivo.
+5. Coloque o código da ferramenta de métricas que a landing já usa nas duas páginas, antes dos scripts acima.
+6. Rode `npm test` de novo se mudar textos ou `id`.
 
 Se preferir, esta pasta inteira pode ser a landing num endereço público. Isso troca o site atual em vez de criar um segundo: decida antes qual dos dois fica.
 

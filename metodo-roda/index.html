@@ -2,90 +2,131 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sua ideia tem demanda? Monte seu plano de 7 dias · Roda Sem Você</title>
   <meta name="description" content="Responda cinco perguntas e receba na hora um plano de 7 dias para testar se a sua ideia tem demanda. Grátis e sem cadastro.">
-  <meta name="theme-color" content="#141613">
+  <meta name="theme-color" content="#030403">
+  <link rel="preload" href="assets/fontes/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/roda.css">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
-<body data-pagina="plano">
+<body data-pagina="plano" class="faixas">
   <a class="pular" href="#diagnostico">Pular para as perguntas</a>
 
   <header class="topo">
-    <div class="conteudo">
-      <span class="marca">Roda Sem Você</span>
+    <div class="coluna">
+      <span class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6" stroke-opacity=".55"/></svg>Roda Sem Você</span>
     </div>
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="titulo-principal">
-      <div class="conteudo">
-        <div id="avatar" class="avatar" hidden></div>
-        <p class="chapeu">Plano gratuito · 7 dias</p>
-        <h1 id="titulo-principal">Sua ideia tem demanda ou só parece boa?</h1>
-        <p class="lead">Responda cinco perguntas curtas e veja, aqui mesmo, um plano de 7 dias para testar a ideia antes de investir nela.</p>
-        <a id="botao-comecar" class="botao botao-largo" href="#diagnostico">Montar meu plano gratuito</a>
-        <p class="nota">Leva uns 3 minutos. Sem cadastro e sem e-mail.</p>
+    <section id="abertura" class="hero" aria-labelledby="titulo-principal">
+      <div class="cena" aria-hidden="true">
+        <div class="roda">
+          <div class="roda-camada roda-aro"><svg viewBox="0 0 600 600" fill="none"><circle cx="300" cy="300" r="292" stroke="#F4F1EA" stroke-opacity=".09" stroke-width="1.2"/><circle cx="300" cy="300" r="272" stroke="#F4F1EA" stroke-opacity=".2" stroke-width="6" stroke-dasharray="1.5 12.742"/><circle cx="300" cy="300" r="238" stroke="#F4F1EA" stroke-opacity=".13" stroke-width="1.2"/></svg></div>
+          <div class="roda-camada roda-raios"><svg viewBox="0 0 600 600" fill="none"><path d="M380 300L536 300M369.3 340L504.4 418M340 369.3L418 504.4M300 380L300 536M260 369.3L182 504.4M230.7 340L95.6 418M220 300L64 300M230.7 260L95.6 182M260 230.7L182 95.6M300 220L300 64M340 230.7L418 95.6M369.3 260L504.4 182" stroke="#F4F1EA" stroke-opacity=".1" stroke-width="1.5"/><circle cx="300" cy="300" r="80" stroke="#F4F1EA" stroke-opacity=".16" stroke-width="1.5"/><circle cx="300" cy="300" r="58" fill="#070908" stroke="#F4F1EA" stroke-opacity=".22" stroke-width="1.5"/><circle cx="300" cy="300" r="9" fill="#00C87A"/></svg></div>
+          <div class="roda-camada roda-arco"><svg viewBox="0 0 600 600" fill="none"><circle cx="300" cy="300" r="255" stroke="#00C87A" stroke-opacity=".12" stroke-width="2"/><circle cx="300" cy="300" r="255" stroke="#00C87A" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="320 1282.2"/></svg></div>
+          <div class="roda-camada roda-arco-2"><svg viewBox="0 0 600 600" fill="none"><circle cx="300" cy="300" r="170" stroke="#00C87A" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" stroke-dasharray="120 948.1"/></svg></div>
+        </div>
+      </div>
+      <div id="avatar" class="retrato" hidden></div>
+      <div class="fade" aria-hidden="true"><div class="grao"></div></div>
+
+      <div class="coluna hero-conteudo">
+        <p class="chapeu entra" style="--i:0">Plano gratuito · 7 dias</p>
+        <h1 id="titulo-principal"><span class="palavra" style="--i:0">Sua</span> <span class="palavra" style="--i:1">ideia</span> <span class="palavra" style="--i:2">tem</span> <span class="palavra" style="--i:3">demanda</span> <span class="palavra" style="--i:4">ou</span> <span class="palavra" style="--i:5">só</span> <span class="palavra" style="--i:6">parece</span> <span class="palavra" style="--i:7">boa?</span></h1>
+        <p class="lead entra" style="--i:5">Responda cinco perguntas curtas e veja, aqui mesmo, um plano de 7 dias para testar a ideia antes de investir nela.</p>
+        <a id="botao-comecar" class="botao entra" style="--i:6" href="#diagnostico">Montar meu plano gratuito<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></a>
+        <p class="nota entra" style="--i:7">Leva uns 3 minutos. Sem cadastro e sem e-mail.</p>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-atos">
+      <div class="coluna">
+        <ul class="numeros" aria-label="O plano em números">
+          <li class="numero-card" data-revelar style="--i:0"><strong>5</strong><span>perguntas curtas</span></li>
+          <li class="numero-card" data-revelar style="--i:1"><strong>7</strong><span>dias de teste</span></li>
+          <li class="numero-card" data-revelar style="--i:2"><strong>0</strong><span>cadastro ou e-mail</span></li>
+        </ul>
+
+        <p class="rotulo" data-revelar style="margin-top:3.25rem">Como funciona</p>
+        <h2 id="titulo-atos" data-revelar style="--i:1">Quatro atos, sete dias</h2>
+        <p class="lead" data-revelar style="--i:2">Você não precisa de site, marca nem estoque para descobrir se alguém quer o que você tem para vender.</p>
+        <ol class="atos">
+          <li class="ato" data-revelar style="--i:0"><span class="ato-num" aria-hidden="true">01</span><span class="ato-dias">Dias 1 e 2</span><h3 class="ato-nome">Observar</h3><p class="ato-texto">Veja o problema acontecendo antes de oferecer qualquer coisa.</p></li>
+          <li class="ato" data-revelar style="--i:1"><span class="ato-num" aria-hidden="true">02</span><span class="ato-dias">Dias 3 e 4</span><h3 class="ato-nome">Conversar</h3><p class="ato-texto">Ouça como as pessoas resolvem hoje, sem vender a ideia.</p></li>
+          <li class="ato" data-revelar style="--i:2"><span class="ato-num" aria-hidden="true">03</span><span class="ato-dias">Dias 5 e 6</span><h3 class="ato-nome">Testar</h3><p class="ato-texto">Faça a menor versão da oferta e peça um sinal concreto.</p></li>
+          <li class="ato" data-revelar style="--i:3"><span class="ato-num" aria-hidden="true">04</span><span class="ato-dias">Dia 7</span><h3 class="ato-nome">Decidir</h3><p class="ato-texto">Avançar, ajustar ou ficar pra depois, com o critério que você definiu.</p></li>
+        </ol>
       </div>
     </section>
 
     <section id="diagnostico" class="secao" aria-labelledby="titulo-diagnostico">
-      <div class="conteudo">
-        <h2 id="titulo-diagnostico">Cinco perguntas sobre a sua ideia</h2>
-        <p class="lead">Escolha uma ideia só e responda do jeito que você explicaria para um amigo. Dá para mudar depois.</p>
+      <div class="coluna">
+        <p class="rotulo" data-revelar>Diagnóstico</p>
+        <h2 id="titulo-diagnostico" data-revelar style="--i:1">Cinco perguntas sobre a sua ideia</h2>
+        <p class="lead" data-revelar style="--i:2">Escolha uma ideia só e responda do jeito que você explicaria para um amigo. Dá para mudar depois.</p>
 
         <form id="form-diagnostico" novalidate>
-          <div class="pergunta">
-            <label for="q-oferta"><span class="numero">1.</span> O que você quer vender e onde?</label>
+          <div class="progresso" aria-hidden="true">
+            <span id="progresso-texto">0 de 5 respondidas</span>
+            <span class="progresso-barra"><span id="progresso-barra"></span></span>
+          </div>
+
+          <div class="pergunta" data-revelar>
+            <label for="q-oferta"><span class="numero" aria-hidden="true">01</span><span>O que você quer vender e onde?</span></label>
             <p class="dica" id="dica-oferta">Ex.: marmita fit pelo WhatsApp, no meu bairro</p>
             <input type="text" id="q-oferta" name="oferta" maxlength="160" autocomplete="off" required aria-describedby="dica-oferta erro-oferta">
             <p class="erro" id="erro-oferta" hidden></p>
           </div>
 
-          <div class="pergunta">
-            <label for="q-cliente"><span class="numero">2.</span> Quem precisa disso e quando?</label>
+          <div class="pergunta" data-revelar>
+            <label for="q-cliente"><span class="numero" aria-hidden="true">02</span><span>Quem precisa disso e quando?</span></label>
             <p class="dica" id="dica-cliente">Ex.: quem trabalha no centro e almoça no escritório, de segunda a sexta</p>
             <input type="text" id="q-cliente" name="cliente" maxlength="160" autocomplete="off" required aria-describedby="dica-cliente erro-cliente">
             <p class="erro" id="erro-cliente" hidden></p>
           </div>
 
-          <div class="pergunta">
-            <label for="q-hoje"><span class="numero">3.</span> Como essa pessoa resolve isso hoje?</label>
+          <div class="pergunta" data-revelar>
+            <label for="q-hoje"><span class="numero" aria-hidden="true">03</span><span>Como essa pessoa resolve isso hoje?</span></label>
             <p class="dica" id="dica-hoje">Ex.: pede delivery de restaurante ou leva comida de casa</p>
             <input type="text" id="q-hoje" name="hoje" maxlength="160" autocomplete="off" required aria-describedby="dica-hoje erro-hoje">
             <p class="erro" id="erro-hoje" hidden></p>
           </div>
 
-          <div class="pergunta">
-            <label for="q-teste"><span class="numero">4.</span> Qual é o menor teste possível?</label>
+          <div class="pergunta" data-revelar>
+            <label for="q-teste"><span class="numero" aria-hidden="true">04</span><span>Qual é o menor teste possível?</span></label>
             <p class="dica" id="dica-teste">Ex.: oferecer 10 marmitas por encomenda para colegas na quinta</p>
             <input type="text" id="q-teste" name="teste" maxlength="160" autocomplete="off" required aria-describedby="dica-teste erro-teste">
             <p class="erro" id="erro-teste" hidden></p>
           </div>
 
-          <div class="pergunta">
-            <label for="q-criterio"><span class="numero">5.</span> Que resultado justificaria avançar?</label>
+          <div class="pergunta" data-revelar>
+            <label for="q-criterio"><span class="numero" aria-hidden="true">05</span><span>Que resultado justificaria avançar?</span></label>
             <p class="dica" id="dica-criterio">Ex.: 7 marmitas pagas antes de quinta</p>
             <input type="text" id="q-criterio" name="criterio" maxlength="160" autocomplete="off" required aria-describedby="dica-criterio erro-criterio">
             <p class="erro" id="erro-criterio" hidden></p>
           </div>
 
-          <button type="submit" class="botao botao-largo">Ver meu plano de 7 dias</button>
+          <div class="enviar">
+            <button type="submit" class="botao">Ver meu plano de 7 dias<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></button>
+          </div>
           <p id="form-status" class="status status-erro" role="status" aria-live="polite"></p>
-          <p class="privacidade">Suas respostas não saem deste aparelho: o plano é montado aqui, na tela.</p>
+          <p class="privacidade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Suas respostas não saem deste aparelho: o plano é montado aqui, na tela.</span></p>
         </form>
       </div>
     </section>
 
     <section id="resultado" class="secao" aria-labelledby="resultado-titulo" hidden>
-      <div class="conteudo">
+      <div class="coluna">
+        <p class="rotulo">Seu roteiro</p>
         <h2 id="resultado-titulo" tabindex="-1">Seu plano de 7 dias</h2>
         <p class="lead">Observar, conversar, testar e decidir. Siga uma etapa por vez.</p>
         <dl id="resultado-resumo" class="resumo"></dl>
         <ol id="resultado-etapas" class="etapas"></ol>
 
         <div class="acoes">
-          <button type="button" id="botao-copiar" class="botao">Copiar meu plano</button>
+          <button type="button" id="botao-copiar" class="botao botao-centro">Copiar meu plano</button>
           <button type="button" id="botao-editar" class="botao botao-secundario">Editar respostas</button>
         </div>
         <p id="copia-status" class="status" role="status" aria-live="polite"></p>
@@ -93,23 +134,29 @@
       </div>
     </section>
 
-    <section id="ponte" class="ponte secao" aria-labelledby="ponte-frase" hidden>
-      <div class="conteudo">
-        <p id="ponte-frase" class="ponte-frase">Você testou a ideia. Agora, como fazer a operação rodar sem depender de você pra tudo?</p>
-        <a id="cta-oferta" class="botao botao-largo" href="oferta.html">Quero conhecer o Método RODA</a>
+    <section id="ponte" class="ponte" aria-labelledby="ponte-frase" hidden>
+      <div class="coluna">
+        <div class="ponte-bloco">
+          <div class="ponte-roda" aria-hidden="true"><svg viewBox="0 0 600 600" fill="none" stroke="currentColor"><circle cx="300" cy="300" r="290" stroke-width="3"/><circle cx="300" cy="300" r="250" stroke-width="10" stroke-dasharray="3 23.18"/><path d="M380 300L536 300M369.3 340L504.4 418M340 369.3L418 504.4M300 380L300 536M260 369.3L182 504.4M230.7 340L95.6 418M220 300L64 300M230.7 260L95.6 182M260 230.7L182 95.6M300 220L300 64M340 230.7L418 95.6M369.3 260L504.4 182" stroke-width="4"/><circle cx="300" cy="300" r="80" stroke-width="4"/><circle cx="300" cy="300" r="22" fill="currentColor" stroke="none"/></svg></div>
+          <p class="rotulo">Próximo passo</p>
+          <p id="ponte-frase" class="ponte-frase">Você testou a ideia. Agora, como fazer a operação rodar sem depender de você pra tudo?</p>
+          <a id="cta-oferta" class="botao botao-escuro" href="oferta.html">Quero conhecer o Método RODA<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></a>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="rodape">
-    <div class="conteudo">
-      <p>Roda Sem Você · @rodasemvoce</p>
+    <div class="coluna">
+      <span class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6" stroke-opacity=".55"/></svg>Roda Sem Você</span>
+      <p>@rodasemvoce</p>
     </div>
   </footer>
 
   <script src="config.js"></script>
   <script src="assets/metricas.js"></script>
   <script src="assets/plano.js"></script>
+  <script src="assets/cinema.js"></script>
   <script src="assets/landing.js"></script>
 </body>
 </html>
