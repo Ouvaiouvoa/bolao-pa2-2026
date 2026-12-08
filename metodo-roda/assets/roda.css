@@ -263,14 +263,63 @@ a {
   opacity: 0.35;
 }
 
-/* Com retrato no celular: a foto ocupa o alto da tela e o texto entra abaixo do rosto. */
+/* Com retrato no celular: a foto vai na largura da tela, inteira e presa ao topo.
+   Assim o queixo cai sempre a 60% da largura (45% da altura da foto, que tem
+   proporção 1054x1400) e o texto entra logo abaixo dele, em qualquer celular. */
 .hero.com-retrato {
-  padding-top: 44vh;
-  padding-top: 44svh;
+  padding-top: calc(60vw + 2rem);
 }
 
 .hero.com-retrato .retrato {
-  inset: 0 0 30% 0;
+  inset: 0 0 auto 0;
+  height: calc(100vw * 1400 / 1054);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 88%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 88%);
+}
+
+.hero.com-retrato .retrato img {
+  object-position: center top;
+}
+
+/* No celular o rótulo cai sobre o pescoço da foto: ganha uma pílula escura para ser lido. */
+@media (max-width: 63.99rem) {
+  .hero.com-retrato .chapeu {
+    padding: 0.45rem 0.85rem 0.45rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(3, 4, 3, 0.78);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+}
+
+/* Celular deitado: a foto passa para a direita, como no desktop. */
+@media (orientation: landscape) and (max-width: 63.99rem) {
+  .hero.com-retrato {
+    padding-top: 5rem;
+  }
+  .hero.com-retrato .retrato {
+    inset: 0 0 auto 45%;
+    height: 100vh;
+    height: 100svh;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%), linear-gradient(180deg, #000 70%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 40%), linear-gradient(180deg, #000 70%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .hero.com-retrato .retrato img {
+    object-position: center 12%;
+  }
+  .hero.com-retrato .hero-conteudo > * {
+    max-width: 52vw;
+  }
+  .hero.com-retrato h1 {
+    font-size: clamp(2.6rem, 6.4vw, 4.4rem);
+  }
+  .hero.com-retrato .roda {
+    left: 72%;
+    top: 50vh;
+    opacity: 0.22;
+  }
 }
 
 /* Na oferta o texto ocupa o herói todo: a roda vai para o canto, longe do título. */
@@ -1369,13 +1418,22 @@ input[aria-invalid="true"]:focus-visible {
   .hero.com-retrato {
     padding-top: 7rem;
   }
+  /* Em telas de 1024px o texto fica mais estreito para não encostar no cabelo. */
+  .hero.com-retrato .hero-conteudo > * {
+    max-width: min(40rem, 50vw);
+  }
+  .hero.com-retrato h1 {
+    font-size: clamp(4.6rem, 7.4vw, 7.4rem);
+  }
   .retrato,
   .hero.com-retrato .retrato {
     inset: 0 0 0 40%;
+    height: auto;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
     mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
   }
-  .retrato img {
+  .retrato img,
+  .hero.com-retrato .retrato img {
     object-position: center 20%;
   }
   .hero.com-retrato .roda {
