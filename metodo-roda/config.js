@@ -10,9 +10,9 @@ window.RODA_CONFIG = {
   // Perfil do Instagram (sem @).
   instagram: 'rodasemvoce',
 
-  // Avatar aprovado. Deixe null até ter o arquivo oficial; não gere outro rosto.
-  // Exemplo: { src: 'assets/avatar.jpg', alt: 'Foto de ...' }
-  avatar: null,
+  // Retrato enviado em 08/12/2026 (só recortada a barra do print e reduzido o tamanho;
+  // o rosto não foi alterado). alt vazio: a foto é decorativa ao lado do título.
+  avatar: { src: 'assets/retrato.jpg', alt: '' },
 
   oferta: {
     nome: 'Método RODA',
