@@ -6,7 +6,7 @@
 module.exports = function configOficial() {
   return {
     urlLanding: 'https://rodasemvoce.haxiscore.com.br/',
-    instagram: 'rodasemvoce',
+    instagram: 'andreaarraiss',
     avatar: null,
     oferta: {
       nome: 'Método RODA',

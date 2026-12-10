@@ -42,6 +42,8 @@ Desde 08/12 a landing fala do maior gargalo do dono ou gestor: **a agenda**. Qua
 
 A versão anterior, sobre testar uma ideia, está no histórico do git (commit `62fe19e`).
 
+**Quem está por trás (seção 05, desde 10/12).** Usa só o que está no perfil do Instagram enviado no chat em 10/12: nome "Andréa Arrais | Gestão sem Achismo", usuário `@andreaarraiss` e a bio ("A operação roda sem você. Você volta a liderar." / "Lidero uma operação de 256 colaboradores." / "Bastidor de quem lidera de verdade."). O Instagram da página (`config.js` → `instagram`) passou de `rodasemvoce`, que era uma suposição a partir do nome do site, para `andreaarraiss`.
+
 **Textos para a Andrea validar:** a frase de cada movimento na seção "Como funciona", os passos do plano, as opções de toque e os modelos de regra do diagnóstico, as respostas das perguntas frequentes e o "Para quem é" do `config.js`. Os nomes dos quatro movimentos são os oficiais; o resto foi escrito para este plano gratuito e não descreve o conteúdo do Método RODA pago.
 
 ## Visual
@@ -55,7 +57,7 @@ Inspirado no clima da página de bio de caiocarneiro.com (fundo preto, título g
 - Quem pede menos movimento no aparelho vê tudo parado e já visível. Sem `IntersectionObserver` ou sem JavaScript, nada fica escondido.
 - As fontes saem do próprio site: nenhuma chamada ao Google Fonts.
 
-**Retrato.** Desde 08/12 a landing usa `assets/retrato.jpg` (1054x1400, 109 KB), a foto enviada pela dona do projeto, só sem a barra do print. Está em `avatar` no `config.js` com `alt` vazio, porque a foto é decorativa ao lado do título.
+**Retrato.** Desde 08/12 a landing usa `assets/retrato.jpg` (1054x1400, 109 KB), a foto enviada no chat, só sem a barra do print. Está em `avatar` no `config.js` com `alt` vazio, porque a foto é decorativa ao lado do título.
 
 - No celular a foto vai na largura da tela, inteira e presa ao topo, e o texto entra logo abaixo do queixo. O rótulo "Para donos e gestores" ganha uma pílula escura para continuar legível sobre a foto.
 - No desktop ela fica à direita, sumindo no preto; em 1024 px a coluna de texto fica mais estreita para não encostar no cabelo. Celular deitado usa a foto à direita.

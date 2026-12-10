@@ -364,6 +364,14 @@
     });
   });
 
+  // Instagram da seção "Quem está por trás" segue o config.js.
+  if (cfg.instagram) {
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-instagram]'), function (a) {
+      a.href = 'https://www.instagram.com/' + encodeURIComponent(cfg.instagram) + '/';
+      a.textContent = 'Seguir @' + cfg.instagram + ' no Instagram';
+    });
+  }
+
   // Avatar aprovado (só se estiver configurado).
   if (cfg.avatar && cfg.avatar.src) {
     var slot = doc.getElementById('avatar');

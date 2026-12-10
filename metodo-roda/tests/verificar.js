@@ -24,7 +24,8 @@ for (const s of scripts) {
 // 2. Arquivos locais citados em src/href existem; script inline também é checado
 for (const html of ['index.html', 'oferta.html']) {
   const texto = fs.readFileSync(path.join(RAIZ, html), 'utf8');
-  for (const [, ref] of texto.matchAll(/(?:src|href)="([^"#:?]+)[^"]*"/g)) {
+  // Endereços com esquema (https:, mailto:...) são externos e ficam de fora.
+  for (const [, ref] of texto.matchAll(/(?:src|href)="(?![a-z][a-z0-9+.-]*:)([^"#?]+)[^"]*"/gi)) {
     if (!fs.existsSync(path.join(RAIZ, ref))) problemas.push(`${html}: arquivo não existe: ${ref}`);
   }
   for (const [, codigo] of texto.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
