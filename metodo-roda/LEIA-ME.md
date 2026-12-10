@@ -8,13 +8,15 @@ Branch: `claude/stoic-galileo-17nqc9` do repositório `bolao-pa2-2026`. **Não j
 
 **Não está pronto para vender nem para captar interesse.** O trecho do link do direct até o plano na tela está pronto e testado. A página do Método RODA funciona, mas mostra que as inscrições não abriram, porque ainda não há oferta oficial, checkout nem destino para a lista.
 
+**Publicação (decidida em 10/12):** esta pasta substitui o site do ChatGPT em `rodasemvoce.haxiscore.com.br` e fica na mesma hospedagem do `haxiscore.com.br`. O pacote para enviar sai de `npm run pacote` (`dist/rodasemvoce-site.zip`), e o passo a passo está em [`PUBLICAR-HAXISCORE.md`](PUBLICAR-HAXISCORE.md). Até a troca do DNS e o envio dos arquivos, vale o bloqueio abaixo.
+
 Bloqueio principal: a landing atual, `https://rodasemvoce.haxiscore.com.br/`, está hospedada no Sites do ChatGPT e pede login ("Sign in required · Continue with ChatGPT"). Todas as rotas respondem 401, inclusive `/robots.txt`. Quem tocar no link do direct hoje cai numa tela de login, não na landing. O código dessa landing também não está em nenhum repositório nem no Drive que esta sessão acessa, por isso este trabalho foi feito como módulo para levar até ela.
 
 ## Arquivos
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | Landing de entrada sobre a agenda como gargalo do gestor: título, botão "Montar meu plano gratuito", seções numeradas, cinco perguntas (uma por tela, com opções de toque), plano de 7 dias, "Mandar pelo WhatsApp", "Copiar meu plano", ponte para o Método RODA e perguntas frequentes. |
+| `index.html` | Landing de entrada sobre a agenda como gargalo do gestor: título, botão "Quero meu plano", seções numeradas, cinco perguntas (uma por tela, com opções de toque), plano de 7 dias, "Mandar pelo WhatsApp", "Copiar meu plano", ponte para o Método RODA e perguntas frequentes. |
 | `oferta.html` | Página do Método RODA. Mostra venda, lista de interesse ou "inscrições não abertas", conforme o `config.js`. |
 | `config.js` | Dados oficiais da oferta, do checkout, da lista e do avatar. Hoje só tem o que é oficial; o resto está `null`. |
 | `assets/plano.js` | Monta o plano a partir das respostas e gera o texto para copiar. Não usa a rede. |
@@ -25,7 +27,8 @@ Bloqueio principal: a landing atual, `https://rodasemvoce.haxiscore.com.br/`, es
 | `assets/roda.css` | Visual cinematográfico: preto profundo, títulos condensados em caixa alta, verde `#00C87A` como única cor de destaque. |
 | `assets/fontes/` | Fontes Anton (títulos) e Inter (texto), servidas pelo próprio site, com as licenças OFL. |
 | `mensagem-direct.txt` | Mensagem do direct com o link e a origem da visita. |
-| `tests/` | Testes (unidade e navegador), servidor local e verificação. |
+| `PUBLICAR-HAXISCORE.md` | Passo a passo para pôr a landing em `rodasemvoce.haxiscore.com.br`. |
+| `tests/` | Testes (unidade e navegador), servidor local, verificação e o gerador do pacote (`npm run pacote`). |
 
 ## Tema da landing
 
@@ -133,7 +136,7 @@ Se a landing usar gravação de sessão (Hotjar, Clarity ou parecido), mascare o
 5. Coloque o código da ferramenta de métricas que a landing já usa nas duas páginas, antes dos scripts acima.
 6. Rode `npm test` de novo se mudar textos ou `id`.
 
-Se preferir, esta pasta inteira pode ser a landing num endereço público. Isso troca o site atual em vez de criar um segundo: decida antes qual dos dois fica.
+Decisão de 10/12: em vez de levar o módulo para a landing do ChatGPT, esta pasta inteira vira a landing em `rodasemvoce.haxiscore.com.br`. Veja [`PUBLICAR-HAXISCORE.md`](PUBLICAR-HAXISCORE.md).
 
 ## O que falta para vender
 

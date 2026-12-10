@@ -6,7 +6,8 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const RAIZ = path.resolve(__dirname, '..');
+// RODA_RAIZ troca a pasta servida: o npm run pacote usa isso para testar dist/site/.
+const RAIZ = process.env.RODA_RAIZ ? path.resolve(process.env.RODA_RAIZ) : path.resolve(__dirname, '..');
 const TIPOS = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -15,7 +16,8 @@ const TIPOS = {
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
-  '.svg': 'image/svg+xml'
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2'
 };
 
 function iniciar(porta = 0) {
