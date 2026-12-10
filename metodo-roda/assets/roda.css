@@ -381,7 +381,8 @@ h1 {
   font-family: var(--titulo);
   font-weight: 400;
   font-size: clamp(3.1rem, 15vw, 5.6rem);
-  line-height: 0.94;
+  /* 1.14: abaixo disso o til e o circunflexo do Anton (OPERAÇÃO, VOCÊ) encostam na linha de cima. */
+  line-height: 1.14;
   letter-spacing: 0.005em;
   text-transform: uppercase;
 }
@@ -1202,9 +1203,9 @@ input[aria-invalid="true"]:focus-visible {
   box-shadow: 0 26px 70px -26px rgba(0, 200, 122, 0.65);
 }
 
-/* ---------- Quem está por trás ---------- */
+/* ---------- Quem sou eu ---------- */
 
-.citacao {
+.citacao-autora {
   position: relative;
   margin: 1.9rem auto 1.4rem;
   max-width: 40rem;
@@ -1215,7 +1216,7 @@ input[aria-invalid="true"]:focus-visible {
   text-align: center;
 }
 
-.citacao::before {
+.citacao-autora::before {
   content: "“" / "";
   position: absolute;
   top: -0.2rem;
@@ -1227,11 +1228,11 @@ input[aria-invalid="true"]:focus-visible {
   line-height: 1;
 }
 
-.citacao blockquote {
+.citacao-autora blockquote {
   margin: 0;
 }
 
-.citacao p {
+.citacao-autora p {
   margin: 0;
   font-family: var(--titulo);
   font-size: clamp(1.75rem, 7.5vw, 2.5rem);
@@ -1239,7 +1240,7 @@ input[aria-invalid="true"]:focus-visible {
   text-transform: uppercase;
 }
 
-.citacao figcaption {
+.citacao-autora figcaption {
   margin-top: 0.9rem;
   color: var(--apoio);
   font-weight: 700;

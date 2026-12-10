@@ -42,9 +42,11 @@ Desde 08/12 a landing fala do maior gargalo do dono ou gestor: **a agenda**. Qua
 
 A versão anterior, sobre testar uma ideia, está no histórico do git (commit `62fe19e`).
 
-**Quem está por trás (seção 05, desde 10/12).** Usa só o que está no perfil do Instagram enviado no chat em 10/12: nome "Andréa Arrais | Gestão sem Achismo", usuário `@andreaarraiss` e a bio ("A operação roda sem você. Você volta a liderar." / "Lidero uma operação de 256 colaboradores." / "Bastidor de quem lidera de verdade."). O Instagram da página (`config.js` → `instagram`) passou de `rodasemvoce`, que era uma suposição a partir do nome do site, para `andreaarraiss`.
+**Quem sou eu (seção 05, desde 10/12).** Usa só o que está no perfil do Instagram enviado no chat em 10/12: nome "Andréa Arrais | Gestão sem Achismo", usuário `@andreaarraiss` e a bio ("A operação roda sem você. Você volta a liderar." / "Lidero uma operação de 256 colaboradores." / "Bastidor de quem lidera de verdade."). O Instagram da página (`config.js` → `instagram`) passou de `rodasemvoce`, que era uma suposição a partir do nome do site, para `andreaarraiss`.
 
-**Textos para a Andrea validar:** a frase de cada movimento na seção "Como funciona", os passos do plano, as opções de toque e os modelos de regra do diagnóstico, as respostas das perguntas frequentes e o "Para quem é" do `config.js`. Os nomes dos quatro movimentos são os oficiais; o resto foi escrito para este plano gratuito e não descreve o conteúdo do Método RODA pago.
+**Linguagem (desde 10/12): voz da Andréa.** Os textos falam em primeira pessoa, como a bio do Instagram: "Eu lidero uma operação de 256 colaboradores", "Eu te faço uma pergunta por vez", "Eu não recebo suas respostas". A única informação pessoal usada é a do perfil (nome, 256 colaboradores, bastidor de quem lidera de verdade). Não há história, resultado ou experiência inventada. As perguntas, as opções de toque e o plano de 7 dias continuam falando direto com quem responde ("você"), e os botões seguem na voz de quem toca ("Quero meu plano", "Quero conhecer o Método RODA"). A mensagem do direct passou de "teu/tua" para "seu/sua", como no resto da página. Para voltar ao texto neutro, veja o commit anterior a esta mudança.
+
+**Textos para a Andréa validar:** a frase de cada movimento na seção "Como funciona", os passos do plano, as opções de toque e os modelos de regra do diagnóstico, as respostas das perguntas frequentes e o "Para quem é" do `config.js`. Os nomes dos quatro movimentos são os oficiais; o resto foi escrito para este plano gratuito e não descreve o conteúdo do Método RODA pago.
 
 ## Visual
 
@@ -94,7 +96,7 @@ O que os testes cobrem:
 ## Mensagem do direct
 
 ```
-Oi! Vi teu comentário PLANO. Aqui você monta, em 3 minutos, um plano de 7 dias pra tirar da tua agenda uma decisão que trava a operação. Escolhe uma decisão só e começa por ela: https://rodasemvoce.haxiscore.com.br/?utm_source=instagram&utm_medium=direct&utm_campaign=plano
+Oi! Vi seu comentário PLANO. Aqui você monta, em 3 minutos, um plano de 7 dias pra tirar da sua agenda uma decisão que trava a operação. Escolha uma decisão só e comece por ela: https://rodasemvoce.haxiscore.com.br/?utm_source=instagram&utm_medium=direct&utm_campaign=plano
 ```
 
 Os parâmetros `utm_*` identificam a origem (Instagram, direct, campanha PLANO). Eles seguem da landing para a página de oferta e para o link de pagamento. Só use a mensagem depois que a landing estiver pública e com este módulo. Se o plano ficar em outro caminho (por exemplo `/plano`), troque o caminho no link e mantenha os parâmetros.

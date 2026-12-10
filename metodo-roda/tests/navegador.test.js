@@ -111,8 +111,8 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
     const { contexto, pagina, registro } = await abrir({ dispositivo });
     await pagina.goto(`${servidor.url}/${LINK_DIRECT.search}`);
 
-    assert.equal(await pagina.textContent('h1'), 'Sua agenda é o gargalo da sua empresa?');
-    assert.equal((await pagina.textContent('#botao-comecar')).trim(), 'Montar meu plano gratuito');
+    assert.equal(await pagina.textContent('h1'), 'Sua agenda virou o gargalo da operação?');
+    assert.equal((await pagina.textContent('#botao-comecar')).trim(), 'Quero meu plano');
     const largura = await pagina.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     assert.ok(largura[0] <= largura[1], `rolagem lateral no celular: ${largura}`);
 
@@ -151,7 +151,7 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
     // Ponte e CTA
     assert.equal(
       (await pagina.textContent('#ponte-frase')).trim(),
-      'Você tirou uma decisão da sua agenda. Agora, como fazer a operação inteira rodar sem depender de você pra tudo?'
+      'Você tirou uma decisão da sua agenda. Agora, como fazer a operação inteira rodar sem depender de você pra tudo? É isso que eu mostro no Método RODA.'
     );
     assert.equal((await pagina.textContent('#cta-oferta')).trim(), 'Quero conhecer o Método RODA');
     const destino = new URL(await pagina.getAttribute('#cta-oferta', 'href'));
@@ -659,7 +659,7 @@ test('dúvidas: abrem pelo teclado e o link do Método RODA leva a origem da vis
   const pergunta = pagina.locator('.faq-item summary', { hasText: 'Para onde vão as minhas respostas?' });
   await pergunta.focus();
   await pagina.keyboard.press('Enter');
-  assert.ok(await pagina.isVisible('text=As respostas não são enviadas para a Roda Sem Você nem para ferramentas de métricas.'));
+  assert.ok(await pagina.isVisible('text=Eu não recebo as suas respostas, e elas não vão para ferramentas de métricas.'));
 
   await pagina.locator('.faq-item summary', { hasText: 'O que é o Método RODA?' }).tap();
   const destino = new URL(await pagina.getAttribute('#faq-oferta', 'href'));
