@@ -1,0 +1,341 @@
+/*
+ * Roda Comigo: a tela da conversa.
+ * - Guarda a memória e a conversa só neste aparelho (localStorage). Nada vai para a rede,
+ *   a não ser quando a página roda dentro do Claude e a pessoa escreve livremente: aí a
+ *   mensagem vai para a IA do Claude responder.
+ * - Sem IA, o texto solto vira anotação; os atalhos funcionam igual.
+ * - Todo texto entra com textContent: nada do que a pessoa ou a IA escreve vira HTML.
+ */
+(function (raiz) {
+  'use strict';
+
+  var RC = raiz.RodaComigo;
+  var doc = raiz.document;
+  var CHAVE = 'roda-comigo:v1';
+  var MAX_HISTORICO = 120;
+
+  var area = doc.getElementById('conversa');
+  var atalhos = doc.getElementById('atalhos');
+  var form = doc.getElementById('compor');
+  var campo = doc.getElementById('campo');
+  var botaoEnviar = doc.getElementById('enviar');
+  var botaoMic = doc.getElementById('microfone');
+  var status = doc.getElementById('status');
+  var botaoApagar = doc.getElementById('apagar');
+  var voltar = doc.getElementById('voltar');
+
+  // No site, o protótipo mora em /roda-comigo/ e a página da Andréa fica um nível acima.
+  var noSite = /\/roda-comigo\/(index\.html)?$/.test(raiz.location.pathname);
+  if (noSite) voltar.hidden = false;
+  var ctx = {
+    urlPlano: noSite ? '../metodo-roda/' : 'https://andreaarrais.grupoverticee.com.br/metodo-roda/'
+  };
+
+  // ---------- Armazenamento ----------
+
+  function ler() {
+    try {
+      var bruto = JSON.parse(raiz.localStorage.getItem(CHAVE) || 'null');
+      return bruto && typeof bruto === 'object' ? bruto : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var salvo = ler() || {};
+  var memoria = RC.carregar(salvo.memoria);
+  var sessao = RC.sessaoVazia();
+  var historico = Array.isArray(salvo.historico) ? salvo.historico.filter(valida).slice(-MAX_HISTORICO) : [];
+
+  function valida(h) {
+    return h && (h.de === 'voce' || h.de === 'rc') && typeof h.hora === 'string';
+  }
+
+  function gravar() {
+    try {
+      raiz.localStorage.setItem(CHAVE, JSON.stringify({ memoria: memoria, historico: historico.slice(-MAX_HISTORICO) }));
+    } catch (e) {
+      /* Sem espaço ou navegação privada: a conversa segue, só não fica salva. */
+    }
+  }
+
+  // ---------- Desenho ----------
+
+  function hora(iso) {
+    var d = new Date(iso);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function el(tag, classe, texto) {
+    var e = doc.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+
+  function desenharCartao(c) {
+    var box = el('div', 'cartao');
+    box.appendChild(el('p', 'cartao-titulo', c.titulo));
+    if (c.linhas) {
+      var dl = el('dl', 'cartao-linhas');
+      c.linhas.forEach(function (l) {
+        var linha = el('div', 'cartao-linha');
+        linha.appendChild(el('dt', null, l.rotulo));
+        linha.appendChild(el('dd', null, l.valor));
+        dl.appendChild(linha);
+      });
+      box.appendChild(dl);
+    }
+    (c.grupos || []).forEach(function (g) {
+      if (g.titulo) box.appendChild(el('p', 'cartao-grupo', g.titulo));
+      var ul = el('ul', 'cartao-itens');
+      g.itens.forEach(function (t) { ul.appendChild(el('li', null, t)); });
+      box.appendChild(ul);
+    });
+    return box;
+  }
+
+  function desenhar(h) {
+    var linha = el('div', 'linha ' + (h.de === 'voce' ? 'linha-voce' : 'linha-rc'));
+    var bolha = el('div', 'bolha' + (h.nota ? ' bolha-nota' : ''));
+    if (h.de === 'rc') bolha.appendChild(el('span', 'so-leitor', 'Roda Comigo: '));
+    else bolha.appendChild(el('span', 'so-leitor', 'Você: '));
+    if (h.cartao) bolha.appendChild(desenharCartao(h.cartao));
+    if (h.texto) bolha.appendChild(el('p', 'bolha-texto', h.texto));
+    if (h.link && /^https:\/\/|^\.\.\//.test(h.link.url)) {
+      var a = el('a', 'bolha-link', h.link.rotulo);
+      a.href = h.link.url;
+      if (/^https:/.test(h.link.url)) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+      bolha.appendChild(a);
+    }
+    var t = el('time', 'bolha-hora', hora(h.hora));
+    t.dateTime = h.hora;
+    bolha.appendChild(t);
+    linha.appendChild(bolha);
+    area.appendChild(linha);
+  }
+
+  function rolarProFim() {
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function mostrarOpcoes(opcoes) {
+    atalhos.textContent = '';
+    (opcoes || []).forEach(function (o) {
+      var b = el('button', 'atalho', o.rotulo);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        enviar({ tipo: 'opcao', id: o.id }, o.rotulo);
+      });
+      atalhos.appendChild(b);
+    });
+    atalhos.hidden = !atalhos.children.length;
+  }
+
+  function registrar(saidas) {
+    var agora = new Date().toISOString();
+    var ultimasOpcoes = null;
+    saidas.forEach(function (s) {
+      var h = { de: 'rc', hora: agora, texto: s.texto || '' };
+      if (s.cartao) h.cartao = s.cartao;
+      if (s.link) h.link = s.link;
+      if (s.nota) h.nota = true;
+      historico.push(h);
+      desenhar(h);
+      if (s.opcoes) ultimasOpcoes = s.opcoes;
+    });
+    mostrarOpcoes(ultimasOpcoes || RC.MENU.slice(0, 3));
+    gravar();
+    rolarProFim();
+  }
+
+  // ---------- Conversa ----------
+
+  var ia = null; // função sample do Claude, quando a página roda lá dentro
+  var ocupado = false;
+
+  function digitando(sim) {
+    ocupado = sim;
+    botaoEnviar.disabled = sim;
+    status.textContent = sim ? 'digitando…' : statusBase;
+    var antigo = doc.getElementById('digitando');
+    if (antigo) antigo.remove();
+    if (sim) {
+      var linha = el('div', 'linha linha-rc');
+      linha.id = 'digitando';
+      var bolha = el('div', 'bolha bolha-digitando');
+      bolha.setAttribute('aria-label', 'Roda Comigo está escrevendo');
+      bolha.appendChild(el('i'));
+      bolha.appendChild(el('i'));
+      bolha.appendChild(el('i'));
+      linha.appendChild(bolha);
+      area.appendChild(linha);
+      rolarProFim();
+    }
+  }
+
+  function enviar(entrada, rotulo) {
+    if (ocupado) return;
+    var texto = entrada.tipo === 'texto' ? entrada.texto : rotulo;
+    var h = { de: 'voce', hora: new Date().toISOString(), texto: String(texto).replace(/\s+/g, ' ').trim() };
+    if (!h.texto) return;
+    historico.push(h);
+    desenhar(h);
+    atalhos.hidden = true;
+    rolarProFim();
+
+    var agora = new Date();
+    var r = RC.responder(memoria, sessao, entrada, agora, ctx);
+
+    if (r.livre && ia) {
+      perguntarIA(h.texto, agora, r);
+      return;
+    }
+    digitando(true);
+    setTimeout(function () {
+      digitando(false);
+      memoria = r.memoria;
+      sessao = r.sessao;
+      registrar(r.saidas);
+    }, 380);
+  }
+
+  function perguntarIA(texto, agora, reserva) {
+    digitando(true);
+    var anteriores = historico.slice(0, -1).filter(function (h) { return h.texto; });
+    var pergunta = RC.instrucoesIA(memoria, anteriores, texto, agora);
+    ia(pergunta, { cache: false, modelTier: 'quick' }).then(function (res) {
+      var lida = RC.lerRespostaIA(res && res.text);
+      digitando(false);
+      if (!lida) {
+        usarReserva(reserva);
+        return;
+      }
+      var r = RC.aplicarIA(memoria, lida, agora);
+      memoria = r.memoria;
+      sessao = r.sessao;
+      registrar(r.saidas);
+    }, function (erro) {
+      digitando(false);
+      var codigo = erro && erro.code;
+      if (codigo === 'not_granted') desligarIA();
+      usarReserva(reserva, codigo === 'rate_limited'
+        ? 'Muita mensagem de uma vez: por alguns minutos eu só anoto.'
+        : null);
+    });
+  }
+
+  // Sem resposta da IA, o texto vira anotação, como no modo sem IA.
+  function usarReserva(r, aviso) {
+    memoria = r.memoria;
+    sessao = r.sessao;
+    registrar((aviso ? [{ texto: aviso, nota: true }] : []).concat(r.saidas));
+  }
+
+  var statusBase = status.textContent;
+
+  function ligarIA(fn) {
+    ia = fn;
+    statusBase = 'assistente de IA · on-line';
+    status.textContent = statusBase;
+    campo.placeholder = 'Escreva ou pergunte qualquer coisa';
+  }
+
+  function desligarIA() {
+    ia = null;
+    statusBase = 'assistente de IA · protótipo';
+    status.textContent = statusBase;
+    campo.placeholder = 'Escreva uma mensagem';
+  }
+
+  // ---------- Entrada ----------
+
+  function ajustarAltura() {
+    campo.style.height = 'auto';
+    campo.style.height = Math.min(campo.scrollHeight, 132) + 'px';
+  }
+
+  campo.addEventListener('input', ajustarAltura);
+  campo.addEventListener('keydown', function (ev) {
+    // Enter envia no computador; Shift+Enter pula linha. No celular, o Enter do teclado pula linha.
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && raiz.matchMedia('(hover: hover)').matches) {
+      ev.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var texto = campo.value;
+    if (!texto.trim() || ocupado) return;
+    campo.value = '';
+    ajustarAltura();
+    enviar({ tipo: 'texto', texto: texto });
+    campo.focus();
+  });
+
+  botaoApagar.addEventListener('click', function () {
+    if (!raiz.confirm('Apagar a conversa e a lista deste aparelho?')) return;
+    try { raiz.localStorage.removeItem(CHAVE); } catch (e) { /* nada a fazer */ }
+    memoria = RC.memoriaVazia();
+    sessao = RC.sessaoVazia();
+    historico = [];
+    area.textContent = '';
+    comecar();
+  });
+
+  // ---------- Começo ----------
+
+  function comecar() {
+    historico.forEach(desenhar);
+    var r = RC.saudacao(memoria);
+    memoria = r.memoria;
+    sessao = r.sessao;
+    registrar(r.saidas);
+  }
+
+  comecar();
+
+  // ---------- Recursos do Claude (só quando a página roda lá dentro) ----------
+
+  if (raiz.claude && typeof raiz.claude.use === 'function') {
+    raiz.claude.use('sample').then(function (fn) {
+      if (typeof fn === 'function') ligarIA(fn);
+    }, function () { /* sem IA: segue no modo protótipo */ });
+
+    raiz.claude.use('dictation').then(function (d) {
+      if (!d) return;
+      var ouvindo = false;
+      var antes = '';
+      botaoMic.hidden = false;
+      d.onState(function (s) {
+        ouvindo = s.state === 'listening';
+        botaoMic.classList.toggle('ouvindo', ouvindo);
+        botaoMic.setAttribute('aria-pressed', ouvindo ? 'true' : 'false');
+        botaoMic.setAttribute('aria-label', ouvindo ? 'Parar de ouvir' : 'Falar a mensagem');
+      });
+      d.onPartial(function (p) {
+        campo.value = (antes ? antes + ' ' : '') + p.text;
+        ajustarAltura();
+      });
+      d.onFinal(function (f) {
+        antes = ((antes ? antes + ' ' : '') + f.text).trim();
+        campo.value = antes;
+        ajustarAltura();
+      });
+      botaoMic.addEventListener('click', function () {
+        if (ouvindo) {
+          d.stop();
+          return;
+        }
+        antes = campo.value.trim();
+        d.start().catch(function (erro) {
+          if (erro && erro.code === 'not_granted') botaoMic.hidden = true;
+        });
+      });
+    }, function () { /* sem ditado: só teclado */ });
+  }
+})(window);

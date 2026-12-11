@@ -1,5 +1,5 @@
-// Monta o pacote para subir na hospedagem do haxiscore: só os arquivos do site,
-// sem testes, LEIA-ME nem a mensagem do direct.
+// Monta o pacote só do Método RODA (o site completo sai de andrea-arrais/montar.js):
+// só os arquivos do site, sem testes, LEIA-ME nem a mensagem do direct.
 // Uso: npm run pacote
 //   1. copia os arquivos para dist/site/;
 //   2. confere que todo arquivo citado nos HTMLs, no CSS e no config.js está no pacote;
@@ -16,22 +16,7 @@ const DIST = path.join(RAIZ, 'dist');
 const SITE = path.join(DIST, 'site');
 const ZIP = path.join(DIST, 'rodasemvoce-site.zip');
 
-const ARQUIVOS = [
-  'index.html',
-  'oferta.html',
-  'config.js',
-  'assets/roda.css',
-  'assets/retrato.jpg',
-  'assets/cinema.js',
-  'assets/landing.js',
-  'assets/metricas.js',
-  'assets/oferta.js',
-  'assets/plano.js',
-  'assets/fontes/anton-latin.woff2',
-  'assets/fontes/inter-latin.woff2',
-  'assets/fontes/LICENCA-Anton-OFL.txt',
-  'assets/fontes/LICENCA-Inter-OFL.txt'
-];
+const ARQUIVOS = require('./arquivos.js');
 
 function falhar(msg) {
   console.error(`\nPacote não gerado: ${msg}`);

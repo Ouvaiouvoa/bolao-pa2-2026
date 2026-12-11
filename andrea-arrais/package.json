@@ -1,0 +1,10 @@
+{
+  "name": "andrea-arrais-site",
+  "private": true,
+  "description": "Site de andreaarrais.grupoverticee.com.br: página principal, Método RODA e protótipo do Roda Comigo. Estático, sem build.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "montar": "node montar.js",
+    "servir": "node montar.js --sem-testes && RODA_RAIZ=dist/site node ../metodo-roda/tests/servidor.js"
+  }
+}

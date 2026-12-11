@@ -1,0 +1,104 @@
+/* Página principal de Andréa Arrais.
+   Usa o visual do Método RODA (metodo-roda/assets/roda.css) e acrescenta só
+   os cartões dos trabalhos. */
+
+.coluna-larga {
+  max-width: 62rem;
+}
+
+.coluna-larga .cabeca {
+  max-width: 34rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.trabalhos {
+  display: grid;
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .trabalhos {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+}
+
+.trabalho {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: linear-gradient(180deg, var(--superficie-2), var(--superficie));
+  overflow: hidden;
+}
+
+.trabalho::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--verde);
+  transform-origin: left;
+}
+
+.trabalho-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+}
+
+.trabalho-tag {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: 999px;
+  color: var(--texto);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.trabalho-tag-novo {
+  border-color: rgba(0, 200, 122, 0.6);
+  color: var(--verde-claro);
+}
+
+.trabalho-nome {
+  margin: 0 0 0.6rem;
+  font-family: var(--titulo);
+  font-size: clamp(2.2rem, 9vw, 3rem);
+  font-weight: 400;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.trabalho-texto {
+  margin: 0 0 0.7rem;
+}
+
+.trabalho-detalhe {
+  margin: 0 0 1.4rem;
+  color: var(--apoio);
+  font-size: 0.95rem;
+}
+
+.trabalho-botao {
+  margin-top: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .trabalho[data-revelar]::before {
+    transform: scaleX(0);
+    transition: transform 0.9s var(--curva) 0.25s;
+  }
+  .js .trabalho[data-revelar].revelado::before {
+    transform: scaleX(1);
+  }
+}

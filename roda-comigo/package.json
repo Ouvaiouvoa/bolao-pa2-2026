@@ -1,0 +1,9 @@
+{
+  "name": "roda-comigo",
+  "private": true,
+  "description": "Protótipo do Roda Comigo: assistente de IA, numa conversa simples, para gerente de loja. Site estático, sem build.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "servir": "node tests/servidor.js"
+  }
+}

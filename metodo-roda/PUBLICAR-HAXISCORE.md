@@ -1,4 +1,6 @@
-# Publicar em rodasemvoce.haxiscore.com.br
+# Publicar em rodasemvoce.haxiscore.com.br (histórico)
+
+> **Trocado em 11/12/2026.** O Método RODA agora vai para `https://andreaarrais.grupoverticee.com.br/metodo-roda/`, dentro do site da Andréa Arrais. O passo a passo atual está em [`../andrea-arrais/PUBLICAR.md`](../andrea-arrais/PUBLICAR.md). Este arquivo fica só como registro do plano anterior.
 
 Decisão de 10/12/2026: a landing desta pasta **substitui** o site do ChatGPT em `rodasemvoce.haxiscore.com.br` e fica na mesma hospedagem do `haxiscore.com.br`. O link da mensagem do direct não muda.
 

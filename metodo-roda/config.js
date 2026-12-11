@@ -5,7 +5,7 @@
  */
 window.RODA_CONFIG = {
   // Endereço público da landing de entrada (vai no fim do plano copiado).
-  urlLanding: 'https://rodasemvoce.haxiscore.com.br/',
+  urlLanding: 'https://andreaarrais.grupoverticee.com.br/metodo-roda/',
 
   // Perfil do Instagram (sem @).
   instagram: 'andreaarraiss',

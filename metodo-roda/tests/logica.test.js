@@ -66,7 +66,7 @@ test('montar: o plano usa as respostas da pessoa', () => {
 });
 
 test('texto: legível fora da landing, sem HTML e com as respostas', () => {
-  const t = Plano.texto(Plano.montar(RESPOSTAS), 'https://rodasemvoce.haxiscore.com.br/');
+  const t = Plano.texto(Plano.montar(RESPOSTAS), 'https://andreaarrais.grupoverticee.com.br/metodo-roda/');
   assert.ok(t.startsWith('MEU PLANO DE 7 DIAS\n'));
   ['DIAS 1 E 2 · RECONHECER', 'DIAS 3 E 4 · ORGANIZAR', 'DIAS 5 E 6 · DELEGAR', 'DIA 7 · ACOMPANHAR'].forEach((c) =>
     assert.ok(t.includes(c), `faltou o cabeçalho ${c}`)
@@ -74,7 +74,7 @@ test('texto: legível fora da landing, sem HTML e com as respostas', () => {
   Object.values(RESPOSTAS).forEach((r) => assert.ok(t.includes(r)));
   assert.ok(!/[<>]/.test(t), 'o texto copiado não pode ter HTML');
   assert.ok(!t.includes('—'), 'sem travessão no texto');
-  assert.ok(t.trimEnd().endsWith('Plano montado em https://rodasemvoce.haxiscore.com.br/'));
+  assert.ok(t.trimEnd().endsWith('Plano montado em https://andreaarrais.grupoverticee.com.br/metodo-roda/'));
 });
 
 test('texto: resposta com sinais de HTML sai como texto puro', () => {

@@ -8,9 +8,9 @@ Branch: `claude/stoic-galileo-17nqc9` do repositório `bolao-pa2-2026`. **Não j
 
 **Não está pronto para vender nem para captar interesse.** O trecho do link do direct até o plano na tela está pronto e testado. A página do Método RODA funciona, mas mostra que as inscrições não abriram, porque ainda não há oferta oficial, checkout nem destino para a lista.
 
-**Publicação (decidida em 10/12):** esta pasta substitui o site do ChatGPT em `rodasemvoce.haxiscore.com.br` e fica na mesma hospedagem do `haxiscore.com.br`. O pacote para enviar sai de `npm run pacote` (`dist/rodasemvoce-site.zip`), e o passo a passo está em [`PUBLICAR-HAXISCORE.md`](PUBLICAR-HAXISCORE.md). Até a troca do DNS e o envio dos arquivos, vale o bloqueio abaixo.
+**Publicação (decidida em 11/12):** esta pasta vai para `https://andreaarrais.grupoverticee.com.br/metodo-roda/`, dentro do site da Andréa Arrais (página principal em [`../andrea-arrais/`](../andrea-arrais/LEIA-ME.md), protótipo do Roda Comigo em [`../roda-comigo/`](../roda-comigo/LEIA-ME.md)). O pacote do site inteiro sai de `npm run montar` na pasta `andrea-arrais`, e o passo a passo está em [`../andrea-arrais/PUBLICAR.md`](../andrea-arrais/PUBLICAR.md). O plano anterior, de 10/12, era usar `rodasemvoce.haxiscore.com.br` ([`PUBLICAR-HAXISCORE.md`](PUBLICAR-HAXISCORE.md), agora só histórico). O `npm run pacote` daqui continua gerando o pacote só do Método RODA. Até o site novo ir ao ar, vale o bloqueio abaixo.
 
-Bloqueio principal: a landing atual, `https://rodasemvoce.haxiscore.com.br/`, está hospedada no Sites do ChatGPT e pede login ("Sign in required · Continue with ChatGPT"). Todas as rotas respondem 401, inclusive `/robots.txt`. Quem tocar no link do direct hoje cai numa tela de login, não na landing. O código dessa landing também não está em nenhum repositório nem no Drive que esta sessão acessa, por isso este trabalho foi feito como módulo para levar até ela.
+Bloqueio principal: a landing antiga, `https://rodasemvoce.haxiscore.com.br/`, está hospedada no Sites do ChatGPT e pede login ("Sign in required · Continue with ChatGPT"). Todas as rotas respondem 401, inclusive `/robots.txt`. Quem tocou no link antigo do direct caiu numa tela de login, não na landing. O código dessa landing também não está em nenhum repositório nem no Drive que esta sessão acessa, por isso este trabalho foi feito como módulo para levar até ela.
 
 ## Arquivos
 
@@ -27,7 +27,8 @@ Bloqueio principal: a landing atual, `https://rodasemvoce.haxiscore.com.br/`, es
 | `assets/roda.css` | Visual cinematográfico: preto profundo, títulos condensados em caixa alta, verde `#00C87A` como única cor de destaque. |
 | `assets/fontes/` | Fontes Anton (títulos) e Inter (texto), servidas pelo próprio site, com as licenças OFL. |
 | `mensagem-direct.txt` | Mensagem do direct com o link e a origem da visita. |
-| `PUBLICAR-HAXISCORE.md` | Passo a passo para pôr a landing em `rodasemvoce.haxiscore.com.br`. |
+| `PUBLICAR-HAXISCORE.md` | Histórico: o plano de 10/12 para `rodasemvoce.haxiscore.com.br`, trocado em 11/12 por `andreaarrais.grupoverticee.com.br` (veja `../andrea-arrais/PUBLICAR.md`). |
+| `tests/arquivos.js` | Lista dos arquivos que vão para o ar (usada pelo pacote e pela montagem do site completo). |
 | `tests/` | Testes (unidade e navegador), servidor local, verificação e o gerador do pacote (`npm run pacote`). |
 
 ## Tema da landing
@@ -108,7 +109,7 @@ O que os testes cobrem:
 ## Mensagem do direct
 
 ```
-Oi! Vi seu comentário PLANO. Aqui você monta, em 3 minutos, um plano de 7 dias pra tirar da sua agenda uma decisão que trava a operação. Escolha uma decisão só e comece por ela: https://rodasemvoce.haxiscore.com.br/?utm_source=instagram&utm_medium=direct&utm_campaign=plano
+Oi! Vi seu comentário PLANO. Aqui você monta, em 3 minutos, um plano de 7 dias pra tirar da sua agenda uma decisão que trava a operação. Escolha uma decisão só e comece por ela: https://andreaarrais.grupoverticee.com.br/metodo-roda/?utm_source=instagram&utm_medium=direct&utm_campaign=plano
 ```
 
 Os parâmetros `utm_*` identificam a origem (Instagram, direct, campanha PLANO). Eles seguem da landing para a página de oferta e para o link de pagamento. Só use a mensagem depois que a landing estiver pública e com este módulo. Se o plano ficar em outro caminho (por exemplo `/plano`), troque o caminho no link e mantenha os parâmetros.
@@ -143,13 +144,13 @@ Se a landing usar gravação de sessão (Hotjar, Clarity ou parecido), mascare o
 5. Coloque o código da ferramenta de métricas que a landing já usa nas duas páginas, antes dos scripts acima.
 6. Rode `npm test` de novo se mudar textos ou `id`.
 
-Decisão de 10/12: em vez de levar o módulo para a landing do ChatGPT, esta pasta inteira vira a landing em `rodasemvoce.haxiscore.com.br`. Veja [`PUBLICAR-HAXISCORE.md`](PUBLICAR-HAXISCORE.md).
+Decisão de 10/12: em vez de levar o módulo para a landing do ChatGPT, esta pasta inteira vira a landing. Desde 11/12 ela fica em `andreaarrais.grupoverticee.com.br/metodo-roda/`. Veja [`../andrea-arrais/PUBLICAR.md`](../andrea-arrais/PUBLICAR.md).
 
 ## O que falta para vender
 
 | O que falta | De quem depende | Onde entra |
 |---|---|---|
-| Landing pública: tirar o login do site no Sites do ChatGPT, ou publicar esta pasta num endereço público | dono da conta do ChatGPT e do domínio haxiscore.com.br | configuração do site / DNS |
+| Landing pública: pôr o site em `andreaarrais.grupoverticee.com.br` (veja `../andrea-arrais/PUBLICAR.md`) | você: site novo na hospedagem do haxiscore e entrada A `andreaarrais` no Registro.br | hospedagem / DNS |
 | Validar os textos do tema da agenda (veja "Tema da landing"); o `LANDING_PLANO_METODO_RODA.md` não foi encontrado | você e a Andrea | `index.html`, `assets/plano.js`, `config.js` |
 | O que a pessoa recebe, como acessa, preço exato, condições e o que acontece depois da compra | Andrea / você | `config.js` → `oferta` |
 | Produto no checkout oficial e o link dele | plataforma de pagamento (o `FUNIL-KIWIFY-MANYCHAT.md`, citado nos briefs, não foi encontrado) | `config.js` → `oferta.checkoutUrl` |

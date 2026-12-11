@@ -1,0 +1,160 @@
+// Testes no navegador (Chromium do Playwright) da página principal, com o site montado
+// como vai para o ar: / (esta página), /metodo-roda/ e /roda-comigo/.
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { chromium, devices } = require('playwright');
+const { montar } = require('../montar.js');
+
+// O npm run montar já montou o site e passa a pasta; rodando sozinho, monta numa pasta temporária.
+let SITE = process.env.RODA_SITE_PRONTO;
+let temporaria = null;
+if (!SITE) {
+  temporaria = fs.mkdtempSync(path.join(os.tmpdir(), 'andrea-site-'));
+  SITE = path.join(temporaria, 'site');
+  montar(SITE);
+}
+process.env.RODA_RAIZ = SITE;
+const { iniciar } = require('../../metodo-roda/tests/servidor.js');
+
+let servidor;
+let navegador;
+
+test.before(async () => {
+  servidor = await iniciar();
+  navegador = await chromium.launch();
+});
+
+test.after(async () => {
+  await navegador.close();
+  await servidor.fechar();
+  if (temporaria) fs.rmSync(temporaria, { recursive: true, force: true });
+});
+
+function aparelho(nome) {
+  const d = { ...devices[nome] };
+  delete d.defaultBrowserType;
+  return d;
+}
+
+async function abrir({ dispositivo, reduzir } = {}) {
+  const opcoes = dispositivo ? aparelho(dispositivo) : { viewport: { width: 1280, height: 900 } };
+  if (reduzir) opcoes.reducedMotion = 'reduce';
+  const contexto = await navegador.newContext(opcoes);
+  const registro = { erros: [], requisicoes: [] };
+  contexto.on('request', (req) => registro.requisicoes.push(req.url()));
+  const pagina = await contexto.newPage();
+  pagina.on('pageerror', (e) => registro.erros.push('pageerror: ' + e.message));
+  pagina.on('console', (m) => {
+    if (m.type() === 'error') registro.erros.push('console: ' + m.text());
+  });
+  pagina.on('response', (r) => {
+    if (r.status() >= 400) registro.erros.push(`HTTP ${r.status()}: ${r.url()}`);
+  });
+  await pagina.goto(servidor.url + '/');
+  return { contexto, pagina, registro };
+}
+
+for (const dispositivo of ['iPhone 13', 'Pixel 7', null]) {
+  const nome = dispositivo || 'computador';
+  test(`${nome}: abre sem erro, com retrato, fontes e os dois trabalhos`, async () => {
+    const { contexto, pagina, registro } = await abrir({ dispositivo });
+    assert.equal(await pagina.locator('h1').innerText().then((t) => t.replace(/\s+/g, ' ').toLowerCase()), 'você volta a liderar');
+    assert.equal(await pagina.locator('.chapeu-assinatura').textContent(), 'Andréa Arrais, Gestão sem achismo');
+    assert.ok(await pagina.locator('.retrato img').evaluate((img) => img.complete && img.naturalWidth > 0), 'retrato não carregou');
+    await pagina.evaluate(() => document.fonts.ready);
+    assert.ok(await pagina.evaluate(() => document.fonts.check('1em Anton')), 'fonte Anton não carregou');
+
+    const nomes = await pagina.locator('.trabalho-nome').allInnerTexts();
+    assert.deepEqual(nomes.map((n) => n.toLowerCase()), ['método roda', 'roda comigo']);
+    assert.deepEqual(await pagina.locator('.trabalho-tag-novo').allInnerTexts().then((t) => t.map((x) => x.toLowerCase())), ['protótipo']);
+    assert.match(await pagina.locator('#trabalhos').innerText(), /Ainda não está no WhatsApp/);
+
+    await pagina.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await pagina.waitForTimeout(300);
+    assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'rolagem lateral');
+    assert.deepEqual(registro.erros, []);
+    await contexto.close();
+  });
+}
+
+test('links: tudo responde, âncoras existem e o Instagram é o certo', async () => {
+  const { contexto, pagina } = await abrir();
+  const links = await pagina.$$eval('a[href]', (as) => as.map((a) => a.href));
+  for (const href of links) {
+    const u = new URL(href);
+    if (u.origin === servidor.url) {
+      const resp = await contexto.request.get(u.origin + u.pathname);
+      assert.equal(resp.status(), 200, `link quebrado: ${href}`);
+      if (u.hash && u.pathname === '/') assert.ok(await pagina.$(u.hash), `âncora sem destino: ${href}`);
+    } else {
+      assert.equal(href, 'https://www.instagram.com/andreaarraiss/');
+    }
+  }
+  await contexto.close();
+});
+
+test('caminho: página principal → protótipo → volta → plano do Método RODA', async () => {
+  const { contexto, pagina, registro } = await abrir({ dispositivo: 'iPhone 13' });
+  await pagina.getByRole('link', { name: 'Experimentar o protótipo' }).click();
+  await pagina.waitForURL(servidor.url + '/roda-comigo/');
+  await pagina.getByRole('button', { name: 'Abrir o turno' }).waitFor();
+  await pagina.getByRole('link', { name: 'Voltar para a página da Andréa Arrais' }).click();
+  await pagina.waitForURL(servidor.url + '/');
+  await pagina.getByRole('link', { name: 'Montar meu plano grátis' }).click();
+  await pagina.waitForURL(servidor.url + '/metodo-roda/');
+  assert.match(await pagina.locator('h1').innerText(), /gargalo/i);
+  assert.deepEqual(registro.erros, []);
+  await contexto.close();
+});
+
+test('nenhuma ferramenta de métrica nem pedido para fora do site', async () => {
+  const { contexto, pagina, registro } = await abrir();
+  await pagina.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await pagina.waitForTimeout(300);
+  assert.deepEqual(registro.requisicoes.filter((u) => !u.startsWith(servidor.url)), []);
+  await contexto.close();
+});
+
+test('com "reduzir movimento", tudo aparece parado desde o início', async () => {
+  const { contexto, pagina, registro } = await abrir({ dispositivo: 'iPhone 13', reduzir: true });
+  const opacidades = await pagina.$$eval('[data-revelar], .entra, .palavra', (els) => els.map((e) => getComputedStyle(e).opacity));
+  assert.ok(opacidades.every((o) => o === '1'), `algo começa invisível: ${opacidades.join(',')}`);
+  assert.equal(await pagina.locator('.linha-tempo').count(), 0);
+  assert.deepEqual(registro.erros, []);
+  await contexto.close();
+});
+
+test('contraste: textos passam de 4,5:1 sobre o fundo', async () => {
+  const { contexto, pagina } = await abrir({ dispositivo: 'iPhone 13', reduzir: true });
+  const falhas = await pagina.evaluate(() => {
+    const rgb = (c) => c.match(/[\d.]+/g).slice(0, 4).map(Number);
+    const lum = ([r, g, b]) => {
+      const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const fundo = (el) => {
+      for (let e = el; e; e = e.parentElement) {
+        const cs = getComputedStyle(e);
+        if (cs.backgroundImage !== 'none' && e.classList.contains('trabalho')) return [16, 18, 17];
+        const c = rgb(cs.backgroundColor);
+        if ((c.length > 3 ? c[3] : 1) >= 1) return c.slice(0, 3);
+      }
+      return [3, 4, 3];
+    };
+    const razao = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const ruins = [];
+    for (const el of document.querySelectorAll('#trabalhos p, #trabalhos h2, #trabalhos h3, #trabalhos .trabalho-tag, #quem p, #quem h2, .rodape p')) {
+      if (!el.innerText.trim()) continue;
+      const r = razao(rgb(getComputedStyle(el).color).slice(0, 3), fundo(el));
+      if (r < 4.5) ruins.push(`${el.className || el.tagName}: ${r.toFixed(2)}`);
+    }
+    return ruins;
+  });
+  assert.deepEqual(falhas, []);
+  await contexto.close();
+});

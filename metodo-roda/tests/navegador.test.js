@@ -103,7 +103,8 @@ async function focado(pagina) {
 
 for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
   test(`celular (${dispositivo}): link do direct → plano → cópia → oferta → volta`, { timeout: 60000 }, async () => {
-    assert.equal(LINK_DIRECT.hostname, 'rodasemvoce.haxiscore.com.br');
+    assert.equal(LINK_DIRECT.hostname, 'andreaarrais.grupoverticee.com.br');
+    assert.equal(LINK_DIRECT.pathname, '/metodo-roda/');
     assert.equal(LINK_DIRECT.searchParams.get('utm_source'), 'instagram');
     assert.equal(LINK_DIRECT.searchParams.get('utm_medium'), 'direct');
     assert.equal(LINK_DIRECT.searchParams.get('utm_campaign'), 'plano');
@@ -136,7 +137,7 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7']) {
     await pagina.tap('#botao-copiar');
     await pagina.waitForSelector('#copia-status:has-text("Plano copiado")');
     const copiado = await pagina.evaluate(() => navigator.clipboard.readText());
-    const esperado = Plano.texto(Plano.montar(Plano.validar(RESPOSTAS).respostas), 'https://rodasemvoce.haxiscore.com.br/');
+    const esperado = Plano.texto(Plano.montar(Plano.validar(RESPOSTAS).respostas), 'https://andreaarrais.grupoverticee.com.br/metodo-roda/');
     assert.equal(copiado, esperado);
 
     // Mandar pelo WhatsApp: abre o WhatsApp com o mesmo texto, sem número (a pessoa escolhe a conversa)
@@ -442,6 +443,12 @@ test('métricas: eventos certos nas ferramentas e nenhuma resposta enviada', { t
 // ---------- Contraste e alvos de toque ----------
 
 async function auditarContraste(pagina) {
+  // Espera as entradas em cena e as transições de cor terminarem: no meio delas, a cor
+  // e o tamanho lidos ainda não são os finais (com a máquina ocupada, isso dava falha à toa).
+  // A roda gira sem parar e fica de fora.
+  await pagina.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)
+  );
   return pagina.evaluate(() => {
     function rgba(c) {
       const n = c.match(/[\d.]+/g).map(Number);
