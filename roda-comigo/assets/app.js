@@ -253,9 +253,12 @@
 
   // ---------- Entrada ----------
 
+  // O campo cresce com o texto até 132px; a borda entra na conta, senão sobra uma barra de rolagem.
   function ajustarAltura() {
     campo.style.height = 'auto';
-    campo.style.height = Math.min(campo.scrollHeight, 132) + 'px';
+    var alvo = campo.scrollHeight + (campo.offsetHeight - campo.clientHeight);
+    campo.style.height = Math.min(alvo, 132) + 'px';
+    campo.style.overflowY = alvo > 132 ? 'auto' : 'hidden';
   }
 
   campo.addEventListener('input', ajustarAltura);

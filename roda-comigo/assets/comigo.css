@@ -423,6 +423,7 @@ body {
   font-size: 1rem;
   line-height: 1.4;
   resize: none;
+  overflow-y: hidden;
 }
 
 .compor textarea::placeholder {

@@ -255,3 +255,18 @@ test('contraste: textos principais passam de 4,5:1', async () => {
   assert.deepEqual(falhas, []);
   await contexto.close();
 });
+
+test('campo de mensagem: sem barra de rolagem com uma linha, cresce com o texto', async () => {
+  const { contexto, pagina } = await abrir({ dispositivo: null });
+  const medir = () => pagina.locator('#campo').evaluate((c) => ({ h: c.offsetHeight, sobra: c.scrollHeight > c.clientHeight && getComputedStyle(c).overflowY !== 'hidden' }));
+  await pagina.fill('#campo', 'uma linha');
+  await pagina.locator('#campo').dispatchEvent('input');
+  const uma = await medir();
+  assert.equal(uma.sobra, false);
+  await pagina.fill('#campo', 'linha\nlinha\nlinha');
+  await pagina.locator('#campo').dispatchEvent('input');
+  const tres = await medir();
+  assert.ok(tres.h > uma.h, 'não cresceu');
+  assert.equal(tres.sobra, false);
+  await contexto.close();
+});
