@@ -114,5 +114,5 @@ if (require.main === module) {
 
   fs.rmSync(NO_AR, { recursive: true, force: true });
   fs.cpSync(site, NO_AR, { recursive: true });
-  console.log('Copiado para andrea-arrais/site/: faça commit e push, e depois "Redeploy" no Coolify.');
+  console.log('Copiado para andrea-arrais/site/: faça commit e push. Depois publique de novo (Netlify: suba o zip em Deploys; Coolify: Redeploy).');
 }

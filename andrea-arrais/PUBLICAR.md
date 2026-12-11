@@ -16,6 +16,32 @@ O que vai no ar:
 - **Servidor:** o `187.41.118.54` roda o **Coolify**. Conferido em 11/12: o endereço já chega lá e responde "o domínio não está configurado em nenhum recurso do Coolify". O Coolify publica a partir do Git, não de zip.
 - **Pasta publicada:** `andrea-arrais/site/`, no branch `claude/stoic-galileo-17nqc9` do repositório público `ouvaiouvoa/bolao-pa2-2026`. Ela é gerada pelo `npm run montar`. Não edite os arquivos de lá à mão.
 
+## Caminho escolhido em 11/12: Netlify
+
+O acesso ao Coolify não estava à mão, então o site vai para o Netlify. Hoje nada está publicado lá.
+
+**Jeito A, sem chave (pelo navegador):**
+
+1. Com o Netlify aberto e logado, entre em `app.netlify.com/drop` e arraste `dist/andreaarrais-site.zip` (ou a pasta `andrea-arrais/site/`).
+2. No site criado: **Domain management** → **Add a domain** → `andreaarrais.grupoverticee.com.br`.
+
+**Jeito B, com chave (o Claude publica):**
+
+1. Salve uma chave do Netlify (Personal access token) nos Network secrets do ambiente, para o host `api.netlify.com`.
+2. Peça ao Claude para publicar.
+
+**Nos dois casos, no Registro.br:**
+
+1. Apague a entrada `A andreaarrais 187.41.118.54`.
+2. Crie um `CNAME andreaarrais` apontando para o endereço `.netlify.app` do site.
+
+O Netlify ativa o https sozinho. Para atualizar depois:
+
+1. Rode `npm run montar`.
+2. Suba o zip novo no mesmo site, em **Deploys** (arrastar e soltar).
+
+Para voltar ao Coolify um dia: ponha de volta a entrada `A andreaarrais 187.41.118.54` e siga o passo 1 abaixo.
+
 ## 1. Criar o site no Coolify (uma vez)
 
 1. Abra o Coolify, no mesmo painel em que estão o `harrais` e o `os`.
@@ -44,7 +70,7 @@ Mudou alguma coisa em qualquer uma das três pastas?
 
 1. Rode `npm run montar` nesta pasta. Ele monta o site, roda todos os testes e só então atualiza `andrea-arrais/site/`.
 2. Faça commit e push.
-3. No Coolify, clique em **Redeploy**.
+3. No Coolify, clique em **Redeploy**. No Netlify, suba o zip novo em **Deploys**.
 
 ## Se um dia sair do Coolify
 

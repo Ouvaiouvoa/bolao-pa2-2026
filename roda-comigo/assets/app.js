@@ -74,14 +74,34 @@
   }
 
   function desenharCartao(c) {
-    var box = el('div', 'cartao');
+    var box = el('div', 'cartao' + (c.alertas ? ' cartao-atencao' : ''));
     box.appendChild(el('p', 'cartao-titulo', c.titulo));
+    if (c.alertas) {
+      // Cada aviso tem a palavra do nível, não só a cor.
+      var ul = el('ul', 'alertas');
+      c.alertas.forEach(function (a) {
+        var li = el('li', 'alerta alerta-' + (a.nivel === 'alta' ? 'alta' : 'media'));
+        li.appendChild(el('span', 'alerta-nivel', a.rotulo));
+        li.appendChild(el('span', 'alerta-texto', a.texto));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
     if (c.linhas) {
       var dl = el('dl', 'cartao-linhas');
       c.linhas.forEach(function (l) {
         var linha = el('div', 'cartao-linha');
         linha.appendChild(el('dt', null, l.rotulo));
-        linha.appendChild(el('dd', null, l.valor));
+        var dd = el('dd', null, l.valor);
+        if (l.contexto && l.contexto.texto) {
+          var tom = /^(bom|ruim)$/.test(l.contexto.tom) ? l.contexto.tom : 'neutro';
+          var ctx = el('span', 'contexto contexto-' + tom);
+          ctx.appendChild(el('span', 'contexto-seta', l.contexto.seta || ''));
+          ctx.lastChild.setAttribute('aria-hidden', 'true');
+          ctx.appendChild(doc.createTextNode(l.contexto.texto));
+          dd.appendChild(ctx);
+        }
+        linha.appendChild(dd);
         dl.appendChild(linha);
       });
       box.appendChild(dl);
@@ -95,13 +115,40 @@
     return box;
   }
 
+  // Separador de dia, como nos aplicativos de mensagem: Hoje, Ontem ou a data.
+  var ultimoDia = null;
+
+  function nomeDoDia(d) {
+    var hoje = new Date();
+    var zero = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var dif = Math.round((zero(hoje) - zero(d)) / 86400000);
+    if (dif === 0) return 'Hoje';
+    if (dif === 1) return 'Ontem';
+    return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+  }
+
+  function separarDia(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return;
+    var chave = d.toDateString();
+    if (chave === ultimoDia) return;
+    ultimoDia = chave;
+    var sep = el('p', 'dia');
+    var t = el('time', null, nomeDoDia(d));
+    t.dateTime = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    sep.appendChild(t);
+    area.appendChild(sep);
+  }
+
   function desenhar(h) {
+    separarDia(h.hora);
     var linha = el('div', 'linha ' + (h.de === 'voce' ? 'linha-voce' : 'linha-rc'));
     var bolha = el('div', 'bolha' + (h.nota ? ' bolha-nota' : ''));
     if (h.de === 'rc') bolha.appendChild(el('span', 'so-leitor', 'Roda Comigo: '));
     else bolha.appendChild(el('span', 'so-leitor', 'Você: '));
-    if (h.cartao) bolha.appendChild(desenharCartao(h.cartao));
+    // O texto apresenta o cartão ("isto pede atenção:"), então vem antes dele.
     if (h.texto) bolha.appendChild(el('p', 'bolha-texto', h.texto));
+    if (h.cartao) bolha.appendChild(desenharCartao(h.cartao));
     if (h.link && /^https:\/\/|^\.\.\//.test(h.link.url)) {
       var a = el('a', 'bolha-link', h.link.rotulo);
       a.href = h.link.url;
@@ -287,6 +334,7 @@
     sessao = RC.sessaoVazia();
     historico = [];
     area.textContent = '';
+    ultimoDia = null;
     comecar();
   });
 
@@ -294,7 +342,7 @@
 
   function comecar() {
     historico.forEach(desenhar);
-    var r = RC.saudacao(memoria);
+    var r = RC.saudacao(memoria, new Date());
     memoria = r.memoria;
     sessao = r.sessao;
     registrar(r.saidas);

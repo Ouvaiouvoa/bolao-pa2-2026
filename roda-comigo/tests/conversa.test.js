@@ -238,3 +238,257 @@ test('aplicar a resposta da IA: responde e guarda na lista', () => {
   assert.equal(r.saidas[1].texto, 'Coloquei na lista: inventário (Bia).');
   assert.deepEqual(r.memoria.notas.map((n) => [n.texto, n.tipo, n.quem]), [['inventário', 'equipe', 'Bia']]);
 });
+
+// ---------- Padrões trazidos dos sistemas da HAXIS (Zaxi e Cérebro Vértice) ----------
+
+const DIA = 24 * 60 * 60 * 1000;
+const antes = (dias) => new Date(AGORA.getTime() - dias * DIA).toISOString();
+
+// Monta uma memória com notas já existentes, sem passar pela conversa.
+function memoriaCom({ notas = [], turnos = [], fechamentos = [], novatos = [], equipe = [], visitas = 1 } = {}) {
+  const m = RC.memoriaVazia();
+  m.visitas = visitas;
+  m.notas = notas.map((n, i) => ({ id: 'n' + i, feita: false, feitaEm: null, quem: null, criada: AGORA.toISOString(), ...n }));
+  m.turnos = turnos;
+  m.fechamentos = fechamentos;
+  m.novatos = novatos;
+  m.equipe = equipe.map((p, i) => ({ id: 'p' + i, whats: null, criada: AGORA.toISOString(), ...p }));
+  return m;
+}
+
+test('texto limpo: caracteres invisíveis e de controle viram espaço', () => {
+  const inverte = String.fromCharCode(0x202e);
+  const zeroLargura = String.fromCharCode(0x200b);
+  const quebra = String.fromCharCode(0x2028);
+  assert.equal(RC.limpar('repor' + zeroLargura + 'provador' + inverte + ' agora' + quebra + 'já'), 'repor provador agora já');
+  // O emoji composto (com U+200D) continua inteiro.
+  const familia = String.fromCodePoint(0x1f469, 0x200d, 0x1f467);
+  assert.equal(RC.limpar('equipe ' + familia), 'equipe ' + familia);
+});
+
+test('WhatsApp: aceita celular com DDD e internacional, recusa o resto', () => {
+  assert.deepEqual(RC.validarWhats('(91) 98888-7777'), { valor: '+5591988887777', mostrar: '(91) 98888-7777' });
+  assert.equal(RC.validarWhats('+55 91 98888-7777').valor, '+5591988887777');
+  assert.equal(RC.validarWhats('5591988887777').valor, '+5591988887777');
+  assert.equal(RC.validarWhats('091 98888-7777').valor, '+5591988887777');
+  assert.equal(RC.validarWhats('(11) 3333-4444').mostrar, '(11) 3333-4444');
+  assert.equal(RC.validarWhats('+1 415 555 0100').valor, '+14155550100');
+  for (const ruim of ['', 'Ana', '(20) 98888-7777', '(91) 8888-7777', '(91) 88888-7777', '(91) 99999-9999', '12345']) {
+    assert.equal(RC.validarWhats(ruim), null, ruim);
+  }
+});
+
+test('passar pra alguém: a pessoa entra na equipe e o WhatsApp salvo vai no link', () => {
+  let r = conversar(null, ['repor o provador', { op: 'quando:equipe' }, 'Ana']);
+  assert.deepEqual(r.m.equipe.map((p) => [p.nome, p.whats]), [['Ana', null]]);
+  const ana = r.m.equipe[0];
+  assert.ok(opcoes(r.todas).includes('whatsde:' + ana.id), 'oferece salvar o WhatsApp');
+  assert.match(r.todas.find((x) => x.link).link.url, /^https:\/\/wa\.me\/\?text=/);
+
+  r = conversar(r.m, [{ op: 'whatsde:' + ana.id }, '91 9888-7777'], r.s);
+  assert.match(textos(r.todas), /não parece um WhatsApp com DDD/);
+  r = conversar(r.m, ['(91) 98888-7777'], r.s);
+  assert.match(textos(r.todas), /Salvei o WhatsApp de Ana: \(91\) 98888-7777\./);
+  assert.equal(r.m.equipe[0].whats, '+5591988887777');
+
+  r = conversar(r.m, ['trocar etiqueta', { op: 'quando:equipe' }]);
+  assert.deepEqual(opcoes(r.todas), ['quem:' + ana.id]);
+  r = conversar(r.m, [{ op: 'quem:' + ana.id }], r.s);
+  const url = new URL(r.todas.find((x) => x.link).link.url);
+  assert.equal(url.pathname, '/5591988887777');
+  assert.equal(url.searchParams.get('text'), 'Oi, Ana! Fica com você: trocar etiqueta. Me avisa quando resolver?');
+  assert.equal(r.m.equipe.length, 1, 'mesmo nome não duplica');
+});
+
+test('quem está com menos coisa aparece primeiro, com a dica', () => {
+  const m = memoriaCom({
+    equipe: [{ nome: 'Ana' }, { nome: 'Bia' }, { nome: 'Caio' }],
+    notas: [
+      { texto: 'a1', tipo: 'equipe', quem: 'Ana' },
+      { texto: 'a2', tipo: 'equipe', quem: 'ana' },
+      { texto: 'c1', tipo: 'equipe', quem: 'Caio' }
+    ]
+  });
+  const r = conversar(m, ['inventário', { op: 'quando:equipe' }]);
+  assert.deepEqual(opcoes(r.todas), ['quem:p1', 'quem:p2', 'quem:p0']);
+  assert.match(textos(r.todas), /Quem está com menos coisa agora: Bia, com nada aberto\./);
+});
+
+test('minha equipe: mostra a carga, salva número, pula e tira da lista', () => {
+  const m = memoriaCom({
+    equipe: [{ nome: 'Ana', whats: '+5591988887777' }, { nome: 'Bia' }],
+    notas: [1, 2, 3, 4].map((i) => ({ texto: 'tarefa ' + i, tipo: 'equipe', quem: 'Ana', criada: antes(i === 1 ? 3 : 0) }))
+  });
+  let r = conversar(m, [{ op: 'equipe' }]);
+  const cartao = r.todas.find((x) => x.cartao).cartao;
+  assert.equal(cartao.titulo, 'Minha equipe');
+  assert.deepEqual(cartao.linhas, [
+    { rotulo: 'Bia', valor: 'Nada aberto' },
+    { rotulo: 'Ana · WhatsApp salvo', valor: '4 abertas · 1 sem retorno · sobrecarregada' }
+  ]);
+  assert.deepEqual(opcoes(r.todas), ['pessoa:nova', 'pessoa:whats', 'pessoa:tirar', 'inicio']);
+
+  r = conversar(r.m, [{ op: 'pessoa:nova' }, 'eu'], r.s);
+  assert.match(textos(r.todas), /Você já está aqui/);
+  r = conversar(r.m, ['Caio', { op: 'pular' }], r.s);
+  assert.deepEqual(r.m.equipe.map((p) => p.nome), ['Ana', 'Bia', 'Caio']);
+
+  r = conversar(r.m, [{ op: 'pessoa:tirar' }, { op: 'tirar:p1' }], r.s);
+  assert.match(textos(r.todas), /Tirei Bia da lista\./);
+  assert.deepEqual(r.m.equipe.map((p) => p.nome), ['Ana', 'Caio']);
+});
+
+test('equipe vazia convida a adicionar alguém', () => {
+  const r = conversar(null, [{ op: 'equipe' }]);
+  assert.match(textos(r.todas), /Sua equipe ainda está vazia/);
+  assert.deepEqual(opcoes(r.todas), ['pessoa:nova', 'inicio']);
+});
+
+test('onde agir agora: atrasadas, sem retorno, sobrecarga, semana velha e turno sem abrir', () => {
+  const m = memoriaCom({
+    equipe: [{ nome: 'Bia' }],
+    turnos: [{ criado: antes(1), prioridade: 'x', com: '', conferir: '14h' }],
+    notas: [
+      { texto: 'conferir a sangria', tipo: 'hoje', criada: antes(2) },
+      { texto: 'pedido do fornecedor', tipo: 'equipe', quem: 'Ana', criada: antes(5) },
+      { texto: 'etiquetas', tipo: 'equipe', quem: 'Ana', criada: antes(3) },
+      { texto: 'b1', tipo: 'equipe', quem: 'Bia' },
+      { texto: 'b2', tipo: 'equipe', quem: 'Bia' },
+      { texto: 'b3', tipo: 'equipe', quem: 'Bia' },
+      { texto: 'b4', tipo: 'equipe', quem: 'Bia' },
+      { texto: 'vitrine nova', tipo: 'semana', criada: antes(8) },
+      { texto: 'hoje mesmo', tipo: 'hoje' }
+    ]
+  });
+  const a = RC.atencao(m, AGORA);
+  assert.deepEqual(a.map((x) => x.nivel), ['alta', 'alta', 'media', 'media', 'media']);
+  assert.equal(a[0].texto, '1 coisa de hoje vem de dias anteriores (a mais antiga, há 2 dias).');
+  assert.equal(a[1].texto, 'Ana tem 2 tarefas sem retorno; a mais antiga, “pedido do fornecedor”, há 5 dias.');
+  assert.deepEqual(a[1].acao, { id: 'cobrar:n1', rotulo: 'Cobrar Ana' });
+  assert.equal(a[2].texto, 'Bia está com 4 coisas abertas. A próxima, passe pra quem está com menos.');
+  assert.equal(a[3].texto, '1 coisa da semana está na lista há 7 dias ou mais.');
+  assert.equal(a[4].texto, 'O turno de hoje ainda não foi aberto.');
+
+  const r = RC.saudacao(m, AGORA);
+  assert.match(r.saidas[0].texto, /^Oi de novo! Você tem 2 coisas pra hoje na lista\. Antes de tudo, isto aqui pede atenção:$/);
+  assert.equal(r.saidas[0].cartao.titulo, 'Pede atenção');
+  assert.deepEqual(r.saidas[0].cartao.alertas.map((x) => x.rotulo), ['Urgente', 'Urgente', 'Atenção', 'Atenção', 'Atenção']);
+  assert.deepEqual(opcoes(r.saidas), ['marcar', 'cobrar:n1', 'equipe', 'inicio']);
+});
+
+test('sem nada atrasado, a volta é só o oi e o menu', () => {
+  const m = memoriaCom({ notas: [{ texto: 'hoje mesmo', tipo: 'hoje' }] });
+  const r = RC.saudacao(m, AGORA);
+  assert.equal(r.saidas[0].texto, 'Oi de novo! Você tem 1 coisa pra hoje na lista.');
+  assert.deepEqual(opcoes(r.saidas), RC.MENU.map((o) => o.id));
+});
+
+test('cobrar: uma mensagem com tudo o que está com a pessoa e marca o que voltou', () => {
+  const m = memoriaCom({
+    equipe: [{ nome: 'Ana', whats: '+5591988887777' }],
+    notas: [
+      { texto: 'pedido do fornecedor', tipo: 'equipe', quem: 'Ana', criada: antes(5) },
+      { texto: 'etiquetas', tipo: 'equipe', quem: 'Ana', criada: antes(3) }
+    ]
+  });
+  let r = conversar(m, [{ op: 'cobrar:n0' }]);
+  const url = new URL(r.todas[0].link.url);
+  assert.equal(url.pathname, '/5591988887777');
+  assert.equal(url.searchParams.get('text'), 'Oi, Ana! Como ficaram estas: pedido do fornecedor; etiquetas? Se travou em alguma coisa, me fala que eu ajudo.');
+  assert.deepEqual(opcoes(r.todas), ['feito:n0', 'feito:n1', 'inicio']);
+  r = conversar(r.m, [{ op: 'feito:n0' }], r.s);
+  assert.match(textos(r.todas), /Feito: pedido do fornecedor\. Mais alguma com Ana\?/);
+  assert.deepEqual(opcoes(r.todas), ['feito:n1', 'inicio']);
+  r = conversar(r.m, [{ op: 'feito:n1' }], r.s);
+  assert.deepEqual(opcoes(r.todas), RC.MENU.map((o) => o.id));
+  assert.equal(RC.pendentes(r.m).length, 0);
+});
+
+test('o que fica pra amanhã no fechamento não vira atraso no dia seguinte', () => {
+  let r = conversar(null, [{ op: 'fechar' }, 'abrir mais cedo', { op: 'nada' }, { op: 'nada' }]);
+  const nota = r.m.notas[0];
+  assert.equal(nota.para, '2026-12-12');
+  assert.equal(RC.paraHoje(r.m, AGORA).length, 0);
+  r = conversar(r.m, [{ op: 'lista' }]);
+  assert.deepEqual(r.todas[0].cartao.grupos.map((g) => g.titulo), ['Pra amanhã']);
+
+  const amanha = new Date(AGORA.getTime() + DIA);
+  assert.equal(RC.paraHoje(r.m, amanha).length, 1);
+  assert.deepEqual(RC.atencao(r.m, amanha), []);
+  const depois = new Date(AGORA.getTime() + 2 * DIA);
+  assert.equal(RC.atencao(r.m, depois)[0].texto, '1 coisa de hoje vem de dias anteriores (a mais antiga, desde ontem).');
+});
+
+test('fechamento: o resumo sai pronto pra mandar no WhatsApp', () => {
+  const m = memoriaCom({ notas: [{ texto: 'sangria', tipo: 'hoje' }] });
+  const r = conversar(m, [{ op: 'fechar' }, { op: 'feito:n0' }, { op: 'nada' }, 'A Bia segurou a loja cheia']);
+  const fechamento = r.todas.find((x) => x.cartao && x.cartao.titulo === 'Fechamento de hoje');
+  assert.equal(fechamento.link.rotulo, 'Mandar o resumo no WhatsApp');
+  const texto = new URL(fechamento.link.url).searchParams.get('text');
+  assert.equal(texto, 'Fechamento do turno (11/12)\nResolvido: 1 item da lista\nFica pra amanhã: 0 itens\nFez diferença: A Bia segurou a loja cheia');
+});
+
+test('a lista diz há quanto tempo cada coisa espera', () => {
+  const m = memoriaCom({
+    notas: [
+      { texto: 'sangria', tipo: 'hoje', criada: antes(1) },
+      { texto: 'pedido', tipo: 'equipe', quem: 'Ana', criada: antes(3) },
+      { texto: 'vitrine', tipo: 'semana' }
+    ]
+  });
+  const r = conversar(m, [{ op: 'lista' }]);
+  assert.deepEqual(r.todas[0].cartao.grupos, [
+    { titulo: 'Pra hoje', itens: ['sangria · desde ontem'] },
+    { titulo: 'Essa semana', itens: ['vitrine'] },
+    { titulo: 'Com a equipe', itens: ['pedido · Ana · há 3 dias'] }
+  ]);
+  assert.ok(opcoes(r.todas).includes('cobrar:n1'), 'oferece cobrar quem está sem retorno');
+});
+
+test('minha semana compara com a anterior quando já há histórico', () => {
+  const m = memoriaCom({
+    notas: [
+      { texto: 'a', tipo: 'hoje', feita: true, criada: antes(10), feitaEm: antes(10) },
+      { texto: 'b', tipo: 'hoje', feita: true, criada: antes(9), feitaEm: antes(9) },
+      { texto: 'c', tipo: 'hoje', feita: true, criada: antes(2), feitaEm: antes(2) },
+      { texto: 'd', tipo: 'equipe', quem: 'Ana', criada: antes(1) }
+    ],
+    turnos: [{ criado: antes(8) }, { criado: antes(1) }]
+  });
+  const r = conversar(m, [{ op: 'semana' }], null);
+  const linhas = r.todas[0].cartao.linhas;
+  const por = Object.fromEntries(linhas.map((l) => [l.rotulo, l]));
+  assert.deepEqual(por['Coisas resolvidas'].contexto, { texto: '1 a menos que na semana anterior', tom: 'ruim', seta: '↓' });
+  assert.deepEqual(por['Passadas pra equipe'].contexto, { texto: '1 a mais que na semana anterior', tom: 'bom', seta: '↑' });
+  assert.deepEqual(por['Turnos abertos'].contexto, { texto: 'igual à semana anterior', tom: 'neutro', seta: '=' });
+  assert.equal(por['Gente nova'].contexto.tom, 'neutro');
+  assert.deepEqual(por['Abertas agora'], { rotulo: 'Abertas agora', valor: '1' });
+
+  const nova = conversar(memoriaCom({ notas: [{ texto: 'c', tipo: 'hoje', feita: true, feitaEm: antes(1) }] }), [{ op: 'semana' }]);
+  assert.ok(nova.todas[0].cartao.linhas.every((l) => !l.contexto), 'sem semana anterior, sem comparação');
+});
+
+test('gente nova entra na equipe, e a dupla também', () => {
+  const r = conversar(memoriaCom({ equipe: [{ nome: 'Bia' }] }), [{ op: 'novato' }, 'Duda']);
+  assert.deepEqual(opcoes(r.todas), ['quem:p0']);
+  const fim = conversar(r.m, [{ op: 'quem:p0' }, 'organizar o estoque'], r.s);
+  assert.deepEqual(fim.m.equipe.map((p) => p.nome), ['Bia', 'Duda']);
+  assert.match(textos(fim.todas), /dupla de Duda|Chegada de Duda|primeiro dia/);
+});
+
+test('memória antiga, sem equipe, continua abrindo; número inválido é descartado', () => {
+  const m = RC.carregar({ versao: 1, visitas: 2, notas: [], turnos: [], fechamentos: [], novatos: [] });
+  assert.deepEqual(m.equipe, []);
+  const com = RC.carregar({
+    versao: 1,
+    equipe: [{ id: 'a', nome: 'Ana', whats: '91988887777' }, { id: 'b', nome: 'Bia', whats: 'xyz' }, { nome: 'sem id' }, null]
+  });
+  assert.deepEqual(com.equipe.map((p) => [p.nome, p.whats]), [['Ana', '+5591988887777'], ['Bia', null]]);
+});
+
+test('a IA recebe os nomes da equipe e quem recebe tarefa dela entra na equipe', () => {
+  const m = memoriaCom({ equipe: [{ nome: 'Ana' }] });
+  assert.match(RC.instrucoesIA(m, [], 'oi', AGORA), /Equipe do gerente \(primeiros nomes, JSON\): \["Ana"\]/);
+  const lida = RC.lerRespostaIA({ resposta: 'ok', anotar: [{ texto: 'inventário', quando: 'equipe', quem: 'Bia' }] });
+  assert.deepEqual(RC.aplicarIA(m, lida, AGORA).memoria.equipe.map((p) => p.nome), ['Ana', 'Bia']);
+});

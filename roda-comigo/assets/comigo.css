@@ -13,6 +13,11 @@
   --verde: #00c87a;
   --verde-claro: #1fe293;
   --sobre-verde: #03110a;
+  /* Estados (sempre com palavra junto, nunca só a cor) */
+  --urgente: #ff9d8a;
+  --atencao: #f2d98d;
+  --bom: #5fe3a8;
+  --ruim: #ffb4a6;
   --raio: 16px;
   color-scheme: dark;
 }
@@ -93,9 +98,9 @@ body {
 .voltar {
   display: grid;
   place-items: center;
-  width: 2.25rem;
+  width: 2.75rem;
   height: 2.75rem;
-  margin-right: -0.4rem;
+  margin: 0 -0.6rem 0 -0.5rem;
   color: var(--texto);
   border-radius: 10px;
 }
@@ -268,8 +273,8 @@ body {
   background: rgba(244, 241, 234, 0.04);
 }
 
-.cartao + .bolha-texto {
-  margin-top: 0.4rem;
+.bolha-texto + .cartao {
+  margin-top: 0.45rem;
 }
 
 .cartao-titulo {
@@ -317,6 +322,86 @@ body {
 
 .cartao-itens li + li {
   margin-top: 0.15rem;
+}
+
+/* Pede atenção: o nível vem escrito; a cor só reforça */
+.cartao-atencao {
+  border-left-color: var(--atencao);
+}
+
+.cartao-atencao .cartao-titulo {
+  color: var(--atencao);
+}
+
+.alertas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerta {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.4rem 0;
+}
+
+.alerta + .alerta {
+  border-top: 1px solid var(--borda);
+}
+
+.alerta-nivel {
+  justify-self: start;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.alerta-alta .alerta-nivel {
+  background: rgba(255, 157, 138, 0.16);
+  color: var(--urgente);
+}
+
+.alerta-media .alerta-nivel {
+  background: rgba(242, 217, 141, 0.14);
+  color: var(--atencao);
+}
+
+/* Número com contexto: a seta e a frase dizem o sentido */
+.contexto {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--apoio);
+}
+
+.contexto-seta {
+  margin-right: 0.3rem;
+  font-weight: 800;
+}
+
+.contexto-bom {
+  color: var(--bom);
+}
+
+.contexto-ruim {
+  color: var(--ruim);
+}
+
+/* Separador de dia */
+.dia {
+  width: fit-content;
+  margin: 0.6rem auto 0.5rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 8px;
+  background: var(--barra);
+  color: var(--apoio);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 /* "Escrevendo…" */
@@ -382,7 +467,7 @@ body {
 }
 
 .atalho {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0.45rem 0.9rem;
   border: 1px solid rgba(0, 200, 122, 0.6);
   border-radius: 999px;

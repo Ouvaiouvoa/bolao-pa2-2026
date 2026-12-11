@@ -29,9 +29,15 @@ function aparelho(nome) {
 }
 
 // ia: imita o recurso "sample" do Claude. Recebe o texto da instrução e devolve { text } ou lança { code }.
-async function abrir({ dispositivo = 'iPhone 13', ia } = {}) {
+// salvo: o que já estaria guardado no aparelho (vai para o localStorage antes de a página abrir).
+async function abrir({ dispositivo = 'iPhone 13', ia, salvo } = {}) {
   const contexto = await navegador.newContext(dispositivo ? aparelho(dispositivo) : { viewport: { width: 1280, height: 900 } });
   const registro = { erros: [], requisicoes: [], perguntas: [] };
+  if (salvo) {
+    await contexto.addInitScript(([chave, valor]) => {
+      if (!localStorage.getItem(chave)) localStorage.setItem(chave, valor);
+    }, ['roda-comigo:v1', JSON.stringify(salvo)]);
+  }
   if (ia) {
     await contexto.exposeFunction('__ia', async (texto) => {
       registro.perguntas.push(texto);
@@ -54,7 +60,7 @@ async function abrir({ dispositivo = 'iPhone 13', ia } = {}) {
   });
   pagina.on('dialog', (d) => d.accept());
   await pagina.goto(servidor.url + PREFIXO);
-  await pagina.getByRole('button', { name: 'Abrir o turno' }).waitFor();
+  await pagina.locator('#atalhos button').first().waitFor();
   return { contexto, pagina, registro };
 }
 
@@ -77,7 +83,8 @@ test('abre no celular sem erro, se apresenta como IA e não cria rolagem lateral
   assert.match(conversa, /assistente de IA feito com o método da Andréa Arrais/);
   assert.match(conversa, /Isto é um protótipo/);
   assert.equal(await pagina.locator('#status').innerText(), 'assistente de IA · protótipo');
-  assert.equal(await pagina.locator('#atalhos button').count(), 6);
+  assert.equal(await pagina.locator('#atalhos button').count(), 7);
+  assert.equal(await pagina.locator('.dia').first().innerText(), 'Hoje');
   assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   assert.equal(await pagina.locator('#microfone').isVisible(), false, 'sem ditado fora do Claude');
   // Sozinho (prévia), não há para onde voltar; no site montado, volta para a página principal.
@@ -218,8 +225,22 @@ test('no computador: coluna central, Enter envia', async () => {
 });
 
 test('contraste: textos principais passam de 4,5:1', async () => {
-  const { contexto, pagina } = await abrir();
+  // Memória com o que faz aparecer os avisos, as setas da semana e o separador de dia.
+  const ha = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();
+  const nota = (id, dias, extra) => ({ id, texto: 'nota ' + id, tipo: 'hoje', quem: null, feita: false, criada: ha(dias), feitaEm: null, ...extra });
+  const salvo = {
+    memoria: {
+      versao: 1, visitas: 2, turnos: [], fechamentos: [], novatos: [], equipe: [],
+      notas: [nota('a', 2), nota('b', 3, { tipo: 'equipe', quem: 'Ana' }), nota('c', 9, { feita: true, feitaEm: ha(9) }), nota('d', 1, { feita: true, feitaEm: ha(1) }), nota('e', 1, { feita: true, feitaEm: ha(1) })]
+    },
+    historico: [{ de: 'voce', hora: ha(1), texto: 'ontem' }]
+  };
+  const { contexto, pagina } = await abrir({ salvo });
+  await tocar(pagina, 'Outra coisa');
+  await tocar(pagina, 'Minha semana');
   await escrever(pagina, 'teste de contraste');
+  assert.ok(await pagina.locator('.alerta-nivel').count() >= 2);
+  assert.ok(await pagina.locator('.contexto-bom').count() >= 1);
   const falhas = await pagina.evaluate(() => {
     const rgb = (c) => c.match(/[\d.]+/g).slice(0, 4).map(Number);
     const lum = ([r, g, b]) => {
@@ -240,7 +261,8 @@ test('contraste: textos principais passam de 4,5:1', async () => {
       return base;
     };
     const razao = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    const alvos = ['.bolha-texto', '.bolha-hora', '.linha-voce .bolha-texto', '.linha-voce .bolha-hora', '.atalho', '.status', '.privacidade', '.quem h1'];
+    const alvos = ['.bolha-texto', '.bolha-hora', '.linha-voce .bolha-texto', '.linha-voce .bolha-hora', '.atalho', '.status', '.privacidade', '.quem h1',
+      '.cartao-titulo', '.alerta-nivel', '.alerta-texto', '.contexto', '.cartao-linha dt', '.dia'];
     const ruins = [];
     for (const sel of alvos) {
       for (const el of document.querySelectorAll(sel)) {
@@ -268,5 +290,99 @@ test('campo de mensagem: sem barra de rolagem com uma linha, cresce com o texto'
   const tres = await medir();
   assert.ok(tres.h > uma.h, 'não cresceu');
   assert.equal(tres.sobra, false);
+  await contexto.close();
+});
+
+// ---------- Padrões trazidos dos sistemas da HAXIS ----------
+
+const DIA = 24 * 60 * 60 * 1000;
+const haDias = (n) => new Date(Date.now() - n * DIA).toISOString();
+
+test('equipe: salva o WhatsApp de quem recebeu a tarefa e o próximo aviso abre direto na conversa', async () => {
+  const { contexto, pagina, registro } = await abrir();
+  await escrever(pagina, 'repor o provador');
+  await tocar(pagina, 'Passar pra alguém');
+  await escrever(pagina, 'Ana');
+  await tocar(pagina, 'Salvar WhatsApp de Ana');
+  await escrever(pagina, '(91) 9888-7777');
+  assert.match(await ultimaBolha(pagina).innerText(), /não parece um WhatsApp com DDD/);
+  await escrever(pagina, '(91) 98888-7777');
+  const cartao = await pagina.locator('.cartao').last().innerText();
+  assert.match(cartao, /Ana · WhatsApp salvo/);
+  assert.match(cartao, /1 aberta/);
+
+  await escrever(pagina, 'trocar etiqueta');
+  await tocar(pagina, 'Passar pra alguém');
+  await tocar(pagina, 'Ana');
+  const href = new URL(await pagina.locator('.bolha-link').last().getAttribute('href'));
+  assert.equal(href.origin + href.pathname, 'https://wa.me/5591988887777');
+  assert.equal(href.searchParams.get('text'), 'Oi, Ana! Fica com você: trocar etiqueta. Me avisa quando resolver?');
+  assert.deepEqual(registro.erros, []);
+  await contexto.close();
+});
+
+test('volta depois de dias: separa os dias e mostra o que pede atenção, com o nível escrito', async () => {
+  const salvo = {
+    memoria: {
+      versao: 1,
+      visitas: 3,
+      notas: [
+        { id: 'a', texto: 'conferir a sangria', tipo: 'hoje', quem: null, feita: false, criada: haDias(2), feitaEm: null },
+        { id: 'b', texto: 'pedido do fornecedor', tipo: 'equipe', quem: 'Ana', feita: false, criada: haDias(3), feitaEm: null }
+      ],
+      turnos: [],
+      fechamentos: [],
+      novatos: [],
+      equipe: [{ id: 'p', nome: 'Ana', whats: '+5591988887777', criada: haDias(3) }]
+    },
+    historico: [{ de: 'voce', hora: haDias(3), texto: 'pedido do fornecedor' }]
+  };
+  const { contexto, pagina, registro } = await abrir({ salvo });
+  const dias = await pagina.locator('.dia').allInnerTexts();
+  assert.equal(dias.length, 2);
+  assert.equal(dias[1], 'Hoje');
+  assert.notEqual(dias[0], 'Hoje');
+
+  const aviso = pagina.locator('.cartao-atencao').last();
+  assert.match(await aviso.innerText(), /PEDE ATENÇÃO/i);
+  assert.deepEqual(await aviso.locator('.alerta-nivel').allInnerTexts(), ['URGENTE', 'ATENÇÃO']);
+  assert.match(await aviso.innerText(), /1 coisa de hoje vem de dias anteriores \(a mais antiga, há 2 dias\)\./);
+  assert.match(await aviso.innerText(), /“pedido do fornecedor” está com Ana há 3 dias, sem retorno\./);
+
+  await tocar(pagina, 'Cobrar Ana');
+  const href = new URL(await pagina.locator('.bolha-link').last().getAttribute('href'));
+  assert.equal(href.pathname, '/5591988887777');
+  assert.match(href.searchParams.get('text'), /^Oi, Ana! Como ficou: pedido do fornecedor\?/);
+  await tocar(pagina, 'Já resolveu');
+  assert.match(await ultimaBolha(pagina).innerText(), /Feito: pedido do fornecedor\./);
+  assert.deepEqual(registro.erros, []);
+  await contexto.close();
+});
+
+test('minha semana: o número vem com o sentido escrito, não só com a cor', async () => {
+  const feita = (id, dias) => ({ id, texto: 'x' + id, tipo: 'hoje', quem: null, feita: true, criada: haDias(dias), feitaEm: haDias(dias) });
+  const salvo = {
+    memoria: { versao: 1, visitas: 1, notas: [feita('a', 9), feita('b', 2), feita('c', 1)], turnos: [], fechamentos: [], novatos: [], equipe: [] },
+    historico: []
+  };
+  const { contexto, pagina, registro } = await abrir({ salvo });
+  await tocar(pagina, 'Minha semana');
+  const linha = pagina.locator('.cartao-linha', { hasText: 'Coisas resolvidas' });
+  assert.match(await linha.innerText(), /2\s*↑\s*1 a mais que na semana anterior/);
+  assert.equal(await linha.locator('.contexto').getAttribute('class'), 'contexto contexto-bom');
+  assert.equal(await linha.locator('.contexto-seta').getAttribute('aria-hidden'), 'true');
+  assert.deepEqual(registro.erros, []);
+  await contexto.close();
+});
+
+test('alvos de toque: atalhos e botões com pelo menos 44 px', async () => {
+  const { contexto, pagina } = await abrir();
+  const pequenos = await pagina.evaluate(() =>
+    [...document.querySelectorAll('#atalhos button, #enviar, #apagar, #voltar:not([hidden])')]
+      .map((b) => ({ nome: b.textContent.trim() || b.id, r: b.getBoundingClientRect() }))
+      .filter((x) => x.r.height < 44 || x.r.width < 44)
+      .map((x) => x.nome + ' ' + Math.round(x.r.width) + 'x' + Math.round(x.r.height))
+  );
+  assert.deepEqual(pequenos, []);
   await contexto.close();
 });
