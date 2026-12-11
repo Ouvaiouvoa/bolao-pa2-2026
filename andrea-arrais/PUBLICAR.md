@@ -1,6 +1,6 @@
 # Publicar em andreaarrais.grupoverticee.com.br
 
-Decisão de 11/12/2026: o site da Andréa Arrais fica no subdomínio `andreaarrais` do domínio **grupoverticee.com.br** (com dois "e", como está no Registro.br) e é hospedado na mesma hospedagem do haxiscore. Ele substitui o plano anterior de usar `rodasemvoce.haxiscore.com.br` ([`../metodo-roda/PUBLICAR-HAXISCORE.md`](../metodo-roda/PUBLICAR-HAXISCORE.md) fica só como histórico).
+Decisão de 11/12/2026: o site da Andréa Arrais fica no subdomínio `andreaarrais` do domínio **grupoverticee.com.br** (com dois "e", como está no Registro.br). Ele substitui o plano anterior de usar `rodasemvoce.haxiscore.com.br` ([`../metodo-roda/PUBLICAR-HAXISCORE.md`](../metodo-roda/PUBLICAR-HAXISCORE.md) fica só como histórico).
 
 O que vai no ar:
 
@@ -10,58 +10,45 @@ O que vai no ar:
 | `https://andreaarrais.grupoverticee.com.br/metodo-roda/` | Landing do plano de 7 dias e página da oferta |
 | `https://andreaarrais.grupoverticee.com.br/roda-comigo/` | Protótipo do Roda Comigo |
 
-## 1. Gerar o pacote
+## Onde o site roda
 
-```
-cd andrea-arrais
-npm run montar
-```
+- **DNS (feito em 11/12):** no Registro.br, zona de `grupoverticee.com.br`, entrada **A** `andreaarrais` → `187.41.118.54`. É o mesmo servidor dos subdomínios `harrais` e `os`. Não mexa nas entradas TXT, CNAME `_domainkey` e MX: são do Brevo (e-mail).
+- **Servidor:** o `187.41.118.54` roda o **Coolify**. Conferido em 11/12: o endereço já chega lá e responde "o domínio não está configurado em nenhum recurso do Coolify". O Coolify publica a partir do Git, não de zip.
+- **Pasta publicada:** `andrea-arrais/site/`, no branch `claude/stoic-galileo-17nqc9` do repositório público `ouvaiouvoa/bolao-pa2-2026`. Ela é gerada pelo `npm run montar`. Não edite os arquivos de lá à mão.
 
-O comando junta as três pastas em `dist/site/`. Depois confere que todo arquivo citado existe e roda os testes das três partes contra os arquivos montados. Só então gera `dist/andreaarrais-site.zip`. Se algo falhar, o zip não é gerado.
+## 1. Criar o site no Coolify (uma vez)
 
-## 2. Criar o site na hospedagem do haxiscore
+1. Abra o Coolify, no mesmo painel em que estão o `harrais` e o `os`.
+2. Entre num projeto e clique em **+ New** → **Public Repository**.
+3. Em Repository URL, cole `https://github.com/ouvaiouvoa/bolao-pa2-2026` e clique em **Check repository**.
+4. Preencha:
+   - **Branch:** `claude/stoic-galileo-17nqc9`
+   - **Build Pack:** **Static**
+   - **Base Directory:** `/andrea-arrais/site`
+5. Clique em **Continue**. Na configuração do recurso, em **Domains**, coloque `https://andreaarrais.grupoverticee.com.br`. Com o `https://`, o Coolify gera o certificado SSL sozinho.
+6. Clique em **Save** e depois em **Deploy**. Espere o status ficar **Running**.
 
-Na hospedagem, adicione `andreaarrais.grupoverticee.com.br` como um site ou domínio novo, com pasta própria. Sem isso, o servidor não sabe que deve responder por esse endereço.
+Se a sua versão do Coolify não tiver a opção **Static**, use **Nixpacks**, marque **Is it a static site?** e use `/andrea-arrais/site` como diretório.
 
-- **cPanel:** Domínios → Criar um novo domínio → `andreaarrais.grupoverticee.com.br`. Deixe a pasta própria que ele sugere.
-- **Hostinger:** Sites → Adicionar site → usar um domínio que já tenho → `andreaarrais.grupoverticee.com.br`.
-
-Anote o **IP do servidor**. No cPanel ele aparece na lateral, em "Endereço IP compartilhado". Na Hostinger fica nos detalhes do site.
-
-## 3. Apontar o subdomínio no Registro.br
-
-1. Entre em registro.br com a conta do titular e abra `grupoverticee.com.br`.
-2. Na parte de **DNS**, abra a edição da zona: "Configurar zona DNS" ou "Editar zona".
-3. Clique em **Nova entrada**:
-   - Tipo: **A**
-   - Nome: **andreaarrais** (o resto do endereço o Registro.br completa)
-   - Endereço: **o IP do passo 2**
-4. Clique em **Adicionar** e depois em **Salvar alterações**. Sem salvar, nada muda.
-
-**Não mexa** nas outras entradas nem em "Alterar servidores DNS". Se a parte de DNS mostrar servidores de outra empresa no lugar da edição da zona, a entrada é criada no painel dessa empresa, com os mesmos dados.
-
-A mudança leva de alguns minutos a algumas horas para valer.
-
-## 4. Enviar os arquivos
-
-1. No Gerenciador de Arquivos, abra a pasta criada para o subdomínio.
-2. Apague o `index.php` ou `default.php` padrão, se houver.
-3. Envie `andreaarrais-site.zip` e extraia ali mesmo. O `index.html` deve ficar direto na pasta do subdomínio, ao lado das pastas `assets`, `metodo-roda` e `roda-comigo`.
-4. Apague o zip depois de extrair.
-
-## 5. Ligar o SSL
-
-Depois que o endereço já abrir, ative o certificado gratuito (Let's Encrypt ou AutoSSL) para `andreaarrais.grupoverticee.com.br` e ligue "Forçar HTTPS".
-
-## 6. Conferir
+## 2. Conferir
 
 - Abra `https://andreaarrais.grupoverticee.com.br/`, toque em "Montar meu plano grátis", responda o plano e copie o resultado.
 - Volte e toque em "Experimentar o protótipo".
 - O link do direct (`metodo-roda/mensagem-direct.txt`) já aponta para `https://andreaarrais.grupoverticee.com.br/metodo-roda/`.
 
+Desta sessão dá para conferir o endereço: ele está liberado no ambiente "RODA SEM VOCÊ".
+
 ## Atualizações
 
-Mudou alguma coisa em qualquer uma das três pastas? Rode `npm run montar` de novo e substitua os arquivos na hospedagem pelo conteúdo do zip novo.
+Mudou alguma coisa em qualquer uma das três pastas?
+
+1. Rode `npm run montar` nesta pasta. Ele monta o site, roda todos os testes e só então atualiza `andrea-arrais/site/`.
+2. Faça commit e push.
+3. No Coolify, clique em **Redeploy**.
+
+## Se um dia sair do Coolify
+
+O `npm run montar` também gera `dist/andreaarrais-site.zip`, com os mesmos arquivos. Ele serve para qualquer hospedagem com gerenciador de arquivos (cPanel, Hostinger): crie o site do subdomínio com pasta própria, extraia o zip nela e troque o IP da entrada A no Registro.br pelo IP da nova hospedagem.
 
 ## Métricas
 

@@ -14,15 +14,16 @@ Branch: `claude/stoic-galileo-17nqc9` do repositório `bolao-pa2-2026`. Nada des
 |---|---|
 | `index.html` | A página principal. Usa o visual, o retrato, as fontes e o movimento do Método RODA (`metodo-roda/assets/`). |
 | `assets/hub.css` | Só os cartões dos trabalhos. |
-| `montar.js` | Junta as três pastas, confere referências, roda todos os testes e gera `dist/andreaarrais-site.zip`. |
+| `montar.js` | Junta as três pastas, confere referências, roda todos os testes, gera `dist/andreaarrais-site.zip` e atualiza `site/`. |
+| `site/` | O site montado, que o Coolify publica (build pack Static). Gerado pelo `npm run montar`: não edite à mão. |
 | `tests/site.test.js` | Testes no navegador com o site montado: celular e computador, links, caminho entre as páginas, movimento reduzido e contraste. |
-| `PUBLICAR.md` | Passo a passo para pôr no ar (hospedagem do haxiscore + Registro.br). |
+| `PUBLICAR.md` | Passo a passo para pôr no ar: DNS no Registro.br (feito) e site no Coolify do servidor 187.41.118.54. |
 
 ## Comandos
 
 ```
 npm test         # testes da página principal (monta o site numa pasta temporária)
-npm run montar   # site completo + testes das três partes + zip
+npm run montar   # site completo + testes das três partes + zip + site/
 npm run servir   # monta e serve em http://127.0.0.1:8080/
 ```
 

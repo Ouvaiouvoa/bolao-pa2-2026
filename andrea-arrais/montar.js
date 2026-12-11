@@ -6,7 +6,8 @@
 //        /roda-comigo/  → ../roda-comigo (protótipo do assistente)
 //   2. confere que todo arquivo citado nos HTMLs, nos CSS e no config.js está no site;
 //   3. roda os testes das três pastas servindo dist/site/ (não as pastas do projeto);
-//   4. só então gera dist/andreaarrais-site.zip, com os arquivos na raiz do zip.
+//   4. só então gera dist/andreaarrais-site.zip, com os arquivos na raiz do zip,
+//      e copia o site para andrea-arrais/site/, a pasta que o Coolify publica.
 // Com --sem-testes, só faz os passos 1 e 2 (os testes da página principal usam isso).
 'use strict';
 
@@ -18,6 +19,9 @@ const AQUI = __dirname;
 const REPO = path.resolve(AQUI, '..');
 const DIST = path.join(AQUI, 'dist');
 const ZIP = path.join(DIST, 'andreaarrais-site.zip');
+// Pasta versionada no git que o Coolify publica (build pack Static, diretório base /andrea-arrais/site).
+// Só este script escreve nela: não edite os arquivos de lá à mão.
+const NO_AR = path.join(AQUI, 'site');
 
 const PARTES = [
   { origem: AQUI, destino: '', arquivos: ['index.html', 'assets/hub.css'] },
@@ -107,4 +111,8 @@ if (require.main === module) {
   execFileSync('zip', ['-X', '-q', '-r', ZIP, '.'], { cwd: site });
   const kb = Math.round(fs.statSync(ZIP).size / 1024);
   console.log(`\nSite pronto: dist/andreaarrais-site.zip (${kb} KB, ${arquivos.length} arquivos)`);
+
+  fs.rmSync(NO_AR, { recursive: true, force: true });
+  fs.cpSync(site, NO_AR, { recursive: true });
+  console.log('Copiado para andrea-arrais/site/: faça commit e push, e depois "Redeploy" no Coolify.');
 }

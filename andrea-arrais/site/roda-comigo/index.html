@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Roda Comigo · protótipo do assistente para gerente de loja</title>
+  <meta name="claude:search" content="Protótipo em português de um assistente de IA para gerente de loja, numa tela de conversa parecida com a de um aplicativo de mensagens: bolhas, atalhos de toque e campo para escrever. Ajuda a abrir e fechar o turno, anotar o que aparece, passar tarefas para a equipe e receber gente nova. A lista fica salva só no aparelho.">
+  <meta name="description" content="Roda Comigo: um assistente de IA, numa conversa simples, para quem gerencia loja sem tempo. Protótipo feito com o método da Andréa Arrais.">
+  <meta name="theme-color" content="#0b0d0c">
+  <link rel="stylesheet" href="assets/comigo.css">
+</head>
+<body>
+  <div class="app">
+    <header class="barra">
+      <a id="voltar" class="voltar" href="../" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="so-leitor">Voltar para a página da Andréa Arrais</span></a>
+      <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6" stroke-opacity=".55"/></svg></span>
+      <div class="quem">
+        <h1>Roda Comigo</h1>
+        <p id="status" class="status">assistente de IA · protótipo</p>
+      </div>
+      <claude-share></claude-share>
+      <button id="apagar" class="icone" type="button" title="Apagar conversa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span class="so-leitor">Apagar conversa</span></button>
+    </header>
+
+    <main id="conversa" class="conversa" role="log" aria-label="Conversa com o Roda Comigo" tabindex="0">
+      <noscript><p class="aviso">Para conversar, ative o JavaScript do navegador.</p></noscript>
+    </main>
+
+    <div class="rodape-conversa">
+      <div id="atalhos" class="atalhos" role="group" aria-label="Respostas rápidas" hidden></div>
+      <form id="compor" class="compor" autocomplete="off">
+        <label class="so-leitor" for="campo">Mensagem</label>
+        <textarea id="campo" rows="1" maxlength="600" placeholder="Escreva uma mensagem" enterkeyhint="send"></textarea>
+        <button id="microfone" class="icone icone-mic" type="button" aria-pressed="false" aria-label="Falar a mensagem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button id="enviar" class="enviar" type="submit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a.99.99 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg><span class="so-leitor">Enviar</span></button>
+      </form>
+      <p class="privacidade">Protótipo. A conversa fica salva só neste aparelho.</p>
+    </div>
+  </div>
+
+  <script src="assets/conversa.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
