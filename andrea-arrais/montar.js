@@ -24,7 +24,7 @@ const ZIP = path.join(DIST, 'andreaarrais-site.zip');
 const NO_AR = path.join(AQUI, 'site');
 
 const PARTES = [
-  { origem: AQUI, destino: '', arquivos: ['index.html', 'assets/hub.css'] },
+  { origem: AQUI, destino: '', arquivos: ['index.html', 'assets/hub.css', 'assets/sobre.jpg'] },
   { origem: path.join(REPO, 'metodo-roda'), destino: 'metodo-roda', arquivos: require('../metodo-roda/tests/arquivos.js') },
   { origem: path.join(REPO, 'roda-comigo'), destino: 'roda-comigo', arquivos: require('../roda-comigo/tests/arquivos.js') }
 ];

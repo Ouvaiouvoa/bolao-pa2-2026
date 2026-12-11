@@ -13,6 +13,7 @@ Branch: `claude/stoic-galileo-17nqc9` do repositório `bolao-pa2-2026`. Nada des
 | Arquivo | O que é |
 |---|---|
 | `index.html` | A página principal. Usa o visual, o retrato, as fontes e o movimento do Método RODA (`metodo-roda/assets/`). |
+| `assets/sobre.jpg` | A foto do "Quem é". |
 | `assets/hub.css` | O que a página principal tem a mais: título longo, crença x verdade, sinais, cartões das duas frentes e "para quem". |
 | `montar.js` | Junta as três pastas, confere referências, roda todos os testes, gera `dist/andreaarrais-site.zip` e atualiza `site/`. |
 | `site/` | O site montado, que o Coolify publica (build pack Static). Gerado pelo `npm run montar`: não edite à mão. |
@@ -45,14 +46,11 @@ Ajustes feitos na copy para não publicar o que não tem como comprovar:
 
 O "Quem é" fica no fim da página (pedido de 11/12). O texto vem do "Sobre" do LinkedIn da Andréa, enviado em print no chat. A frase em destaque é a dela, sem mudança. O botão "Seguir" e o rodapé apontam para @rodasemvoce.
 
-**Foto do "Quem é":** por enquanto é o retrato aprovado em 08/12. Para trocar pela foto nova:
-1. Salve a foto como `andrea-arrais/assets/sobre.jpg`, em retrato (4:5) e com até uns 300 KB.
-2. No `index.html`, troque o `src` da `.sobre-foto img` para `assets/sobre.jpg`, junto com o `width` e o `height`.
-3. No `montar.js`, acrescente `assets/sobre.jpg` à lista de arquivos da página principal.
-4. Rode `npm run montar`.
+**Foto do "Quem é":** `assets/sobre.jpg`, enviada pela Andréa em 11/12/2026. Ela só foi recortada em retrato 4:5 e reduzida para 800 x 1000 px: saíram os textos da arte e a marcação do Instagram, e o rosto não foi alterado. Para trocar a foto, salve outra com o mesmo nome e o mesmo formato e rode `npm run montar`.
 
 Fatos usados:
 - o LinkedIn (cargo, 22 lojas, mais de 252 colaboradores, a frase sobre empatia e resultado);
+- a arte com a foto enviada em 11/12 ("Cofundadora do Grupo Vértice");
 - o perfil do Instagram;
 - os números do plano gratuito.
 
