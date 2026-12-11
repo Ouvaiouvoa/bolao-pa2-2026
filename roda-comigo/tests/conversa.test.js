@@ -1,6 +1,9 @@
 // Testes da lógica da conversa (sem navegador).
 'use strict';
 
+// O relógio dos testes é o de Belém/São Paulo (UTC-3, sem horário de verão): AGORA é sexta, 9h.
+process.env.TZ = 'America/Sao_Paulo';
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const RC = require('../assets/conversa.js');
@@ -33,38 +36,42 @@ test('primeira visita: diz que é IA, que é protótipo e onde ficam os dados', 
   assert.match(t, /assistente de IA/);
   assert.match(t, /protótipo/);
   assert.match(t, /só neste aparelho/);
-  assert.match(t, /não mando lembretes/);
-  assert.deepEqual(opcoes(r.saidas), RC.MENU.map((o) => o.id));
+  assert.match(t, /o aviso só aparece com esta página aberta/);
+  assert.match(t, /“reunião com o fornecedor amanhã às 15h”/);
+  assert.deepEqual(opcoes(r.saidas), ['abrir', 'dia', 'ajuda']);
   assert.equal(r.memoria.visitas, 1);
 });
 
 test('volta: cumprimenta e conta o que está pra hoje', () => {
-  let { m } = conversar(null, ['repor etiquetas', { op: 'quando:hoje' }, 'ligar pro técnico do ar', { op: 'quando:hoje' }]);
+  let { m } = conversar(null, ['repor etiquetas', 'ligar pro técnico do ar']);
   m.visitas = 1;
   const r = RC.saudacao(m);
   assert.match(r.saidas[0].texto, /^Oi de novo! Você tem 2 coisas pra hoje na lista\.$/);
 });
 
-test('texto solto vira anotação e pergunta quando', () => {
+test('texto solto vira anotação de hoje na hora, com atalhos pra ajustar', () => {
   const r = RC.responder(RC.memoriaVazia(), RC.sessaoVazia(), { tipo: 'texto', texto: '  conferir   o caixa 2 ' }, AGORA, CTX);
   assert.equal(r.livre, true);
-  assert.match(r.saidas[0].texto, /“conferir o caixa 2”/);
-  assert.deepEqual(opcoes(r.saidas), ['quando:hoje', 'quando:semana', 'quando:equipe']);
-  assert.equal(r.memoria.notas.length, 0, 'só guarda depois de saber quando');
+  assert.equal(r.saidas[0].texto, 'Anotei pra hoje: conferir o caixa 2.');
+  assert.deepEqual(opcoes(r.saidas), ['quando:amanha', 'quando:semana', 'quando:hora', 'quando:equipe']);
+  assert.deepEqual(r.memoria.notas.map((n) => [n.texto, n.tipo]), [['conferir o caixa 2', 'hoje']]);
 });
 
-test('anota e solta: hoje, semana e quando a pessoa escreve em vez de tocar', () => {
+test('anota e solta: anota na hora e o que vem depois ajusta o último item', () => {
   const { m, s } = conversar(null, [
     { op: 'anotar' },
-    'trocar a lâmpada do provador', { op: 'quando:hoje' },
+    'trocar a lâmpada do provador',
     'escala do fim de semana', 'deixa pra essa semana',
-    'pedido de sacolas', 'sei lá'
+    'pedido de sacolas', 'amanhã',
+    'repor a vitrine'
   ]);
-  assert.deepEqual(m.notas.map((n) => [n.texto, n.tipo]), [
-    ['trocar a lâmpada do provador', 'hoje'],
-    ['escala do fim de semana', 'semana']
+  assert.deepEqual(m.notas.map((n) => [n.texto, n.tipo, n.para || null]), [
+    ['trocar a lâmpada do provador', 'hoje', null],
+    ['escala do fim de semana', 'semana', null],
+    ['pedido de sacolas', 'hoje', '2026-12-12'],
+    ['repor a vitrine', 'hoje', null]
   ]);
-  assert.equal(s.passo, 'quando', '"sei lá" não decide: pergunta de novo');
+  assert.equal(s.passo, 'ajustar');
 });
 
 test('passar pra alguém: guarda com o nome e prepara a mensagem do WhatsApp', () => {
@@ -96,6 +103,9 @@ test('abrir o turno: oferece o que está pra hoje e monta o cartão', () => {
     'Oi, Bia! Hoje o que não pode falhar é: inventário dos calçados. A gente confere às 14h.');
   assert.equal(m2.turnos.length, 1);
   assert.deepEqual(ultima.sessao, RC.sessaoVazia());
+  // A hora de conferir vira lembrete.
+  assert.match(ultima.saidas[1].texto, /^Pronto\. Às 14h eu te lembro de conferir\./);
+  assert.deepEqual(m2.agenda.map((a) => [a.texto, new Date(a.quando).getHours()]), [['Conferir: inventário dos calçados', 14]]);
 });
 
 test('abrir o turno sozinho e no fim do turno: sem link de WhatsApp', () => {
@@ -105,7 +115,7 @@ test('abrir o turno sozinho e no fim do turno: sem link de WhatsApp', () => {
 });
 
 test('fechar o turno: marca o que foi feito, guarda o de amanhã e o reconhecimento', () => {
-  let { m } = conversar(null, ['A', { op: 'quando:hoje' }, 'B', { op: 'quando:hoje' }]);
+  let { m } = conversar(null, ['A', 'B']);
   const [a] = m.notas;
   const r = conversar(m, [
     { op: 'fechar' }, { op: 'feito:' + a.id }, { op: 'continuar' },
@@ -177,7 +187,7 @@ test('opção de uma mensagem antiga não quebra: volta ao início', () => {
 test('responder não altera a memória recebida', () => {
   const m = RC.memoriaVazia();
   const antes = JSON.stringify(m);
-  conversar(m, ['algo', { op: 'quando:hoje' }]);
+  conversar(m, ['algo', { op: 'quando:semana' }, 'reunião amanhã às 10h']);
   assert.equal(JSON.stringify(m), antes);
 });
 
@@ -191,14 +201,14 @@ test('carregar descarta o que não tem o formato certo', () => {
 
 test('textos longos são cortados', () => {
   const longo = 'a'.repeat(1000);
-  const { m } = conversar(null, [longo, { op: 'quando:hoje' }]);
+  const { m } = conversar(null, [longo]);
   assert.ok(m.notas[0].texto.length <= 280);
 });
 
 // ---------- IA ----------
 
 test('instruções da IA: dizem quem é, as regras e levam a lista e a mensagem', () => {
-  const { m } = conversar(null, ['repor etiquetas', { op: 'quando:hoje' }]);
+  const { m } = conversar(null, ['repor etiquetas']);
   const t = RC.instrucoesIA(m, [{ de: 'voce', texto: 'oi' }, { de: 'rc', texto: 'Oi!' }], 'a Bia faltou, e agora?', AGORA);
   assert.match(t, /Você não é a Andréa/);
   assert.match(t, /Reconhecer .*Organizar .*Delegar .*Acompanhar/);
@@ -369,18 +379,27 @@ test('onde agir agora: atrasadas, sem retorno, sobrecarga, semana velha e turno 
   assert.equal(a[3].texto, '1 coisa da semana está na lista há 7 dias ou mais.');
   assert.equal(a[4].texto, 'O turno de hoje ainda não foi aberto.');
 
+  // Primeira vez no dia: o resumo do dia e, em seguida, o que pede atenção.
   const r = RC.saudacao(m, AGORA);
-  assert.match(r.saidas[0].texto, /^Oi de novo! Você tem 2 coisas pra hoje na lista\. Antes de tudo, isto aqui pede atenção:$/);
-  assert.equal(r.saidas[0].cartao.titulo, 'Pede atenção');
-  assert.deepEqual(r.saidas[0].cartao.alertas.map((x) => x.rotulo), ['Urgente', 'Urgente', 'Atenção', 'Atenção', 'Atenção']);
+  assert.equal(r.saidas[0].texto, 'Bom dia! Seu dia:');
+  assert.equal(r.saidas[0].cartao.titulo, 'Hoje, sex 11/12');
+  assert.equal(r.saidas[1].texto, 'Isto aqui pede atenção:');
+  assert.equal(r.saidas[1].cartao.titulo, 'Pede atenção');
+  assert.deepEqual(r.saidas[1].cartao.alertas.map((x) => x.rotulo), ['Urgente', 'Urgente', 'Atenção', 'Atenção', 'Atenção']);
   assert.deepEqual(opcoes(r.saidas), ['marcar', 'cobrar:n1', 'equipe', 'inicio']);
+
+  // Voltando no mesmo dia: o oi e os avisos, sem repetir o resumo.
+  const volta = RC.saudacao(r.memoria, new Date(AGORA.getTime() + 60 * 60 * 1000));
+  assert.match(volta.saidas[0].texto, /^Oi de novo! Você tem 2 coisas pra hoje na lista\. Isto aqui pede atenção:$/);
 });
 
-test('sem nada atrasado, a volta é só o oi e o menu', () => {
+test('sem nada atrasado: no primeiro acesso do dia, o resumo; depois, só o oi, sem botões', () => {
   const m = memoriaCom({ notas: [{ texto: 'hoje mesmo', tipo: 'hoje' }] });
   const r = RC.saudacao(m, AGORA);
-  assert.equal(r.saidas[0].texto, 'Oi de novo! Você tem 1 coisa pra hoje na lista.');
-  assert.deepEqual(opcoes(r.saidas), RC.MENU.map((o) => o.id));
+  assert.equal(r.saidas.length, 1);
+  assert.deepEqual(r.saidas[0].cartao.grupos, [{ titulo: 'Pra hoje', itens: ['hoje mesmo'] }]);
+  const volta = RC.saudacao(r.memoria, new Date(AGORA.getTime() + 2 * 60 * 60 * 1000));
+  assert.deepEqual(volta.saidas, [{ texto: 'Oi de novo! Você tem 1 coisa pra hoje na lista.' }]);
 });
 
 test('cobrar: uma mensagem com tudo o que está com a pessoa e marca o que voltou', () => {
@@ -400,7 +419,7 @@ test('cobrar: uma mensagem com tudo o que está com a pessoa e marca o que volto
   assert.match(textos(r.todas), /Feito: pedido do fornecedor\. Mais alguma com Ana\?/);
   assert.deepEqual(opcoes(r.todas), ['feito:n1', 'inicio']);
   r = conversar(r.m, [{ op: 'feito:n1' }], r.s);
-  assert.deepEqual(opcoes(r.todas), RC.MENU.map((o) => o.id));
+  assert.equal(textos(r.todas), 'Feito: etiquetas. Boa!');
   assert.equal(RC.pendentes(r.m).length, 0);
 });
 
@@ -491,4 +510,273 @@ test('a IA recebe os nomes da equipe e quem recebe tarefa dela entra na equipe',
   assert.match(RC.instrucoesIA(m, [], 'oi', AGORA), /Equipe do gerente \(primeiros nomes, JSON\): \["Ana"\]/);
   const lida = RC.lerRespostaIA({ resposta: 'ok', anotar: [{ texto: 'inventário', quando: 'equipe', quem: 'Bia' }] });
   assert.deepEqual(RC.aplicarIA(m, lida, AGORA).memoria.equipe.map((p) => p.nome), ['Ana', 'Bia']);
+});
+
+// ---------- Conversa livre: agenda, lembretes e pedidos escritos do jeito que se fala ----------
+
+const H = 60 * 60 * 1000;
+const hora = (d) => new Date(d).getHours() * 60 + new Date(d).getMinutes();
+const dia = (d) => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+
+test('datas e horas do jeito que se fala', () => {
+  // AGORA: sexta, 11/12/2026, 9h.
+  const casos = [
+    ['reunião com o fornecedor amanhã às 15h', '2026-12-12', 15 * 60, 'reunião com o fornecedor'],
+    ['amanhã às 10 reunião com fornecedor', '2026-12-12', 10 * 60, 'reunião com fornecedor'],
+    ['ligar pro banco daqui 2 horas', '2026-12-11', 11 * 60, 'ligar pro banco'],
+    ['daqui meia hora conferir a vitrine', '2026-12-11', 9 * 60 + 30, 'conferir a vitrine'],
+    ['às 3 da tarde reunião', '2026-12-11', 15 * 60, 'reunião'],
+    ['reunião às 3', '2026-12-11', 15 * 60, 'reunião'],
+    ['reunião às 8', '2026-12-12', 8 * 60, 'reunião'],
+    ['na segunda às 9h30 treinamento', '2026-12-14', 9 * 60 + 30, 'treinamento'],
+    ['visita do supervisor 15/12 às 14:30', '2026-12-15', 14 * 60 + 30, 'visita do supervisor'],
+    ['inventário 20 de dezembro de manhã', '2026-12-20', 9 * 60, 'inventário'],
+    ['hoje à noite fechar o caixa', '2026-12-11', 19 * 60, 'fechar o caixa'],
+    ['sexta às 18h confraternização', '2026-12-11', 18 * 60, 'confraternização'],
+    ['almoço meio-dia com a Bia', '2026-12-11', 12 * 60, 'almoço com a Bia'],
+    ['entrega amanhã cedo', '2026-12-12', 8 * 60, 'entrega'],
+    ['no fim da tarde ligar pro cliente', '2026-12-11', 17 * 60, 'ligar pro cliente'],
+    ['às 10 e meia ligar pro técnico', '2026-12-11', 10 * 60 + 30, 'ligar pro técnico'],
+    ['ligar pro João na sexta', '2026-12-18', null, 'ligar pro João'],
+    ['pagar o aluguel dia 10', '2027-01-10', null, 'pagar o aluguel'],
+    ['semana que vem trocar a vitrine', '2026-12-14', null, 'trocar a vitrine'],
+    ['em 3 dias cobrar o pedido', '2026-12-14', null, 'cobrar o pedido'],
+    ['reunião de 2 horas amanhã', '2026-12-12', null, 'reunião de 2 horas']
+  ];
+  for (const [texto, d, min, resto] of casos) {
+    const r = RC.lerData(texto, AGORA);
+    assert.ok(r, texto);
+    assert.equal(dia(r.dia), d, texto);
+    assert.equal(r.quando ? hora(r.quando) : null, min, texto);
+    assert.equal(r.resto, resto, texto);
+  }
+  // Não é data: "as 3 caixas", "a segunda via", "quinta vez", "chegou tarde".
+  for (const texto of ['conferir as 3 caixas', 'pedir a segunda via do boleto', 'é a quinta vez que pedem isso', 'a Bia chegou tarde', 'conferir o caixa 2']) {
+    assert.equal(RC.lerData(texto, AGORA), null, texto);
+  }
+});
+
+test('com dia e hora, vira compromisso, com link pra agenda do celular e o aviso honesto uma vez só', () => {
+  let r = conversar(null, ['reunião com o fornecedor amanhã às 15h']);
+  assert.equal(r.todas[0].texto, 'Marquei: Reunião com o fornecedor, amanhã (sáb, 12/12) às 15h. Te aviso aqui na hora.');
+  const link = new URL(r.todas[0].link.url);
+  assert.equal(link.origin + link.pathname, 'https://calendar.google.com/calendar/render');
+  assert.equal(link.searchParams.get('text'), 'Reunião com o fornecedor');
+  assert.equal(link.searchParams.get('dates'), '20261212T150000/20261212T153000');
+  assert.match(r.todas[1].texto, /só consigo avisar com esta página aberta/);
+  assert.deepEqual(opcoes(r.todas).map((o) => o.split(':')[0]), ['mudar', 'desmarcar']);
+  assert.equal(r.ultima.livre, undefined, 'entendido aqui, sem precisar da IA');
+
+  r = conversar(r.m, ['me lembra de ligar pro banco daqui 2 horas']);
+  assert.equal(r.todas.length, 1, 'o aviso não se repete');
+  assert.equal(r.todas[0].texto, 'Marquei: Ligar pro banco, hoje às 11h. Te aviso aqui na hora.');
+  assert.deepEqual(r.m.agenda.map((a) => a.texto), ['Reunião com o fornecedor', 'Ligar pro banco']);
+});
+
+test('só com o dia, vira nota daquele dia; "me lembra" sem dia pergunta quando', () => {
+  let r = conversar(null, ['conferir o estoque amanhã']);
+  assert.equal(r.todas[0].texto, 'Anotei pra amanhã (sáb, 12/12): conferir o estoque.');
+  assert.equal(r.m.notas[0].para, '2026-12-12');
+
+  r = conversar(null, ['me lembra de pagar o boleto']);
+  assert.equal(r.todas[0].texto, 'Quando te lembro de pagar o boleto?');
+  assert.deepEqual(opcoes(r.todas), ['lembrar:60', 'lembrar:amanha', 'lembrar:nao']);
+  const escrito = conversar(r.m, ['às 16h'], r.s);
+  assert.deepEqual(escrito.m.agenda.map((a) => [a.texto, hora(a.quando)]), [['Pagar o boleto', 16 * 60]]);
+  const tocado = conversar(r.m, [{ op: 'lembrar:amanha' }], r.s);
+  assert.equal(dia(tocado.m.agenda[0].quando), '2026-12-12');
+  assert.equal(hora(tocado.m.agenda[0].quando), 9 * 60);
+});
+
+test('lembrete toca uma vez na hora; atrasado, pergunta se já foi; dá pra adiar', () => {
+  let { m } = conversar(null, ['reunião às 10h', 'ligar pro técnico às 11h']);
+  assert.deepEqual(RC.lembrar(m, new Date(AGORA.getTime() + 0.5 * H)).saidas, [], 'antes da hora, nada');
+
+  const as10 = new Date(AGORA.getTime() + H + 2 * 60 * 1000);
+  let r = RC.lembrar(m, as10);
+  assert.equal(r.saidas.length, 1);
+  assert.equal(r.saidas[0].texto, '⏰ Agora, 10h: Reunião.');
+  assert.equal(r.saidas[0].lembrete, true);
+  assert.deepEqual(r.saidas[0].opcoes.map((o) => o.rotulo), ['Feito', 'Daqui 15 min', 'Daqui 1 hora', 'Amanhã']);
+  assert.deepEqual(RC.lembrar(r.memoria, as10).saidas, [], 'não toca duas vezes');
+
+  // "adia 15 min" pelo atalho: toca de novo depois.
+  const id = r.memoria.agenda[0].id;
+  const adiado = RC.responder(r.memoria, r.sessao, { tipo: 'opcao', id: 'soneca:15:' + id }, as10, CTX);
+  assert.equal(adiado.saidas[0].texto, 'Combinado: te lembro de novo hoje às 10h17.');
+  const deNovo = RC.lembrar(adiado.memoria, new Date(as10.getTime() + 16 * 60 * 1000));
+  assert.equal(deNovo.saidas.length, 1);
+
+  // Duas horas depois, o das 11h vem como atrasado.
+  r = RC.lembrar(deNovo.memoria, new Date(AGORA.getTime() + 4 * H));
+  assert.match(r.saidas[0].texto, /^⏰ Passou da hora \(hoje às 11h\): Ligar pro técnico\. Já foi\?$/);
+
+  // Vários de uma vez: um cartão só, com o que marcar.
+  const varios = conversar(null, ['abrir o caixa às 10h', 'buscar o malote às 10h30', 'conferir o cofre às 11h']).m;
+  const junto = RC.lembrar(varios, new Date(AGORA.getTime() + 3 * H));
+  assert.equal(junto.saidas[0].cartao.titulo, 'Lembretes');
+  assert.equal(junto.saidas[0].cartao.grupos[0].itens.length, 3);
+});
+
+test('"feito" e "fiz": acha o item pelas palavras, ou o lembrete que acabou de tocar', () => {
+  let r = conversar(null, ['ligar pro João às 10h', 'repor etiquetas', 'conferir a sangria']);
+  r = conversar(r.m, ['liguei pro joão']);
+  assert.equal(r.todas[0].texto, 'Feito: Ligar pro João. Boa!');
+  assert.equal(r.m.agenda[0].feito, true);
+
+  r = conversar(r.m, ['repus as etiquetas']);
+  assert.equal(r.todas[0].texto, 'Feito: repor etiquetas. Boa!');
+
+  // O que não estava na lista fica registrado como feito (conta na semana).
+  r = conversar(r.m, ['fiz a vitrine nova']);
+  assert.match(r.todas[0].texto, /não estava na lista, mas ficou registrado como feito/);
+  assert.equal(r.m.notas.filter((n) => n.feita).length, 2);
+
+  // "feito" sozinho depois de um lembrete: vale pra ele.
+  let { m } = conversar(null, ['reunião às 10h']);
+  const toque = RC.lembrar(m, new Date(AGORA.getTime() + H));
+  const fim = RC.responder(toque.memoria, toque.sessao, { tipo: 'texto', texto: 'pronto!' }, new Date(AGORA.getTime() + H), CTX);
+  assert.equal(fim.saidas[0].texto, 'Feito: Reunião. Boa!');
+
+  // "feito" sem saber de qual: pergunta com atalhos.
+  const qual = conversar(memoriaCom({ notas: [{ texto: 'a1', tipo: 'hoje' }, { texto: 'b2', tipo: 'hoje' }] }), ['feito']);
+  assert.equal(qual.todas[0].texto, 'Qual foi?');
+  assert.deepEqual(opcoes(qual.todas), ['feito:n0', 'feito:n1', 'continuar']);
+});
+
+test('"a Ana já fez": marca o que estava com ela', () => {
+  const m = memoriaCom({
+    equipe: [{ nome: 'Ana' }],
+    notas: [{ texto: 'pedido do fornecedor', tipo: 'equipe', quem: 'Ana' }, { texto: 'vitrine', tipo: 'hoje' }]
+  });
+  const r = conversar(m, ['a Ana já fez']);
+  assert.equal(r.todas[0].texto, 'Feito: pedido do fornecedor. Boa!');
+  assert.equal(r.m.notas[1].feita, false);
+});
+
+test('desmarcar e desfazer; adiar pelo nome ou o último', () => {
+  let r = conversar(null, ['reunião com o fornecedor amanhã às 15h', 'pagar o boleto às 16h']);
+  r = conversar(r.m, ['desmarca a reunião']);
+  assert.equal(r.todas[0].texto, 'Desmarquei: Reunião com o fornecedor.');
+  assert.deepEqual(r.m.agenda.map((a) => a.texto), ['Pagar o boleto']);
+  r = conversar(r.m, [{ op: 'desfazer' }], r.s);
+  assert.deepEqual(r.m.agenda.map((a) => a.texto).sort(), ['Pagar o boleto', 'Reunião com o fornecedor']);
+
+  r = conversar(r.m, ['adia a reunião pra segunda às 10h']);
+  assert.equal(r.todas[0].texto, 'Mudei: Reunião com o fornecedor, segunda (14/12) às 10h. Te aviso aqui na hora.');
+
+  // Logo depois de marcar, "às 17h" ou "pra amanhã" valem pro item da conversa.
+  r = conversar(r.m, ['ligar pro contador às 11h', 'às 17h']);
+  assert.equal(r.todas[1].texto, 'Mudei: Ligar pro contador, hoje às 17h. Te aviso aqui na hora.');
+  r = conversar(r.m, ['deixa pra amanhã'], r.s);
+  assert.match(r.todas[0].texto, /^Mudei: Ligar pro contador, amanhã \(sáb, 12\/12\) às 17h\./);
+
+  r = conversar(r.m, ['desmarca a festa']);
+  assert.equal(r.todas[0].texto, 'Não achei isso na sua agenda nem na lista.');
+});
+
+test('passar pra equipe escrevendo: "pede pra Ana…", "pra Bia", "a Bia fica com…"', () => {
+  let r = conversar(null, ['pede pra ana conferir o estoque']);
+  assert.equal(r.todas[0].texto, 'Combinado: “conferir o estoque” fica com Ana.');
+  assert.equal(new URL(r.todas[0].link.url).searchParams.get('text'), 'Oi, Ana! Fica com você: conferir o estoque. Me avisa quando resolver?');
+  assert.deepEqual(r.m.equipe.map((p) => p.nome), ['Ana']);
+
+  r = conversar(r.m, ['trocar a lâmpada do provador', 'pra Bia']);
+  assert.equal(r.todas[1].texto, 'Combinado: “trocar a lâmpada do provador” fica com Bia.');
+
+  r = conversar(r.m, ['a Bia fica com a vitrine']);
+  assert.equal(r.todas[0].texto, 'Combinado: “a vitrine” fica com Bia.');
+
+  r = conversar(r.m, ['manda o João ligar pro cliente']);
+  assert.deepEqual(r.m.notas.at(-1), { ...r.m.notas.at(-1), texto: 'ligar pro cliente', tipo: 'equipe', quem: 'João' });
+
+  // "caixa", "fornecedor" e afins não viram gente da equipe.
+  r = conversar(r.m, ['passa pro caixa o troco']);
+  assert.ok(!r.m.equipe.some((p) => /caixa/i.test(p.nome)));
+});
+
+test('perguntar o dia: "o que tenho hoje?", "e amanhã?", "minha agenda"', () => {
+  const base = conversar(null, ['reunião às 15h', 'repor etiquetas', 'inventário amanhã às 8h', 'pede pra Ana conferir o estoque']).m;
+  let r = conversar(base, ['o que tenho hoje?']);
+  assert.deepEqual(r.todas[0].cartao, {
+    titulo: 'Hoje, sex 11/12',
+    grupos: [
+      { titulo: 'Agenda', itens: ['15h · Reunião'] },
+      { titulo: 'Pra hoje', itens: ['repor etiquetas'] },
+      { titulo: 'Com a equipe', itens: ['conferir o estoque · Ana'] }
+    ]
+  });
+  assert.deepEqual(opcoes(r.todas), ['marcar']);
+  // Sem dia ("minha agenda", "o que tenho?"): hoje e os próximos 7 dias.
+  r = conversar(base, ['minha agenda']);
+  assert.deepEqual(r.todas[0].cartao.grupos.at(-1), { titulo: 'Próximos dias', itens: ['Amanhã, sáb 12/12, 8h · Inventário'] });
+  r = conversar(base, ['o que tenho amanhã?']);
+  assert.deepEqual(r.todas[0].cartao, { titulo: 'Amanhã, sáb 12/12', grupos: [{ titulo: 'Agenda', itens: ['8h · Inventário'] }] });
+  r = conversar(base, ['bom dia']);
+  assert.equal(r.todas[0].texto, 'Bom dia!');
+  assert.equal(r.todas[1].cartao.titulo, 'Hoje, sex 11/12');
+  r = conversar(null, ['o que tenho?']);
+  assert.match(r.todas[0].texto, /^Nada marcado pra hoje ainda\./);
+});
+
+test('conversa que não é tarefa: agradecimento não vira nota; pergunta, sem IA, diz que não responde', () => {
+  let r = conversar(null, ['valeu!', 'ok', 'beleza']);
+  assert.equal(r.m.notas.length, 0);
+  assert.equal(r.todas[0].texto, 'Por nada! Tô aqui.');
+
+  r = conversar(null, ['como faço pra motivar a equipe?']);
+  assert.equal(r.ultima.livre, true, 'com IA, a IA responde');
+  assert.match(r.todas[0].texto, /sem a IA ligada, eu ainda não respondo perguntas abertas/);
+  assert.equal(r.m.notas.length, 0);
+  r = conversar(r.m, [{ op: 'pergunta:anotar' }], r.s);
+  assert.deepEqual(r.m.notas.map((n) => [n.texto, n.tipo]), [['como faço pra motivar a equipe', 'semana']]);
+});
+
+test('pedidos claros valem no meio de outro assunto; "ajuda" mostra exemplos', () => {
+  let r = conversar(null, [{ op: 'novato' }, 'fechar o turno']);
+  assert.equal(r.s.fluxo, 'fechar');
+  r = conversar(null, ['ajuda']);
+  assert.equal(r.todas[0].cartao.titulo, 'Exemplos');
+  assert.deepEqual(opcoes(r.todas), RC.MENU.map((o) => o.id));
+});
+
+test('fechar o turno oferece também o que estava na agenda de hoje', () => {
+  const { m } = conversar(null, ['reunião às 10h', 'repor etiquetas']);
+  const r = conversar(m, [{ op: 'fechar' }]);
+  assert.deepEqual(r.todas[0].opcoes.map((o) => o.rotulo), ['repor etiquetas', 'Reunião', 'Pronto']);
+  const fim = conversar(r.m, [{ op: r.todas[0].opcoes[1].id }], r.s);
+  assert.equal(fim.m.agenda[0].feito, true);
+});
+
+test('a IA pode marcar dia e hora, e só entra data de verdade', () => {
+  const lida = RC.lerRespostaIA({
+    resposta: 'Marcado.',
+    anotar: [
+      { texto: 'reunião com o fornecedor', quando: 'hoje', data: '2026-12-12', hora: '15:00' },
+      { texto: 'conferir estoque', quando: 'hoje', data: '2026-12-14' },
+      { texto: 'data ruim', quando: 'hoje', data: '2026-02-31', hora: '25:00' }
+    ]
+  });
+  assert.deepEqual(lida.anotar.map((a) => [a.data || null, a.hora || null]), [['2026-12-12', '15:00'], ['2026-12-14', null], [null, null]]);
+  const r = RC.aplicarIA(RC.memoriaVazia(), lida, AGORA);
+  assert.deepEqual(r.memoria.agenda.map((a) => [a.texto, dia(a.quando), hora(a.quando)]), [['Reunião com o fornecedor', '2026-12-12', 15 * 60]]);
+  assert.deepEqual(r.memoria.notas.map((n) => [n.texto, n.para || null]), [['conferir estoque', '2026-12-14'], ['data ruim', null]]);
+  assert.match(r.saidas[1].texto, /Reunião com o fornecedor \(amanhã \(sáb, 12\/12\) às 15h\)/);
+  assert.match(RC.instrucoesIA(r.memoria, [], 'oi', AGORA), /Agora é sexta, 2026-12-11, 09:00/);
+});
+
+test('carregar a agenda: descarta o que não tem formato e mantém o resto', () => {
+  const m = RC.carregar({
+    versao: 1,
+    agenda: [
+      { id: 'a1', texto: 'Reunião', quando: '2026-12-12T18:00:00.000Z', avisado: false, feito: false },
+      { id: 'a2', texto: 'sem data', quando: 'ontem' },
+      { texto: 'sem id', quando: '2026-12-12T18:00:00.000Z' }
+    ],
+    ultimaVisita: 'lixo',
+    dicas: { agenda: true, outra: 1 }
+  });
+  assert.deepEqual(m.agenda.map((a) => a.id), ['a1']);
+  assert.equal(m.ultimaVisita, null);
+  assert.deepEqual(m.dicas, { agenda: true });
 });

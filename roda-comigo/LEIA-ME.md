@@ -4,11 +4,39 @@ Assistente de IA para gerente de loja. Pensado para quem gerencia sem tempo, com
 
 No ar (depois da publicação): `https://andreaarrais.grupoverticee.com.br/roda-comigo/`. Branch: `claude/stoic-galileo-17nqc9`.
 
+## Conversa livre, como um assistente de WhatsApp
+
+A pessoa escreve do jeito que fala, sem menu, e o assistente entende e faz. Os botões só aparecem quando a resposta pede um toque; o menu completo fica no botão ao lado do campo.
+
+| A pessoa escreve | O assistente faz |
+|---|---|
+| "reunião com o fornecedor amanhã às 15h" | Marca na agenda e avisa na hora. |
+| "me lembra de ligar pro banco daqui 2 horas" | Marca o lembrete. Sem dia nem hora, pergunta quando. |
+| "conferir o estoque sexta" | Anota para sexta. |
+| "pede pra Ana conferir o estoque", "a Bia fica com a vitrine" | Passa para a pessoa e prepara o recado no WhatsApp. |
+| "fiz a vitrine", "liguei pro João", "feito" | Acha o item pelas palavras (ou o lembrete que acabou de tocar) e marca como feito. |
+| "adia a reunião pra segunda às 10h", "às 17h", "deixa pra amanhã" | Muda o dia ou a hora (as duas últimas valem para o item de que se acabou de falar). |
+| "desmarca a reunião" | Tira da agenda, com botão de desfazer. |
+| "o que tenho hoje?", "e amanhã?", "minha agenda" | Mostra o dia: agenda, lista e o que está com a equipe. |
+| "bom dia" | Mostra o resumo do dia. |
+| "valeu", "ok" | Responde, sem virar anotação. |
+
+Entende datas e horas do jeito que se fala: "amanhã", "depois de amanhã", "na sexta", "próxima segunda", "dia 15", "15/12", "20 de dezembro", "semana que vem", "daqui a 2 horas", "daqui meia hora", "às 15h", "às 3 da tarde", "às 10 e meia", "meio-dia", "de manhã", "à noite", "no fim da tarde".
+
+Para uma loja, "às 3" vira 15h. "A segunda via", "as 3 caixas" e "chegou tarde" não viram data.
+
+**Lembretes:**
+- Na hora marcada, o lembrete aparece na conversa, com os botões Feito, Daqui 15 min, Daqui 1 hora e Amanhã. Com a aba em segundo plano, o título da aba mostra o aviso.
+- O que passou da hora com a página fechada aparece ao abrir.
+- Limite honesto: o aviso só toca com a página aberta. Por isso, cada compromisso traz o botão "Pôr na Agenda Google", que já vem preenchido. Com ele, o celular avisa mesmo bloqueado.
+
+**Resumo do dia:** no primeiro acesso do dia, mostra a agenda, a lista de hoje e o que está com a equipe. Depois vem o que pede atenção.
+
 ## O que já faz
 
-- **Abrir o turno:** o que não pode falhar hoje, quem cuida e que horas conferir. Gera um resumo e o link para mandar à pessoa no WhatsApp.
-- **Anota e solta:** tudo o que a pessoa escreve vira anotação. O assistente pergunta se é pra hoje, pra semana ou pra passar a alguém. Se for pra alguém, prepara o recado no WhatsApp.
-- **Fechar o turno:** marca o que foi resolvido, anota o que fica pra amanhã e registra quem fez diferença. Monta o resumo do fechamento pronto para mandar no WhatsApp. O que fica pra amanhã só entra na lista de hoje no dia seguinte.
+- **Abrir o turno:** o que não pode falhar hoje, quem cuida e que horas conferir. A hora de conferir vira lembrete. Gera um resumo e o link para mandar à pessoa no WhatsApp.
+- **Anota e solta:** o que não tem dia vai na hora para a lista de hoje, com botões para mudar (Amanhã, Essa semana, Pôr horário, Passar pra alguém). Escrever logo depois "deixa pra essa semana" ou "pra Bia" também ajusta.
+- **Fechar o turno:** marca o que foi resolvido (lista e agenda do dia), anota o que fica pra amanhã e registra quem fez diferença. Monta o resumo do fechamento pronto para mandar no WhatsApp. O que fica pra amanhã só entra na lista de hoje no dia seguinte.
 - **Chegou gente nova:** nome, dupla nos primeiros dias e primeira tarefa. Gera o recado para a dupla. Quem chegou e a dupla entram na equipe.
 - **Minha equipe:** quem recebe uma tarefa entra na equipe sozinho. Para cada pessoa aparecem as tarefas abertas, as que estão sem retorno há 2 dias ou mais e a sobrecarga (mais de 3 abertas). Dá para salvar o WhatsApp de cada pessoa: os recados passam a abrir direto na conversa com ela. Ao passar uma tarefa, os atalhos mostram primeiro quem está com menos coisa.
 - **Pede atenção:** ao voltar, o assistente começa pelo que pede atenção, com o nível escrito ("Urgente" ou "Atenção"):
@@ -45,22 +73,34 @@ Além disso, botões e atalhos têm alvo de toque de pelo menos 44 px.
 
 ## Dois modos
 
-1. **Sem IA (site publicado):** os atalhos funcionam, e o texto solto vira anotação. Nada sai do aparelho: tudo fica no `localStorage` do navegador, inclusive os números de WhatsApp da equipe. O botão da lixeira apaga tudo.
-2. **Com a IA do Claude (prévia no claude.ai):** a página pede o recurso `sample`. Quando a pessoa escreve livremente, a mensagem vai para o Claude, que responde em até 3 frases e pode pôr tarefas na lista. A IA recebe a lista e os primeiros nomes da equipe, nunca os números. A resposta só entra se vier no formato esperado. Se a pessoa recusar, ou se a IA falhar, o texto vira anotação como no modo sem IA. Onde houver o recurso `dictation`, aparece um microfone.
+1. **Sem IA (site publicado):** a conversa livre da tabela acima funciona sem IA. Tudo é entendido no próprio aparelho. Pergunta aberta ("como motivo a equipe?") recebe um aviso honesto de que, sem IA, o assistente ainda não responde, com a opção de anotar.
+   - Nada sai do aparelho: tudo fica no `localStorage` do navegador, inclusive a agenda e os números de WhatsApp da equipe.
+   - Os links (WhatsApp e Agenda Google) só abrem se a pessoa tocar.
+   - O botão da lixeira apaga tudo.
+2. **Com a IA do Claude (prévia no claude.ai):** a página pede o recurso `sample`.
+   - Pedidos claros (agenda, feito, adiar, delegar) continuam sendo entendidos no aparelho. Conversa e perguntas vão para o Claude, que responde em até 3 frases e pode pôr tarefas na lista e na agenda.
+   - Dia e hora só entram se a pessoa disse e se forem datas válidas.
+   - A IA recebe a lista, a agenda e os primeiros nomes da equipe, nunca os números.
+   - Se a pessoa recusar, ou se a IA falhar, vale a resposta do modo sem IA.
+   - Onde houver o recurso `dictation`, aparece um microfone.
 
-## O que ainda não faz (fase 2)
+## O que ainda não faz: morar no WhatsApp (fase 2)
 
-Lembrete na hora marcada e conversa 24 horas pelo WhatsApp de verdade. Para isso é preciso:
-- a API oficial do WhatsApp Business (Meta);
-- um servidor que receba as mensagens;
-- uma chave de IA;
-- um banco de dados por cliente;
-- o agendador de lembretes;
-- os custos por conversa e de IA;
-- os cuidados da LGPD com os dados da equipe;
-- o checkout da assinatura.
+O protótipo conversa como um assistente de WhatsApp, mas mora numa página. Para virar um número de WhatsApp que atende 24 horas e manda o lembrete mesmo com tudo fechado, o motor já está pronto para ser reaproveitado:
+- `assets/conversa.js` não depende de tela;
+- um servidor guarda a memória de cada número;
+- a cada mensagem, o servidor chama `responder()`;
+- a cada minuto, chama `lembrar()` e manda o que sair.
 
-Nada disso está contratado ou configurado.
+O que falta, e nada disso está contratado ou configurado:
+- **Número e conexão:** um número de WhatsApp Business ligado à API oficial da Meta, ou ao atendimento 24/7 que a HAXIS já opera (confirmar por qual conexão ele funciona).
+  - Na API oficial, mensagem que a empresa manda fora da janela de 24 horas da última mensagem do cliente precisa de modelo aprovado pela Meta. Os lembretes caem nesse caso.
+- **Servidor:** um servidor com banco de dados por número e o agendador dos lembretes.
+- **Áudio:** transcrição de áudio (uma chave de IA), para quem prefere falar.
+- **IA:** uma chave de IA para as perguntas abertas.
+- **Custos:** por conversa (Meta) e de IA.
+- **LGPD:** consentimento, comando para apagar os dados e cuidado com os nomes e números da equipe.
+- **Venda:** o checkout da assinatura e a oferta aprovada.
 
 ## Arquivos
 
@@ -68,12 +108,12 @@ Nada disso está contratado ou configurado.
 |---|---|
 | `index.html` | A tela da conversa. |
 | `assets/conversa.js` | A lógica da conversa, sem tela (testável no Node). |
-| `assets/app.js` | Tela, armazenamento no aparelho, IA e ditado quando existem. |
+| `assets/app.js` | Tela, armazenamento no aparelho, lembretes com a página aberta, IA e ditado quando existem. |
 | `assets/comigo.css` | Visual (preto, creme e verde #00C87A, fonte do aparelho). |
 | `tests/` | Testes da lógica e da tela, e a lista de arquivos que vão para o ar. |
 
 ```
-npm test        # 53 testes (37 da lógica + 16 no navegador)
+npm test        # 69 testes (51 da lógica + 18 no navegador)
 npm run servir  # http://127.0.0.1:8080/
 ```
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Roda Comigo · protótipo do assistente para gerente de loja</title>
-  <meta name="claude:search" content="Protótipo em português de um assistente de IA para gerente de loja, numa tela de conversa parecida com a de um aplicativo de mensagens: bolhas, atalhos de toque e campo para escrever. Ajuda a abrir e fechar o turno, anotar o que aparece, passar tarefas para a equipe e receber gente nova. A lista fica salva só no aparelho.">
+  <meta name="claude:search" content="Protótipo em português de um assistente de IA para gerente de loja, numa tela de conversa parecida com a de um aplicativo de mensagens. A pessoa escreve do seu jeito (“reunião amanhã às 15h”, “pede pra Ana conferir o estoque”, “fiz a vitrine”) e ele marca na agenda, lembra na hora, passa tarefas para a equipe e mostra o resumo do dia. Tudo fica salvo só no aparelho.">
   <meta name="description" content="Roda Comigo: um assistente de IA, numa conversa simples, para quem gerencia loja sem tempo. Protótipo feito com o método da Andréa Arrais.">
   <meta name="theme-color" content="#0b0d0c">
   <link rel="stylesheet" href="assets/comigo.css">
@@ -30,11 +30,12 @@
       <div id="atalhos" class="atalhos" role="group" aria-label="Respostas rápidas" hidden></div>
       <form id="compor" class="compor" autocomplete="off">
         <label class="so-leitor" for="campo">Mensagem</label>
-        <textarea id="campo" rows="1" maxlength="600" placeholder="Escreva uma mensagem" enterkeyhint="send"></textarea>
+        <button id="mais" class="icone icone-mais" type="button" aria-expanded="false" aria-controls="atalhos" aria-label="Atalhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button>
+        <textarea id="campo" rows="1" maxlength="600" placeholder="Escreva do seu jeito" enterkeyhint="send"></textarea>
         <button id="microfone" class="icone icone-mic" type="button" aria-pressed="false" aria-label="Falar a mensagem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button id="enviar" class="enviar" type="submit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a.99.99 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg><span class="so-leitor">Enviar</span></button>
       </form>
-      <p class="privacidade">Protótipo. A conversa fica salva só neste aparelho.</p>
+      <p class="privacidade">Protótipo. A conversa fica salva só neste aparelho; os lembretes tocam com a página aberta.</p>
     </div>
   </div>
 

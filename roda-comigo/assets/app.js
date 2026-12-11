@@ -3,7 +3,8 @@
  * - Guarda a memória e a conversa só neste aparelho (localStorage). Nada vai para a rede,
  *   a não ser quando a página roda dentro do Claude e a pessoa escreve livremente: aí a
  *   mensagem vai para a IA do Claude responder.
- * - Sem IA, o texto solto vira anotação; os atalhos funcionam igual.
+ * - Sem IA, o motor entende sozinho o que tem dia, hora, "feito", "pede pra" etc.; o resto vira anotação.
+ * - Os lembretes tocam aqui, na hora marcada, enquanto a página está aberta.
  * - Todo texto entra com textContent: nada do que a pessoa ou a IA escreve vira HTML.
  */
 (function (raiz) {
@@ -20,6 +21,7 @@
   var campo = doc.getElementById('campo');
   var botaoEnviar = doc.getElementById('enviar');
   var botaoMic = doc.getElementById('microfone');
+  var botaoMais = doc.getElementById('mais');
   var status = doc.getElementById('status');
   var botaoApagar = doc.getElementById('apagar');
   var voltar = doc.getElementById('voltar');
@@ -143,7 +145,7 @@
   function desenhar(h) {
     separarDia(h.hora);
     var linha = el('div', 'linha ' + (h.de === 'voce' ? 'linha-voce' : 'linha-rc'));
-    var bolha = el('div', 'bolha' + (h.nota ? ' bolha-nota' : ''));
+    var bolha = el('div', 'bolha' + (h.nota ? ' bolha-nota' : '') + (h.lembrete ? ' bolha-lembrete' : ''));
     if (h.de === 'rc') bolha.appendChild(el('span', 'so-leitor', 'Roda Comigo: '));
     else bolha.appendChild(el('span', 'so-leitor', 'Você: '));
     // O texto apresenta o cartão ("isto pede atenção:"), então vem antes dele.
@@ -169,8 +171,10 @@
     area.scrollTop = area.scrollHeight;
   }
 
-  function mostrarOpcoes(opcoes) {
+  function mostrarOpcoes(opcoes, eMenu) {
     atalhos.textContent = '';
+    atalhos.classList.toggle('atalhos-menu', !!eMenu);
+    botaoMais.setAttribute('aria-expanded', eMenu ? 'true' : 'false');
     (opcoes || []).forEach(function (o) {
       var b = el('button', 'atalho', o.rotulo);
       b.type = 'button';
@@ -190,11 +194,13 @@
       if (s.cartao) h.cartao = s.cartao;
       if (s.link) h.link = s.link;
       if (s.nota) h.nota = true;
+      if (s.lembrete) h.lembrete = true;
       historico.push(h);
       desenhar(h);
       if (s.opcoes) ultimasOpcoes = s.opcoes;
     });
-    mostrarOpcoes(ultimasOpcoes || RC.MENU.slice(0, 3));
+    // Como numa conversa: botões só quando a resposta pede um toque. O menu fica no botão ao lado do campo.
+    mostrarOpcoes(ultimasOpcoes || []);
     gravar();
     rolarProFim();
   }
@@ -232,6 +238,7 @@
     historico.push(h);
     desenhar(h);
     atalhos.hidden = true;
+    botaoMais.setAttribute('aria-expanded', 'false');
     rolarProFim();
 
     var agora = new Date();
@@ -288,15 +295,40 @@
     ia = fn;
     statusBase = 'assistente de IA · on-line';
     status.textContent = statusBase;
-    campo.placeholder = 'Escreva ou pergunte qualquer coisa';
+    campo.placeholder = 'Escreva ou pergunte do seu jeito';
   }
 
   function desligarIA() {
     ia = null;
     statusBase = 'assistente de IA · protótipo';
     status.textContent = statusBase;
-    campo.placeholder = 'Escreva uma mensagem';
+    campo.placeholder = 'Escreva do seu jeito';
   }
+
+  // ---------- Lembretes ----------
+
+  var tituloBase = doc.title;
+  var naoVistos = 0;
+
+  function checarLembretes() {
+    if (ocupado) return; // termina a resposta em curso; o próximo giro pega
+    var r = RC.lembrar(memoria, new Date());
+    if (!r.saidas.length) return;
+    memoria = r.memoria;
+    if (r.sessao && !sessao.fluxo) sessao = r.sessao;
+    registrar(r.saidas);
+    if (doc.hidden) {
+      naoVistos += 1;
+      doc.title = '(' + naoVistos + ') Lembrete · Roda Comigo';
+    }
+  }
+
+  doc.addEventListener('visibilitychange', function () {
+    if (doc.hidden) return;
+    naoVistos = 0;
+    doc.title = tituloBase;
+    checarLembretes();
+  });
 
   // ---------- Entrada ----------
 
@@ -315,6 +347,15 @@
       ev.preventDefault();
       form.requestSubmit();
     }
+  });
+
+  botaoMais.addEventListener('click', function () {
+    if (!atalhos.hidden && atalhos.classList.contains('atalhos-menu')) {
+      mostrarOpcoes([]);
+      return;
+    }
+    mostrarOpcoes(RC.MENU.concat([{ id: 'ajuda', rotulo: 'Ver exemplos' }]), true);
+    rolarProFim();
   });
 
   form.addEventListener('submit', function (ev) {
@@ -346,9 +387,11 @@
     memoria = r.memoria;
     sessao = r.sessao;
     registrar(r.saidas);
+    checarLembretes(); // o que tocou enquanto a página estava fechada
   }
 
   comecar();
+  raiz.setInterval(checarLembretes, 15000);
 
   // ---------- Recursos do Claude (só quando a página roda lá dentro) ----------
 

@@ -236,6 +236,11 @@ body {
   font-size: 0.9375rem;
 }
 
+/* Lembrete que tocou: uma faixa de destaque, para achar no meio da conversa. */
+.bolha-lembrete {
+  box-shadow: inset 3px 0 0 var(--atencao);
+}
+
 .bolha-hora {
   display: block;
   margin-top: 0.15rem;
@@ -518,6 +523,23 @@ body {
 .compor textarea:focus {
   outline: none;
   border-color: var(--verde);
+}
+
+.icone-mais {
+  align-self: flex-end;
+  margin-bottom: 0.08rem;
+}
+
+.icone-mais[aria-expanded="true"] {
+  color: var(--verde-claro);
+  background: rgba(0, 200, 122, 0.12);
+}
+
+/* O menu aberto pelo botão: um pouco mais discreto que as respostas rápidas. */
+.atalhos-menu .atalho {
+  border-color: var(--borda);
+  background: var(--bolha-rc);
+  color: var(--texto);
 }
 
 .icone-mic.ouvindo {

@@ -30,9 +30,12 @@ function aparelho(nome) {
 
 // ia: imita o recurso "sample" do Claude. Recebe o texto da instrução e devolve { text } ou lança { code }.
 // salvo: o que já estaria guardado no aparelho (vai para o localStorage antes de a página abrir).
-async function abrir({ dispositivo = 'iPhone 13', ia, salvo } = {}) {
-  const contexto = await navegador.newContext(dispositivo ? aparelho(dispositivo) : { viewport: { width: 1280, height: 900 } });
+// relogio: data e hora em que a página abre (o tempo corre normalmente a partir dela).
+async function abrir({ dispositivo = 'iPhone 13', ia, salvo, relogio } = {}) {
+  const base = dispositivo ? aparelho(dispositivo) : { viewport: { width: 1280, height: 900 } };
+  const contexto = await navegador.newContext({ ...base, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
   const registro = { erros: [], requisicoes: [], perguntas: [] };
+  if (relogio) await contexto.clock.install({ time: relogio });
   if (salvo) {
     await contexto.addInitScript(([chave, valor]) => {
       if (!localStorage.getItem(chave)) localStorage.setItem(chave, valor);
@@ -60,8 +63,13 @@ async function abrir({ dispositivo = 'iPhone 13', ia, salvo } = {}) {
   });
   pagina.on('dialog', (d) => d.accept());
   await pagina.goto(servidor.url + PREFIXO);
-  await pagina.locator('#atalhos button').first().waitFor();
+  await pagina.locator('.linha-rc .bolha').first().waitFor();
   return { contexto, pagina, registro };
+}
+
+async function abrirMenu(pagina) {
+  await pagina.click('#mais');
+  await pagina.locator('#atalhos.atalhos-menu button').first().waitFor();
 }
 
 async function escrever(pagina, texto) {
@@ -83,8 +91,14 @@ test('abre no celular sem erro, se apresenta como IA e não cria rolagem lateral
   assert.match(conversa, /assistente de IA feito com o método da Andréa Arrais/);
   assert.match(conversa, /Isto é um protótipo/);
   assert.equal(await pagina.locator('#status').innerText(), 'assistente de IA · protótipo');
-  assert.equal(await pagina.locator('#atalhos button').count(), 7);
+  assert.deepEqual(await pagina.locator('#atalhos button').allInnerTexts(), ['Abrir o turno', 'O que tenho hoje?', 'Ver exemplos']);
   assert.equal(await pagina.locator('.dia').first().innerText(), 'Hoje');
+  // O menu completo fica no botão ao lado do campo.
+  await abrirMenu(pagina);
+  assert.equal(await pagina.locator('#atalhos button').count(), 8);
+  assert.equal(await pagina.locator('#mais').getAttribute('aria-expanded'), 'true');
+  await pagina.click('#mais');
+  assert.equal(await pagina.locator('#atalhos').isVisible(), false);
   assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   assert.equal(await pagina.locator('#microfone').isVisible(), false, 'sem ditado fora do Claude');
   // Sozinho (prévia), não há para onde voltar; no site montado, volta para a página principal.
@@ -97,7 +111,7 @@ test('abre no celular sem erro, se apresenta como IA e não cria rolagem lateral
 test('anota e solta, passa pra equipe e a lista continua depois de recarregar', async () => {
   const { contexto, pagina, registro } = await abrir();
   await escrever(pagina, 'conferir a sangria do caixa');
-  await tocar(pagina, 'Hoje');
+  assert.match(await ultimaBolha(pagina).innerText(), /Anotei pra hoje: conferir a sangria do caixa\./);
   await escrever(pagina, 'cobrar o fornecedor');
   await tocar(pagina, 'Passar pra alguém');
   await escrever(pagina, 'Carlos');
@@ -107,9 +121,10 @@ test('anota e solta, passa pra equipe e a lista continua depois de recarregar', 
   assert.equal(href.searchParams.get('text'), 'Oi, Carlos! Fica com você: cobrar o fornecedor. Me avisa quando resolver?');
 
   await pagina.reload();
-  await pagina.getByRole('button', { name: 'Abrir o turno' }).waitFor();
-  assert.match(await ultimaBolha(pagina).innerText(), /O que vamos fazer agora\?/);
-  assert.match(await pagina.locator('#conversa').innerText(), /Oi de novo! Você tem 1 coisa pra hoje na lista\./);
+  await pagina.locator('.linha-rc .bolha', { hasText: 'Oi de novo!' }).waitFor();
+  assert.match(await ultimaBolha(pagina).innerText(), /Oi de novo! Você tem 1 coisa pra hoje na lista\./);
+  assert.equal(await pagina.locator('#atalhos').isVisible(), false, 'sem botões quando nada pede toque');
+  await abrirMenu(pagina);
   await tocar(pagina, 'Minha lista');
   const cartao = await pagina.locator('.cartao').last().innerText();
   assert.match(cartao, /conferir a sangria do caixa/);
@@ -119,7 +134,7 @@ test('anota e solta, passa pra equipe e a lista continua depois de recarregar', 
 });
 
 test('abrir e fechar o turno pelos atalhos', async () => {
-  const { contexto, pagina, registro } = await abrir();
+  const { contexto, pagina, registro } = await abrir({ relogio: new Date('2026-12-11T09:00:00-03:00') });
   await tocar(pagina, 'Abrir o turno');
   await escrever(pagina, 'inventário dos calçados');
   await escrever(pagina, 'Bia');
@@ -129,11 +144,12 @@ test('abrir e fechar o turno pelos atalhos', async () => {
   assert.match(turno, /inventário dos calçados/);
   assert.match(turno, /Bia e você/);
 
+  assert.match(await ultimaBolha(pagina).innerText(), /Às 14h eu te lembro de conferir/);
+
   await escrever(pagina, 'repor etiquetas');
-  await tocar(pagina, 'Hoje');
-  await tocar(pagina, 'Início');
-  await tocar(pagina, 'Fechar o turno');
+  await escrever(pagina, 'fechar o turno');
   await tocar(pagina, 'repor etiquetas');
+  await tocar(pagina, 'Pronto');
   await tocar(pagina, 'Nada novo');
   await escrever(pagina, 'A Joana segurou a fila');
   const fechamento = await pagina.locator('.cartao').last().innerText();
@@ -165,7 +181,6 @@ test('sem IA, nada sai do aparelho: só carrega os arquivos da própria página'
 test('apagar conversa limpa a lista e começa de novo', async () => {
   const { contexto, pagina } = await abrir();
   await escrever(pagina, 'algo pra apagar');
-  await tocar(pagina, 'Hoje');
   await pagina.getByRole('button', { name: 'Apagar conversa' }).click();
   await pagina.getByRole('button', { name: 'Abrir o turno' }).waitFor();
   const texto = await pagina.locator('#conversa').innerText();
@@ -196,7 +211,7 @@ test('com a IA recusada pela pessoa: volta ao modo protótipo e anota', async ()
   await pagina.waitForFunction(() => document.getElementById('status').textContent.includes('on-line'));
   await escrever(pagina, 'trocar a lâmpada');
   assert.equal(await pagina.locator('#status').innerText(), 'assistente de IA · protótipo');
-  assert.match(await ultimaBolha(pagina).innerText(), /Anotei: “trocar a lâmpada”\. É pra quando\?/);
+  assert.match(await ultimaBolha(pagina).innerText(), /Anotei pra hoje: trocar a lâmpada\./);
   await escrever(pagina, 'outra coisa');
   assert.equal(registro.perguntas.length, 1, 'depois da recusa, não pergunta de novo');
   assert.deepEqual(registro.erros, []);
@@ -207,7 +222,7 @@ test('com a IA respondendo fora do formato: o texto vira anotação', async () =
   const { contexto, pagina, registro } = await abrir({ ia: () => ({ text: 'Desculpe, não entendi.' }) });
   await pagina.waitForFunction(() => document.getElementById('status').textContent.includes('on-line'));
   await escrever(pagina, 'ligar pro técnico');
-  assert.match(await ultimaBolha(pagina).innerText(), /Anotei: “ligar pro técnico”/);
+  assert.match(await ultimaBolha(pagina).innerText(), /Anotei pra hoje: ligar pro técnico\./);
   assert.deepEqual(registro.erros, []);
   await contexto.close();
 });
@@ -219,7 +234,7 @@ test('no computador: coluna central, Enter envia', async () => {
   await pagina.fill('#campo', 'recado pelo Enter');
   await pagina.press('#campo', 'Enter');
   await pagina.waitForFunction(() => !document.getElementById('digitando'));
-  assert.match(await ultimaBolha(pagina).innerText(), /“recado pelo Enter”/);
+  assert.match(await ultimaBolha(pagina).innerText(), /Anotei pra hoje: recado pelo Enter\./);
   assert.deepEqual(registro.erros, []);
   await contexto.close();
 });
@@ -366,7 +381,7 @@ test('minha semana: o número vem com o sentido escrito, não só com a cor', as
     historico: []
   };
   const { contexto, pagina, registro } = await abrir({ salvo });
-  await tocar(pagina, 'Minha semana');
+  await escrever(pagina, 'minha semana');
   const linha = pagina.locator('.cartao-linha', { hasText: 'Coisas resolvidas' });
   assert.match(await linha.innerText(), /2\s*↑\s*1 a mais que na semana anterior/);
   assert.equal(await linha.locator('.contexto').getAttribute('class'), 'contexto contexto-bom');
@@ -378,11 +393,64 @@ test('minha semana: o número vem com o sentido escrito, não só com a cor', as
 test('alvos de toque: atalhos e botões com pelo menos 44 px', async () => {
   const { contexto, pagina } = await abrir();
   const pequenos = await pagina.evaluate(() =>
-    [...document.querySelectorAll('#atalhos button, #enviar, #apagar, #voltar:not([hidden])')]
+    [...document.querySelectorAll('#atalhos button, #enviar, #apagar, #mais, #voltar:not([hidden])')]
       .map((b) => ({ nome: b.textContent.trim() || b.id, r: b.getBoundingClientRect() }))
       .filter((x) => x.r.height < 44 || x.r.width < 44)
       .map((x) => x.nome + ' ' + Math.round(x.r.width) + 'x' + Math.round(x.r.height))
   );
   assert.deepEqual(pequenos, []);
+  await contexto.close();
+});
+
+// ---------- Conversa livre: agenda e lembretes ----------
+
+test('escreve do seu jeito: marca na agenda, o lembrete toca na hora e "Feito" fecha', async () => {
+  const { contexto, pagina, registro } = await abrir({ relogio: new Date('2026-12-11T09:00:00-03:00') });
+  await escrever(pagina, 'reunião com o fornecedor às 9h30');
+  const bolha = pagina.locator('.linha-rc .bolha', { hasText: 'Marquei:' }).last();
+  assert.match(await bolha.innerText(), /Marquei: Reunião com o fornecedor, hoje às 9h30\. Te aviso aqui na hora\./);
+  const agenda = new URL(await bolha.locator('.bolha-link').getAttribute('href'));
+  assert.equal(agenda.hostname, 'calendar.google.com');
+  assert.equal(agenda.searchParams.get('dates'), '20261211T093000/20261211T100000');
+  assert.match(await ultimaBolha(pagina).innerText(), /só consigo avisar com esta página aberta/);
+
+  await escrever(pagina, 'pede pra Ana conferir o estoque');
+  assert.match(await ultimaBolha(pagina).innerText(), /Combinado: “conferir o estoque” fica com Ana\./);
+
+  await pagina.clock.fastForward('00:31:00');
+  const lembrete = pagina.locator('.bolha-lembrete').last();
+  await lembrete.waitFor();
+  assert.match(await lembrete.innerText(), /⏰ Agora, 9h30: Reunião com o fornecedor\./);
+  await tocar(pagina, 'Feito');
+  assert.match(await ultimaBolha(pagina).innerText(), /Feito: Reunião com o fornecedor\. Boa!/);
+
+  await escrever(pagina, 'o que tenho hoje?');
+  const dia = await pagina.locator('.cartao').last().innerText();
+  assert.match(dia, /HOJE, SEX 11\/12/i);
+  assert.match(dia, /conferir o estoque · Ana/);
+  assert.doesNotMatch(dia, /Reunião com o fornecedor/);
+  assert.deepEqual(registro.erros, []);
+  assert.deepEqual(registro.requisicoes.filter((u) => !u.startsWith(servidor.url)), [], 'nada sai do aparelho');
+  await contexto.close();
+});
+
+test('lembrete que passou com a página fechada aparece ao abrir, e dá pra adiar', async () => {
+  const salvo = {
+    memoria: {
+      versao: 1, visitas: 2, notas: [], turnos: [], fechamentos: [], novatos: [], equipe: [],
+      ultimaVisita: '2026-12-11T08:00:00-03:00',
+      agenda: [{ id: 'a1', texto: 'Ligar pro banco', quando: '2026-12-11T10:00:00-03:00', avisado: false, feito: false, criado: '2026-12-11T08:00:00-03:00' }]
+    },
+    historico: []
+  };
+  const { contexto, pagina, registro } = await abrir({ salvo, relogio: new Date('2026-12-11T12:00:00-03:00') });
+  const lembrete = pagina.locator('.bolha-lembrete').last();
+  await lembrete.waitFor();
+  assert.match(await lembrete.innerText(), /⏰ Passou da hora \(hoje às 10h\): Ligar pro banco\. Já foi\?/);
+  await tocar(pagina, 'Daqui 15 min');
+  assert.match(await ultimaBolha(pagina).innerText(), /te lembro de novo hoje às 12h15/);
+  await pagina.clock.fastForward('00:16:00');
+  await pagina.locator('.bolha-lembrete', { hasText: 'Agora, 12h15' }).waitFor();
+  assert.deepEqual(registro.erros, []);
   await contexto.close();
 });
