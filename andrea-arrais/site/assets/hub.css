@@ -313,21 +313,27 @@
   }
 }
 
+/* Foto de corpo inteiro, sem corte: a largura manda e a altura acompanha. */
 .sobre-foto {
-  margin: 0;
-  aspect-ratio: 4 / 5;
+  width: 100%;
+  max-width: 20rem;
+  margin: 0 auto;
   overflow: hidden;
   border: 1px solid var(--borda);
   border-radius: var(--raio);
-  background: var(--superficie);
+  background: #0f1a30;
 }
 
 .sobre-foto img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
+  height: auto;
+}
+
+@media (min-width: 48rem) {
+  .sobre-foto {
+    max-width: 23rem;
+  }
 }
 
 .sobre-paragrafo {

@@ -46,7 +46,12 @@ Ajustes feitos na copy para não publicar o que não tem como comprovar:
 
 O "Quem é" fica no fim da página (pedido de 11/12). O texto vem do "Sobre" do LinkedIn da Andréa, enviado em print no chat. A frase em destaque é a dela, sem mudança. O botão "Seguir" e o rodapé apontam para @rodasemvoce.
 
-**Foto do "Quem é":** `assets/sobre.jpg`, enviada pela Andréa em 11/12/2026. Ela só foi recortada em retrato 4:5 e reduzida para 800 x 1000 px: saíram os textos da arte e a marcação do Instagram, e o rosto não foi alterado. Para trocar a foto, salve outra com o mesmo nome e o mesmo formato e rode `npm run montar`.
+**Foto do "Quem é":** `assets/sobre.jpg`, enviada pela Andréa em 11/12/2026. É de corpo inteiro, até onde a foto original vai, e aparece sem corte.
+- Ela foi recortada e reduzida para 760 x 1484 px.
+- Na borda esquerda, o fundo azul cobre o que sobrou dos textos da arte ("abre", "caminhos.") e da marcação do Instagram.
+- A pessoa não foi alterada.
+
+Para trocar a foto, salve outra com o mesmo nome. Se a proporção mudar, ajuste o `width` e o `height` da `.sobre-foto img` no `index.html` e rode `npm run montar`.
 
 Fatos usados:
 - o LinkedIn (cargo, 22 lojas, mais de 252 colaboradores, a frase sobre empatia e resultado);
