@@ -61,18 +61,25 @@ async function abrir({ dispositivo, reduzir } = {}) {
 
 for (const dispositivo of ['iPhone 13', 'Pixel 7', null]) {
   const nome = dispositivo || 'computador';
-  test(`${nome}: abre sem erro, com retrato, fontes e os dois trabalhos`, async () => {
+  test(`${nome}: abre sem erro, com retrato, fontes e as duas frentes`, async () => {
     const { contexto, pagina, registro } = await abrir({ dispositivo });
-    assert.equal(await pagina.locator('h1').innerText().then((t) => t.replace(/\s+/g, ' ').toLowerCase()), 'você volta a liderar');
+    assert.equal(await pagina.locator('h1').innerText().then((t) => t.replace(/\s+/g, ' ').toLowerCase()), 'sua empresa só cresce quando para de depender 100% de você');
     assert.equal(await pagina.locator('.chapeu-assinatura').textContent(), 'Andréa Arrais, Gestão sem achismo');
     assert.ok(await pagina.locator('.retrato img').evaluate((img) => img.complete && img.naturalWidth > 0), 'retrato não carregou');
     await pagina.evaluate(() => document.fonts.ready);
     assert.ok(await pagina.evaluate(() => document.fonts.check('1em Anton')), 'fonte Anton não carregou');
 
     const nomes = await pagina.locator('.trabalho-nome').allInnerTexts();
-    assert.deepEqual(nomes.map((n) => n.toLowerCase()), ['método roda', 'roda comigo']);
+    assert.deepEqual(nomes.map((n) => n.toLowerCase()), ['método roda sem você', 'roda comigo']);
     assert.deepEqual(await pagina.locator('.trabalho-tag-novo').allInnerTexts().then((t) => t.map((x) => x.toLowerCase())), ['protótipo']);
     assert.match(await pagina.locator('#trabalhos').innerText(), /Ainda não está no WhatsApp/);
+    // Sem número inventado, sem vaga, sem promessa de faturamento e sem sessão que não existe.
+    const texto = await pagina.locator('body').innerText();
+    for (const proibido of [/70\s*%/, /dezenas/i, /vagas?\b/i, /milh(ão|ões)/i, /faturamento/i, /sess(ão|ões) de diagn/i, /garantia/i, /\u2014/]) {
+      assert.doesNotMatch(texto, proibido);
+    }
+    // Os quatro movimentos oficiais aparecem na frente do método.
+    assert.deepEqual(await pagina.locator('.trabalho-lista-roda strong').allInnerTexts(), ['Reconhecer:', 'Organizar:', 'Delegar:', 'Acompanhar:']);
 
     await pagina.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await pagina.waitForTimeout(300);
@@ -98,7 +105,7 @@ test('links: tudo responde, âncoras existem e o Instagram é o certo', async ()
   await contexto.close();
 });
 
-test('caminho: página principal → protótipo → volta → plano do Método RODA', async () => {
+test('caminho: página principal → protótipo → volta → plano do Método RODA → diagnóstico', async () => {
   const { contexto, pagina, registro } = await abrir({ dispositivo: 'iPhone 13' });
   await pagina.getByRole('link', { name: 'Experimentar o protótipo' }).click();
   await pagina.waitForURL(servidor.url + '/roda-comigo/');
@@ -108,6 +115,13 @@ test('caminho: página principal → protótipo → volta → plano do Método R
   await pagina.getByRole('link', { name: 'Montar meu plano grátis' }).click();
   await pagina.waitForURL(servidor.url + '/metodo-roda/');
   assert.match(await pagina.locator('h1').innerText(), /gargalo/i);
+  // O botão do diagnóstico, no topo e no fim, cai direto na primeira pergunta.
+  await pagina.goBack();
+  await pagina.waitForURL(servidor.url + '/');
+  await pagina.locator('#comecar').scrollIntoViewIfNeeded();
+  await pagina.locator('#comecar').getByRole('link', { name: 'Fazer meu diagnóstico grátis' }).click();
+  await pagina.waitForURL(servidor.url + '/metodo-roda/#diagnostico');
+  await pagina.locator('#titulo-agenda').waitFor({ state: 'visible' });
   assert.deepEqual(registro.erros, []);
   await contexto.close();
 });
@@ -148,7 +162,7 @@ test('contraste: textos passam de 4,5:1 sobre o fundo', async () => {
     };
     const razao = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
     const ruins = [];
-    for (const el of document.querySelectorAll('#trabalhos p, #trabalhos h2, #trabalhos h3, #trabalhos .trabalho-tag, #quem p, #quem h2, .rodape p')) {
+    for (const el of document.querySelectorAll('main p:not(.faixa-linha), main h2, main h3, main li, #trabalhos .trabalho-tag, .rodape p')) {
       if (!el.innerText.trim()) continue;
       const r = razao(rgb(getComputedStyle(el).color).slice(0, 3), fundo(el));
       if (r < 4.5) ruins.push(`${el.className || el.tagName}: ${r.toFixed(2)}`);

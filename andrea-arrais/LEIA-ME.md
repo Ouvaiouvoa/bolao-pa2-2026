@@ -2,7 +2,7 @@
 
 Página principal de `andreaarrais.grupoverticee.com.br` e a montagem do site inteiro.
 
-- **Página principal** (esta pasta): quem é Andréa Arrais, com o retrato aprovado, e os trabalhos para quem lidera.
+- **Página principal** (esta pasta): página de vendas da marca Gestão sem achismo, com o retrato aprovado e as duas frentes (Método Roda Sem Você e Roda Comigo).
 - **Método RODA** (`../metodo-roda/`, vai para `/metodo-roda/`): landing do plano de 7 dias e página da oferta.
 - **Roda Comigo** (`../roda-comigo/`, vai para `/roda-comigo/`): protótipo do assistente de IA para gerente de loja.
 
@@ -13,7 +13,7 @@ Branch: `claude/stoic-galileo-17nqc9` do repositório `bolao-pa2-2026`. Nada des
 | Arquivo | O que é |
 |---|---|
 | `index.html` | A página principal. Usa o visual, o retrato, as fontes e o movimento do Método RODA (`metodo-roda/assets/`). |
-| `assets/hub.css` | Só os cartões dos trabalhos. |
+| `assets/hub.css` | O que a página principal tem a mais: título longo, crença x verdade, sinais, cartões das duas frentes e "para quem". |
 | `montar.js` | Junta as três pastas, confere referências, roda todos os testes, gera `dist/andreaarrais-site.zip` e atualiza `site/`. |
 | `site/` | O site montado, que o Coolify publica (build pack Static). Gerado pelo `npm run montar`: não edite à mão. |
 | `tests/site.test.js` | Testes no navegador com o site montado: celular e computador, links, caminho entre as páginas, movimento reduzido e contraste. |
@@ -29,12 +29,25 @@ npm run servir   # monta e serve em http://127.0.0.1:8080/
 
 ## Texto
 
-A página é escrita em primeira pessoa, na voz da Andréa, e só usa o que já está aprovado no projeto:
-- o perfil do Instagram (256 colaboradores, bastidor de quem lidera de verdade, @andreaarraiss);
-- o "para quem" do Método RODA;
-- os números do plano gratuito (5 perguntas, 3 minutos, 7 dias).
+Desde 11/12/2026 a página segue a copy enviada no chat: herói, o problema, a saída em duas frentes (Método Roda Sem Você e Roda Comigo, assessoria IA), o que muda, quem é, para quem é e o próximo passo. Ela está em terceira pessoa, como a copy enviada. O resto do site continua na voz da Andréa.
 
-Não há preço, prazo, vaga, depoimento nem promessa de resultado. O Roda Comigo aparece como protótipo, com o aviso de que ainda não está no WhatsApp.
+Ajustes feitos na copy para não publicar o que não tem como comprovar:
+- Saíram:
+  - o "até 70% do tempo do dono" (sem estudo citado) e as "12 a 14 horas por dia";
+  - "dezenas de empresários", "faturar múltiplos milhões" e "solução definitiva";
+  - "vagas limitadas" e a "garantia".
+- O "time" que acompanha e o "nós implementamos" saíram, porque não há equipe nem entrega confirmadas.
+- A "sessão de diagnóstico" com aplicação não existe e não há captura conectada. Os dois botões levam ao diagnóstico grátis que já funciona (`/metodo-roda/#diagnostico`: 5 perguntas, 3 minutos, plano de 7 dias na tela, respostas só no aparelho).
+- No Método Roda Sem Você, os quatro pilares da copy viraram os quatro movimentos oficiais (Reconhecer, Organizar, Delegar, Acompanhar).
+- O Roda Comigo mostra o que o protótipo faz hoje, com o aviso de que ainda não está no WhatsApp. A implantação de agentes de IA em vendas, atendimento e marketing ficou de fora até haver oferta e entrega definidas.
+- A frase "Minha missão não é apenas fazer seu negócio faturar mais…" foi trocada pela frase da bio ("A operação roda sem você. Você volta a liderar."). A troca vale até a Andréa confirmar que assina a frase nova.
+- "Autónoma" virou "autônoma", e os travessões e emojis saíram.
+
+Fatos usados:
+- o perfil do Instagram (256 colaboradores, bastidor de quem lidera de verdade, @andreaarraiss);
+- os números do plano gratuito.
+
+Não há preço, prazo, vaga, depoimento nem promessa de faturamento. O teste `site.test.js` barra esses termos de volta na página.
 
 ## Domínio
 
