@@ -23,7 +23,7 @@ Bloqueio principal: a landing atual, `https://rodasemvoce.haxiscore.com.br/`, es
 | `assets/landing.js` | Comportamento da landing (perguntas em passos, opções de toque, validação, plano na tela, WhatsApp, cópia, métricas). |
 | `assets/oferta.js` | Regras da página de oferta (quando pode vender, quando mostra a lista). |
 | `assets/metricas.js` | Eventos do funil para a ferramenta de métricas que estiver na página. |
-| `assets/cinema.js` | Entrada em cena das seções conforme a pessoa rola a página. Só visual. |
+| `assets/cinema.js` | Movimento da página: entradas em cena, números que contam, parallax do topo, faixa de frases, frase que acende palavra por palavra, linha do tempo da rolagem e luz do mouse. Só visual. |
 | `assets/roda.css` | Visual cinematográfico: preto profundo, títulos condensados em caixa alta, verde `#00C87A` como única cor de destaque. |
 | `assets/fontes/` | Fontes Anton (títulos) e Inter (texto), servidas pelo próprio site, com as licenças OFL. |
 | `mensagem-direct.txt` | Mensagem do direct com o link e a origem da visita. |
@@ -44,6 +44,13 @@ Desde 08/12 a landing fala do maior gargalo do dono ou gestor: **a agenda**. Qua
 - **Ponte:** "Você tirou uma decisão da sua agenda. Agora, como fazer a operação inteira rodar sem depender de você pra tudo?" (adaptada da frase do brief, que falava de testar uma ideia).
 
 A versão anterior, sobre testar uma ideia, está no histórico do git (commit `62fe19e`).
+
+**Movimento (desde 11/12).** Tudo em `assets/cinema.js` e no fim do `assets/roda.css`:
+- Topo: a foto sai do escuro com um zoom lento; foto e roda descem mais devagar que o texto quando a página rola (parallax); uma luz atravessa a palavra "gargalo"; no computador, um brilho verde segue o mouse e o texto do topo sobe e some com a rolagem.
+- Faixa entre o topo e a seção 01 com a frase da bio, "A operação roda sem você / Você volta a liderar", em letras grandes que correm de lado conforme a rolagem (não anda sozinha). Na página da oferta, a faixa traz os quatro movimentos e "Método RODA".
+- Títulos de seção entram numa cortina de baixo para cima, o traço verde dos rótulos cresce, os números 5 e 7 contam, as letras R, O, D, A giram para o lugar, um reflexo passa pelos botões verdes e uma linha verde no topo mostra quanto da página já foi lido.
+- Na seção "Quem sou eu", a frase da bio acende palavra por palavra com a rolagem. O texto lido por leitores de tela é o mesmo.
+- Com "reduzir movimento" ligado no aparelho, nada disso roda: tudo aparece parado e visível. Dois testes conferem os dois casos.
 
 **Assinatura do topo (desde 10/12).** O selo sobre a foto diz "Andréa Arrais | Gestão sem achismo", como o nome do perfil no Instagram. Em telas com menos de 375 px de largura, o "Gestão sem achismo" desce para a linha de baixo.
 
@@ -76,7 +83,7 @@ Precisa de Node 18+ e do Playwright com Chromium (já vêm no ambiente de nuvem 
 
 ```bash
 cd metodo-roda
-npm test            # 26 testes: lógica + navegador (iPhone 13, Pixel 7, desktop, sem JavaScript)
+npm test            # 28 testes: lógica + navegador (iPhone 13, Pixel 7, desktop, sem JavaScript)
 npm run verificar   # sintaxe, arquivos citados nos HTMLs e estado da oferta
 npm run servir      # abre em http://127.0.0.1:8080/ para ver no navegador
 ```

@@ -9,7 +9,7 @@ Decisão de 10/12/2026: a landing desta pasta **substitui** o site do ChatGPT em
 
 ## 1. Pacote (feito daqui)
 
-`npm run pacote` gera `dist/rodasemvoce-site.zip`: 14 arquivos, cerca de 210 KB. Só entra o que o site usa: `index.html`, `oferta.html`, `config.js` e a pasta `assets/`. Testes, LEIA-ME e a mensagem do direct ficam de fora. Antes de gerar o zip, o script roda os 26 testes servindo só os arquivos do pacote.
+`npm run pacote` gera `dist/rodasemvoce-site.zip`: 14 arquivos, cerca de 210 KB. Só entra o que o site usa: `index.html`, `oferta.html`, `config.js` e a pasta `assets/`. Testes, LEIA-ME e a mensagem do direct ficam de fora. Antes de gerar o zip, o script roda os 28 testes servindo só os arquivos do pacote.
 
 ## 2. Criar o subdomínio na hospedagem
 

@@ -721,3 +721,66 @@ test('sem JavaScript: as cinco perguntas aparecem e nada é enviado', { timeout:
   assert.ok(!requisicoes.some((r) => r.includes(SENTINELA)), 'uma resposta saiu no endereço');
   await contexto.close();
 });
+
+// ---------- Movimento ----------
+
+test('movimento: a frase acende inteira, os números terminam certos e a faixa não cria rolagem lateral', { timeout: 30000 }, async () => {
+  const { contexto, pagina, registro } = await abrir({ dispositivo: 'iPhone 13' });
+  await pagina.goto(`${servidor.url}/`);
+  assert.equal(await pagina.locator('.linha-tempo').count(), 1);
+
+  // A faixa corre com a rolagem: --f muda e a página não ganha rolagem lateral.
+  await pagina.evaluate(() => window.scrollTo(0, document.querySelector('.faixa-frase').offsetTop - innerHeight * 0.8));
+  await pagina.waitForTimeout(200);
+  const f1 = await pagina.evaluate(() => document.querySelector('.faixa-frase').style.getPropertyValue('--f'));
+  await pagina.evaluate(() => window.scrollBy(0, 300));
+  await pagina.waitForTimeout(200);
+  const f2 = await pagina.evaluate(() => document.querySelector('.faixa-frase').style.getPropertyValue('--f'));
+  assert.ok(Number(f2) > Number(f1), `a faixa não andou: ${f1} → ${f2}`);
+  const largura = await pagina.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+  assert.ok(largura[0] <= largura[1], `rolagem lateral: ${largura}`);
+
+  // Números contam até o valor certo.
+  await pagina.locator('#saida .numeros').scrollIntoViewIfNeeded();
+  await pagina.waitForTimeout(1800);
+  assert.deepEqual(await pagina.$$eval('#saida .numero-card strong', (els) => els.map((e) => e.textContent)), ['5', '7', '0']);
+
+  // Frase: o texto lido não muda e, com a frase no meio da tela, todas as palavras acendem.
+  const frase = pagina.locator('[data-palavras]');
+  assert.equal(await frase.textContent(), 'A operação roda sem você. Você volta a liderar.');
+  await pagina.evaluate(() => {
+    const r = document.querySelector('[data-palavras]').getBoundingClientRect();
+    window.scrollBy(0, r.top + r.height / 2 - innerHeight * 0.45);
+  });
+  // A rolagem da página é suave: espera todas acenderem e a transição de cada uma terminar.
+  await pagina.waitForFunction(() => !document.querySelector('.palavra-luz:not(.acesa)'), null, { timeout: 5000 });
+  await pagina.waitForTimeout(600);
+  const opacidade = await pagina.$$eval('.palavra-luz', (els) => els.map((e) => getComputedStyle(e).opacity));
+  assert.ok(opacidade.every((o) => o === '1'), `palavra apagada no meio da tela: ${opacidade}`);
+  assert.deepEqual(registro.erros, []);
+  await contexto.close();
+});
+
+test('movimento: com "reduzir movimento" ligado, tudo aparece parado desde o início', { timeout: 30000 }, async () => {
+  const contexto = await navegador.newContext({ ...aparelho('iPhone 13'), reducedMotion: 'reduce' });
+  const pagina = await contexto.newPage();
+  const erros = [];
+  pagina.on('pageerror', (e) => erros.push(e.message));
+  await pagina.goto(`${servidor.url}/`);
+  await pagina.waitForTimeout(300);
+  const estado = await pagina.evaluate(() => {
+    const visiveis = [...document.querySelectorAll('[data-revelar]')].map((el) => getComputedStyle(el).opacity);
+    const titulos = [...document.querySelectorAll('.cabeca h2')].map((el) => getComputedStyle(el).clipPath);
+    const palavras = [...document.querySelectorAll('.palavra-luz')].map((el) => getComputedStyle(el).opacity);
+    // Só animações CSS: a transição curta da barra de progresso do diagnóstico não conta.
+    const animados = document.getAnimations().filter((a) => a instanceof CSSAnimation).length;
+    return { visiveis, titulos, palavras, animados, linha: document.querySelectorAll('.linha-tempo').length };
+  });
+  assert.ok(estado.visiveis.every((o) => o === '1'), 'bloco escondido com movimento reduzido');
+  assert.ok(estado.titulos.every((c) => c === 'none'), 'título recortado com movimento reduzido');
+  assert.ok(estado.palavras.every((o) => o === '1'), 'palavra apagada com movimento reduzido');
+  assert.equal(estado.animados, 0, 'animação rodando com movimento reduzido');
+  assert.equal(estado.linha, 0);
+  assert.deepEqual(erros, []);
+  await contexto.close();
+});

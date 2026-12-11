@@ -1684,6 +1684,82 @@ html:not(.js) #botao-voltar {
   }
 }
 
+/* ---------- Faixa de frases: corre de lado conforme a rolagem ---------- */
+
+.faixa-frase {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem 0 1.3rem;
+  border-block: 1px solid var(--borda);
+  background: linear-gradient(180deg, var(--preto), #080a09 50%, var(--preto));
+}
+
+.faixa-linha {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  width: max-content;
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: clamp(2.6rem, 11vw, 6.6rem);
+  line-height: 1.24;
+  text-transform: uppercase;
+  white-space: nowrap;
+  /* --f vai de 0 a 1 enquanto a faixa atravessa a tela (cinema.js); sem JS fica no meio. */
+  transform: translate3d(calc(var(--f, 0.5) * -24%), 0, 0);
+}
+
+.faixa-contorno {
+  color: var(--texto);
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px rgba(244, 241, 234, 0.62);
+  transform: translate3d(calc(-24% + var(--f, 0.5) * 24%), 0, 0);
+}
+
+.faixa-linha i {
+  flex: none;
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: var(--verde);
+  box-shadow: 0 0 18px var(--verde);
+}
+
+/* ---------- Linha do tempo da rolagem e luz do mouse (criadas pelo cinema.js) ---------- */
+
+.linha-tempo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 3px;
+  background: var(--verde);
+  box-shadow: 0 0 12px var(--verde);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.luz {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(30rem circle at var(--mx, 50%) var(--my, 40%), rgba(0, 200, 122, 0.15), rgba(0, 200, 122, 0) 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.hero.com-luz .luz {
+  opacity: 1;
+}
+
+.numero-card strong {
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Movimento (só para quem não pediu menos movimento) ---------- */
 
 @keyframes faixa-cima {
@@ -1745,6 +1821,26 @@ html:not(.js) #botao-voltar {
 @keyframes pulsa {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
+}
+
+@keyframes revela-retrato {
+  from { opacity: 0; transform: scale(1.14); filter: brightness(0.3) blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes reluz {
+  0%, 55% { background-position: 100% 0; }
+  100% { background-position: 0% 0; }
+}
+
+@keyframes cortina {
+  from { clip-path: polygon(-10% 140%, 110% 140%, 110% 140%, -10% 140%); }
+  to { clip-path: polygon(-10% -40%, 110% -40%, 110% 140%, -10% 140%); }
+}
+
+@keyframes brilho {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  30%, 100% { transform: translateX(330%) skewX(-18deg); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1831,6 +1927,106 @@ html:not(.js) #botao-voltar {
   .em-cena .resumo {
     animation: surge 0.8s var(--curva) both;
     animation-delay: calc(var(--i, 0) * 0.12s);
+  }
+
+  /* Retrato: sai do escuro com um zoom lento. */
+  .retrato img {
+    animation: revela-retrato 2.2s var(--curva) both;
+  }
+
+  /* Parallax: com a rolagem (--p de 0 a 1), foto e roda descem mais devagar que o texto. */
+  .js .hero .cena {
+    transform: translate3d(0, calc(var(--p, 0) * 16vh), 0);
+  }
+
+  .js .hero .retrato {
+    transform: translate3d(0, calc(var(--p, 0) * 10vh), 0) scale(calc(1 + var(--p, 0) * 0.06));
+    transform-origin: 50% 0;
+  }
+
+  /* Luz que atravessa a palavra em verde do título. */
+  .hero h1 .palavra.destaque {
+    background: linear-gradient(100deg, var(--verde) 0%, var(--verde) 42%, #d9fff0 50%, var(--verde) 58%, var(--verde) 100%);
+    background-size: 260% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: sobe 0.95s var(--curva) both, reluz 5s ease-in-out infinite;
+    animation-delay: calc(0.35s + var(--i, 0) * 0.07s), 2.4s;
+  }
+
+  /* Reflexo que passa pelos botões verdes. */
+  .botao:not(.botao-secundario) {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .botao:not(.botao-secundario)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 45%;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0));
+    transform: translateX(-130%) skewX(-18deg);
+    pointer-events: none;
+    animation: brilho 5s ease-in-out 2.8s infinite;
+  }
+
+  /* Títulos de seção entram numa cortina de baixo para cima. É animação, e não
+     clip-path de partida: um título todo recortado não conta como "na tela" para o
+     IntersectionObserver e nunca seria revelado. */
+  .js .cabeca h2[data-revelar].revelado {
+    animation: cortina 1.1s var(--curva) both;
+    animation-delay: calc(var(--i, 0) * 0.09s);
+  }
+
+  /* O traço verde do rótulo de seção cresce. */
+  .js .rotulo[data-revelar]::before {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.9s var(--curva) 0.25s;
+  }
+
+  .js .rotulo[data-revelar].revelado::before {
+    transform: none;
+  }
+
+  /* Letras R, O, D, A giram para o lugar. */
+  .js .ato[data-revelar] .ato-num {
+    opacity: 0;
+    transform: translateY(35%) scale(0.6) rotate(-12deg);
+    transition: opacity 0.7s var(--curva), transform 0.9s var(--curva);
+    transition-delay: calc(0.2s + var(--i, 0) * 0.09s);
+  }
+
+  .js .ato[data-revelar].revelado .ato-num {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Frase que acende palavra por palavra com a rolagem. */
+  .js [data-palavras] .palavra-luz {
+    opacity: 0.22;
+    transition: opacity 0.35s ease;
+  }
+
+  .js [data-palavras] .palavra-luz.acesa {
+    opacity: 1;
+  }
+
+  .js .faixa-linha {
+    will-change: transform;
+  }
+}
+
+/* No computador o texto do topo também sobe e some um pouco mais rápido que a foto. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+  .js .hero-conteudo {
+    transform: translate3d(0, calc(var(--p, 0) * -8vh), 0);
+    opacity: calc(1 - var(--p, 0) * 1.2);
   }
 }
 
