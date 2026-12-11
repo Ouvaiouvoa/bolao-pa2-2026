@@ -80,7 +80,9 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7', null]) {
     }
     // O "sobre" fecha a página, com a foto carregada e o Instagram @rodasemvoce.
     assert.equal(await pagina.locator('main > section').last().getAttribute('id'), 'sobre');
-    assert.match(await pagina.locator('#sobre').innerText(), /22 lojas e mais de 252 colaboradores/);
+    assert.match(await pagina.locator('#sobre').innerText(), /lidera uma operação de 256 colaboradores/);
+    // O número é o do Instagram (256); a quantidade de lojas não aparece.
+    assert.doesNotMatch(texto, /\blojas?\b.*\d|\d+\s*lojas|252/i);
     await pagina.locator('#sobre').scrollIntoViewIfNeeded();
     await pagina.waitForFunction(() => { const i = document.querySelector('.sobre-foto img'); return i.complete && i.naturalWidth > 0; });
     assert.equal(await pagina.locator('#sobre .botao-instagram').getAttribute('href'), 'https://www.instagram.com/rodasemvoce/');

@@ -347,9 +347,9 @@
   color: var(--texto);
 }
 
-.numeros-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 22rem;
+.numeros-1 {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 13rem;
 }
 
 .citacao-longa {

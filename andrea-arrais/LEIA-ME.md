@@ -54,9 +54,9 @@ O "Quem é" fica no fim da página (pedido de 11/12). O texto vem do "Sobre" do 
 Para trocar a foto, salve outra com o mesmo nome. Se a proporção mudar, ajuste o `width` e o `height` da `.sobre-foto img` no `index.html` e rode `npm run montar`.
 
 Fatos usados:
-- o LinkedIn (cargo, 22 lojas, mais de 252 colaboradores, a frase sobre empatia e resultado);
+- o LinkedIn (cargo e a frase sobre empatia e resultado);
 - a arte com a foto enviada em 11/12 ("Cofundadora do Grupo Vértice");
-- o perfil do Instagram;
+- o perfil do Instagram (256 colaboradores: a pedido da Andréa, em 11/12, a página usa esse número e não mostra a quantidade de lojas);
 - os números do plano gratuito.
 
 Não há preço, prazo, vaga, depoimento nem promessa de faturamento. O teste `site.test.js` barra esses termos de volta na página.
