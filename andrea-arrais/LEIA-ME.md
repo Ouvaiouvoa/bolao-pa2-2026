@@ -43,8 +43,17 @@ Ajustes feitos na copy para não publicar o que não tem como comprovar:
 - A frase "Minha missão não é apenas fazer seu negócio faturar mais…" foi trocada pela frase da bio ("A operação roda sem você. Você volta a liderar."). A troca vale até a Andréa confirmar que assina a frase nova.
 - "Autónoma" virou "autônoma", e os travessões e emojis saíram.
 
+O "Quem é" fica no fim da página (pedido de 11/12). O texto vem do "Sobre" do LinkedIn da Andréa, enviado em print no chat. A frase em destaque é a dela, sem mudança. O botão "Seguir" e o rodapé apontam para @rodasemvoce.
+
+**Foto do "Quem é":** por enquanto é o retrato aprovado em 08/12. Para trocar pela foto nova:
+1. Salve a foto como `andrea-arrais/assets/sobre.jpg`, em retrato (4:5) e com até uns 300 KB.
+2. No `index.html`, troque o `src` da `.sobre-foto img` para `assets/sobre.jpg`, junto com o `width` e o `height`.
+3. No `montar.js`, acrescente `assets/sobre.jpg` à lista de arquivos da página principal.
+4. Rode `npm run montar`.
+
 Fatos usados:
-- o perfil do Instagram (256 colaboradores, bastidor de quem lidera de verdade, @andreaarraiss);
+- o LinkedIn (cargo, 22 lojas, mais de 252 colaboradores, a frase sobre empatia e resultado);
+- o perfil do Instagram;
 - os números do plano gratuito.
 
 Não há preço, prazo, vaga, depoimento nem promessa de faturamento. O teste `site.test.js` barra esses termos de volta na página.

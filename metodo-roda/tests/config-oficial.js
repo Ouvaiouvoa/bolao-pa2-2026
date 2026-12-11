@@ -6,7 +6,7 @@
 module.exports = function configOficial() {
   return {
     urlLanding: 'https://andreaarrais.grupoverticee.com.br/metodo-roda/',
-    instagram: 'andreaarraiss',
+    instagram: 'rodasemvoce',
     avatar: null,
     oferta: {
       nome: 'Método RODA',

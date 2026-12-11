@@ -8,7 +8,7 @@ window.RODA_CONFIG = {
   urlLanding: 'https://andreaarrais.grupoverticee.com.br/metodo-roda/',
 
   // Perfil do Instagram (sem @).
-  instagram: 'andreaarraiss',
+  instagram: 'rodasemvoce',
 
   // Retrato enviado em 08/12/2026 (só recortada a barra do print e reduzido o tamanho;
   // o rosto não foi alterado). alt vazio: a foto é decorativa ao lado do título.

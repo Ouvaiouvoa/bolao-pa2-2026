@@ -78,6 +78,12 @@ for (const dispositivo of ['iPhone 13', 'Pixel 7', null]) {
     for (const proibido of [/70\s*%/, /dezenas/i, /vagas?\b/i, /milh(ão|ões)/i, /faturamento/i, /sess(ão|ões) de diagn/i, /garantia/i, /\u2014/]) {
       assert.doesNotMatch(texto, proibido);
     }
+    // O "sobre" fecha a página, com a foto carregada e o Instagram @rodasemvoce.
+    assert.equal(await pagina.locator('main > section').last().getAttribute('id'), 'sobre');
+    assert.match(await pagina.locator('#sobre').innerText(), /22 lojas e mais de 252 colaboradores/);
+    await pagina.locator('#sobre').scrollIntoViewIfNeeded();
+    await pagina.waitForFunction(() => { const i = document.querySelector('.sobre-foto img'); return i.complete && i.naturalWidth > 0; });
+    assert.equal(await pagina.locator('#sobre .botao-instagram').getAttribute('href'), 'https://www.instagram.com/rodasemvoce/');
     // Os quatro movimentos oficiais aparecem na frente do método.
     assert.deepEqual(await pagina.locator('.trabalho-lista-roda strong').allInnerTexts(), ['Reconhecer:', 'Organizar:', 'Delegar:', 'Acompanhar:']);
 
@@ -99,7 +105,7 @@ test('links: tudo responde, âncoras existem e o Instagram é o certo', async ()
       assert.equal(resp.status(), 200, `link quebrado: ${href}`);
       if (u.hash && u.pathname === '/') assert.ok(await pagina.$(u.hash), `âncora sem destino: ${href}`);
     } else {
-      assert.equal(href, 'https://www.instagram.com/andreaarraiss/');
+      assert.equal(href, 'https://www.instagram.com/rodasemvoce/');
     }
   }
   await contexto.close();

@@ -376,7 +376,7 @@ test('teclado: fluxo completo sem mouse e foco sempre visível', { timeout: 3000
   await pagina.keyboard.press('Tab');
   assert.equal(await focado(pagina), 'Voltar ao meu plano');
   await pagina.keyboard.press('Tab');
-  assert.equal(await focado(pagina), 'Acompanhar @andreaarraiss no Instagram');
+  assert.equal(await focado(pagina), 'Acompanhar @rodasemvoce no Instagram');
   await confirmaFocoVisivel();
 
   assert.deepEqual(registro.erros, []);
@@ -544,7 +544,7 @@ test('oferta com o config atual: sem preço, sem checkout, sem lista, sem promes
     (await pagina.textContent('#para-quem-texto')).trim(),
     'Para você que é dono ou gestor, virou o gargalo da própria operação e quer que ela rode sem depender de você pra tudo.'
   );
-  assert.equal(await pagina.getAttribute('[data-instagram]', 'href'), 'https://www.instagram.com/andreaarraiss/');
+  assert.equal(await pagina.getAttribute('[data-instagram]', 'href'), 'https://www.instagram.com/rodasemvoce/');
   const voltar = new URL(await pagina.getAttribute('a[data-voltar-plano] >> nth=0', 'href'));
   assert.equal(voltar.pathname, '/index.html');
   assert.equal(voltar.searchParams.get('utm_source'), 'instagram');
@@ -695,7 +695,7 @@ test('links: todos os links internos e âncoras levam a algum lugar', { timeout:
       } else if (u.origin === 'https://wa.me') {
         assert.ok(u.pathname === '/' && u.searchParams.get('text').startsWith('MEU PLANO DE 7 DIAS'), `WhatsApp sem o plano: ${href}`);
       } else {
-        assert.equal(u.href, 'https://www.instagram.com/andreaarraiss/', `link externo inesperado: ${href}`);
+        assert.equal(u.href, 'https://www.instagram.com/rodasemvoce/', `link externo inesperado: ${href}`);
       }
     }
     return links.length;
