@@ -25,6 +25,7 @@ Bloqueio principal: a landing antiga, `https://rodasemvoce.haxiscore.com.br/`, e
 | `assets/metricas.js` | Eventos do funil para a ferramenta de métricas que estiver na página. |
 | `assets/cinema.js` | Movimento da página: entradas em cena, números que contam, parallax do topo, faixa de frases, frase que acende palavra por palavra, linha do tempo da rolagem e luz do mouse. Só visual. |
 | `assets/roda.css` | Visual cinematográfico: preto profundo, títulos condensados em caixa alta, verde `#00C87A` como única cor de destaque. |
+| `assets/mockup-plano.webp` | Print real do plano de 7 dias, com respostas de exemplo, mostrado num celular na seção 02 e no cartão da página principal. |
 | `assets/fontes/` | Fontes Anton (títulos) e Inter (texto), servidas pelo próprio site, com as licenças OFL. |
 | `mensagem-direct.txt` | Mensagem do direct com o link e a origem da visita. |
 | `PUBLICAR-HAXISCORE.md` | Histórico: o plano de 10/12 para `rodasemvoce.haxiscore.com.br`, trocado em 11/12 por `andreaarrais.grupoverticee.com.br` (veja `../andrea-arrais/PUBLICAR.md`). |
@@ -71,6 +72,7 @@ Inspirado no clima da página de bio de caiocarneiro.com (fundo preto, título g
 - Seções entram em cena ao rolar; as barras do gargalo crescem na tela; cada pergunta entra deslizando; o plano aparece etapa por etapa numa linha do tempo.
 - Quem pede menos movimento no aparelho vê tudo parado e já visível. Sem `IntersectionObserver` ou sem JavaScript, nada fica escondido.
 - As fontes saem do próprio site: nenhuma chamada ao Google Fonts.
+- Desde 12/12, a seção 02 mostra um celular com o plano de 7 dias pronto (`assets/mockup-plano.webp`, legenda "Exemplo: o plano que esta página monta com as suas respostas."). É um print real da página, não uma imagem feita por IA. O celular é o componente `.mockup` e `.aparelho` do `roda.css`, que a página principal e a página do Roda Comigo também usam.
 
 **Retrato.** Desde 08/12 a landing usa `assets/retrato.jpg` (1054x1400, 109 KB), a foto enviada no chat, só sem a barra do print. Está em `avatar` no `config.js` com `alt` vazio, porque a foto é decorativa ao lado do título.
 

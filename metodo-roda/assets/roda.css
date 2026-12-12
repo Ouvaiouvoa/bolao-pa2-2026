@@ -2036,3 +2036,53 @@ html:not(.js) #botao-voltar {
     display: none;
   }
 }
+
+/* ---------- Mockup: celular com a tela real ---------- */
+
+.mockup {
+  margin: 2.25rem auto 0;
+  text-align: center;
+}
+
+.aparelho {
+  position: relative;
+  width: min(100%, 17.5rem);
+  margin: 0 auto;
+  padding: 0.5rem;
+  border-radius: 2.6rem;
+  background: linear-gradient(160deg, #2b322e, #0b0d0c 55%, #1a1f1c);
+  box-shadow:
+    0 0 0 1px rgba(244, 241, 234, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 40px 90px -34px rgba(0, 200, 122, 0.55);
+}
+
+/* Câmera no alto da tela, numa faixa própria para não cobrir o app. */
+.aparelho::before {
+  content: "";
+  position: absolute;
+  top: 0.78rem;
+  left: 50%;
+  z-index: 1;
+  width: 26%;
+  height: 0.95rem;
+  border-radius: 999px;
+  background: #050605;
+  transform: translateX(-50%);
+}
+
+.aparelho img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  padding-top: 1.5rem;
+  border-radius: 2.1rem;
+  background: #0a0c0b;
+}
+
+.mockup figcaption {
+  margin-top: 1rem;
+  color: var(--apoio);
+  font-size: 0.88rem;
+}

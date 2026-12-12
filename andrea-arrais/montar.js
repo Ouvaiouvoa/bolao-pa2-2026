@@ -3,7 +3,8 @@
 //   1. junta as três pastas em dist/site/:
 //        /              → esta pasta (página principal)
 //        /metodo-roda/  → ../metodo-roda (landing do plano de 7 dias e oferta)
-//        /roda-comigo/  → ../roda-comigo (protótipo do assistente)
+//        /roda-comigo/      → ../roda-comigo/landing (página do Roda Comigo, com os mockups)
+//        /roda-comigo/app/  → ../roda-comigo (protótipo do assistente)
 //   2. confere que todo arquivo citado nos HTMLs, nos CSS e no config.js está no site;
 //   3. roda os testes das três pastas servindo dist/site/ (não as pastas do projeto);
 //   4. só então gera dist/andreaarrais-site.zip, com os arquivos na raiz do zip,
@@ -26,7 +27,8 @@ const NO_AR = path.join(AQUI, 'site');
 const PARTES = [
   { origem: AQUI, destino: '', arquivos: ['index.html', 'assets/hub.css', 'assets/sobre.jpg'] },
   { origem: path.join(REPO, 'metodo-roda'), destino: 'metodo-roda', arquivos: require('../metodo-roda/tests/arquivos.js') },
-  { origem: path.join(REPO, 'roda-comigo'), destino: 'roda-comigo', arquivos: require('../roda-comigo/tests/arquivos.js') }
+  { origem: path.join(REPO, 'roda-comigo', 'landing'), destino: 'roda-comigo', arquivos: require('../roda-comigo/landing/arquivos.js') },
+  { origem: path.join(REPO, 'roda-comigo'), destino: 'roda-comigo/app', arquivos: require('../roda-comigo/tests/arquivos.js') }
 ];
 
 class FalhaMontagem extends Error {}
@@ -93,7 +95,7 @@ if (require.main === module) {
   const suites = [
     { nome: 'Página principal', pasta: AQUI, env: { RODA_SITE_PRONTO: site } },
     { nome: 'Método RODA', pasta: path.join(REPO, 'metodo-roda'), env: { RODA_RAIZ: path.join(site, 'metodo-roda') } },
-    { nome: 'Roda Comigo', pasta: path.join(REPO, 'roda-comigo'), env: { RODA_RAIZ: site, RODA_PREFIXO: '/roda-comigo/' } }
+    { nome: 'Roda Comigo', pasta: path.join(REPO, 'roda-comigo'), env: { RODA_RAIZ: site, RODA_PREFIXO: '/roda-comigo/app/' } }
   ];
   for (const s of suites) {
     const dirTestes = path.join(s.pasta, 'tests');

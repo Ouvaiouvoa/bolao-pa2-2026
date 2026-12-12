@@ -1,5 +1,5 @@
 // Testes no navegador (Chromium do Playwright) da página principal, com o site montado
-// como vai para o ar: / (esta página), /metodo-roda/ e /roda-comigo/.
+// como vai para o ar: / (esta página), /metodo-roda/, /roda-comigo/ (página do produto) e /roda-comigo/app/ (protótipo).
 'use strict';
 
 const test = require('node:test');
@@ -113,17 +113,26 @@ test('links: tudo responde, âncoras existem e o Instagram é o certo', async ()
   await contexto.close();
 });
 
-test('caminho: página principal → protótipo → volta → plano do Método RODA → diagnóstico', async () => {
+test('caminho: página principal → página do Roda Comigo → protótipo → volta → Método → diagnóstico', async () => {
   const { contexto, pagina, registro } = await abrir({ dispositivo: 'iPhone 13' });
-  await pagina.getByRole('link', { name: 'Experimentar o protótipo' }).click();
+  await pagina.getByRole('link', { name: 'Conhecer o Roda Comigo' }).first().click();
   await pagina.waitForURL(servidor.url + '/roda-comigo/');
+  assert.match(await pagina.locator('h1').innerText(), /escreva do seu jeito/i);
+  await pagina.getByRole('link', { name: 'Experimentar o protótipo' }).first().click();
+  await pagina.waitForURL(servidor.url + '/roda-comigo/app/');
   await pagina.getByRole('button', { name: 'Abrir o turno' }).waitFor();
-  await pagina.getByRole('link', { name: 'Voltar para a página da Andréa Arrais' }).click();
+  // O link do plano, dentro do protótipo, aponta para o Método no site.
+  await pagina.getByRole('link', { name: 'Voltar para a página do Roda Comigo' }).click();
+  await pagina.waitForURL(servidor.url + '/roda-comigo/');
+  await pagina.locator('.topo .marca').click();
   await pagina.waitForURL(servidor.url + '/');
-  await pagina.getByRole('link', { name: 'Montar meu plano grátis' }).click();
+  await pagina.getByRole('link', { name: 'Conhecer o Método' }).click();
   await pagina.waitForURL(servidor.url + '/metodo-roda/');
   assert.match(await pagina.locator('h1').innerText(), /gargalo/i);
-  // O botão do diagnóstico, no topo e no fim, cai direto na primeira pergunta.
+  // O mockup do plano carrega na página do Método.
+  await pagina.locator('.mockup img').scrollIntoViewIfNeeded();
+  await pagina.waitForFunction(() => { const i = document.querySelector('.mockup img'); return i.complete && i.naturalWidth === 780; });
+  // O botão do diagnóstico, no fim da página principal, cai direto na primeira pergunta.
   await pagina.goBack();
   await pagina.waitForURL(servidor.url + '/');
   await pagina.locator('#comecar').scrollIntoViewIfNeeded();
@@ -133,6 +142,36 @@ test('caminho: página principal → protótipo → volta → plano do Método R
   assert.deepEqual(registro.erros, []);
   await contexto.close();
 });
+
+for (const dispositivo of ['iPhone 13', null]) {
+  test(`página do Roda Comigo (${dispositivo || 'computador'}): abre sem erro, com os dois celulares e sem promessa`, async () => {
+    const { contexto, pagina, registro } = await abrir({ dispositivo });
+    await pagina.goto(servidor.url + '/roda-comigo/');
+    await pagina.evaluate(() => document.fonts.ready);
+    const imgs = pagina.locator('.mockup img');
+    assert.equal(await imgs.count(), 2);
+    for (let n = 0; n < 2; n++) {
+      await imgs.nth(n).scrollIntoViewIfNeeded();
+      await pagina.waitForFunction((k) => { const i = document.querySelectorAll('.mockup img')[k]; return i.complete && i.naturalWidth === 780; }, n);
+      assert.ok((await imgs.nth(n).getAttribute('alt')).length > 40, 'o mockup precisa descrever a tela');
+    }
+    const texto = await pagina.locator('body').innerText();
+    assert.match(texto, /ainda não está no WhatsApp/i);
+    for (const proibido of [/vagas?\b/i, /garantia/i, /R\$/, /depoimento/i, /\u2014/]) assert.doesNotMatch(texto, proibido);
+    // Todo link interno responde.
+    for (const href of await pagina.$$eval('a[href]', (as) => as.map((a) => a.href))) {
+      const u = new URL(href);
+      assert.equal(u.origin, servidor.url, `link externo inesperado: ${href}`);
+      assert.equal((await contexto.request.get(u.origin + u.pathname)).status(), 200, `link quebrado: ${href}`);
+    }
+    await pagina.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await pagina.waitForTimeout(300);
+    assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'rolagem lateral');
+    assert.deepEqual(registro.requisicoes.filter((u) => !u.startsWith(servidor.url)), []);
+    assert.deepEqual(registro.erros, []);
+    await contexto.close();
+  });
+}
 
 test('nenhuma ferramenta de métrica nem pedido para fora do site', async () => {
   const { contexto, pagina, registro } = await abrir();

@@ -2,7 +2,23 @@
 
 Assistente de IA para gerente de loja. Pensado para quem gerencia sem tempo, com tudo dependendo de você, gente entrando e saindo da equipe e o dia no automático. Funciona numa conversa simples, como num aplicativo de mensagens. É feito com o método da Andréa Arrais (Reconhecer, Organizar, Delegar, Acompanhar).
 
-No ar (depois da publicação): `https://andreaarrais.grupoverticee.com.br/roda-comigo/`. Branch: `claude/stoic-galileo-17nqc9`.
+No ar (depois da publicação):
+- página do produto: `https://andreaarrais.grupoverticee.com.br/roda-comigo/` (pasta `landing/`);
+- protótipo: `https://andreaarrais.grupoverticee.com.br/roda-comigo/app/` (esta pasta).
+
+Branch: `claude/stoic-galileo-17nqc9`.
+
+## Página do produto (`landing/`)
+
+Desde 12/12/2026 o botão "Conhecer o Roda Comigo" da página principal leva a uma página só do produto. Ela mostra:
+- o que ele faz, com exemplos de frases;
+- os lembretes;
+- o dia do primeiro café ao fechamento;
+- o combinado claro: protótipo grátis, sem cadastro, conversa só no aparelho, ainda não está no WhatsApp e sem data para isso.
+
+Os dois celulares da página são prints reais do protótipo (`landing/assets/tela-agenda.webp` e `tela-lembrete.webp`), com a legenda "Tela real do protótipo.". O botão "Experimentar o protótipo" abre `app/`, e o protótipo tem o link "Voltar para a página do Roda Comigo".
+
+A página usa o visual e o movimento do Método RODA (`../metodo-roda/assets/`), por isso só funciona dentro do site montado (`npm run montar` na pasta `andrea-arrais`). Os testes dela ficam em `andrea-arrais/tests/site.test.js`.
 
 ## Conversa livre, como um assistente de WhatsApp
 
@@ -111,6 +127,10 @@ O que falta, e nada disso está contratado ou configurado:
 | `assets/app.js` | Tela, armazenamento no aparelho, lembretes com a página aberta, IA e ditado quando existem. |
 | `assets/comigo.css` | Visual (preto, creme e verde #00C87A, fonte do aparelho). |
 | `tests/` | Testes da lógica e da tela, e a lista de arquivos que vão para o ar. |
+| `landing/index.html` | A página do produto. |
+| `landing/assets/landing.css` | O que a página do produto tem a mais que o visual do Método RODA. |
+| `landing/assets/tela-*.webp` | Os prints reais do protótipo usados nos celulares. |
+| `landing/arquivos.js` | Lista dos arquivos da página do produto que vão para o ar. |
 
 ```
 npm test        # 69 testes (51 da lógica + 18 no navegador)

@@ -8,7 +8,8 @@ O que vai no ar:
 |---|---|
 | `https://andreaarrais.grupoverticee.com.br/` | Página principal (esta pasta) |
 | `https://andreaarrais.grupoverticee.com.br/metodo-roda/` | Landing do plano de 7 dias e página da oferta |
-| `https://andreaarrais.grupoverticee.com.br/roda-comigo/` | Protótipo do Roda Comigo |
+| `https://andreaarrais.grupoverticee.com.br/roda-comigo/` | Página do Roda Comigo |
+| `https://andreaarrais.grupoverticee.com.br/roda-comigo/app/` | Protótipo do Roda Comigo |
 
 ## Onde o site roda
 

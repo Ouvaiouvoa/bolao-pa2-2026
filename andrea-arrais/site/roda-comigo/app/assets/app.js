@@ -26,11 +26,11 @@
   var botaoApagar = doc.getElementById('apagar');
   var voltar = doc.getElementById('voltar');
 
-  // No site, o protótipo mora em /roda-comigo/ e a página da Andréa fica um nível acima.
-  var noSite = /\/roda-comigo\/(index\.html)?$/.test(raiz.location.pathname);
+  // No site, o protótipo mora em /roda-comigo/app/ e a página do Roda Comigo fica um nível acima.
+  var noSite = /\/roda-comigo\/app\/(index\.html)?$/.test(raiz.location.pathname);
   if (noSite) voltar.hidden = false;
   var ctx = {
-    urlPlano: noSite ? '../metodo-roda/' : 'https://andreaarrais.grupoverticee.com.br/metodo-roda/'
+    urlPlano: noSite ? '../../metodo-roda/' : 'https://andreaarrais.grupoverticee.com.br/metodo-roda/'
   };
 
   // ---------- Armazenamento ----------

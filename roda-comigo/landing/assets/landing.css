@@ -1,0 +1,104 @@
+/* Página do Roda Comigo (fica em /roda-comigo/; o protótipo, em /roda-comigo/app/).
+   Usa o visual do Método RODA (metodo-roda/assets/roda.css), inclusive o
+   celular dos mockups (.aparelho), e acrescenta só o que é desta página. */
+
+.coluna-produto {
+  max-width: 62rem;
+}
+
+/* ---------- Abertura: texto e celular ---------- */
+
+.hero-produto {
+  min-height: auto;
+  justify-content: flex-start;
+  padding: 6.5rem 0 3.5rem;
+}
+
+.produto-abertura {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.hero-produto h1 {
+  font-size: clamp(2.6rem, 12vw, 4.2rem);
+}
+
+.nota-esquerda {
+  text-align: left;
+}
+
+.mockup-abertura {
+  margin-top: 0;
+}
+
+@media (min-width: 52rem) {
+  .produto-abertura {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 3rem;
+  }
+  .hero-produto {
+    min-height: 92vh;
+    min-height: 92svh;
+    justify-content: center;
+  }
+  .hero-produto h1 {
+    font-size: clamp(3.6rem, 5.6vw, 5.2rem);
+  }
+}
+
+/* ---------- Exemplos: o que a pessoa escreve e o que ele faz ---------- */
+
+.exemplos {
+  display: grid;
+  gap: 0.8rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exemplo {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--borda);
+  border-radius: 18px;
+  background: var(--superficie);
+}
+
+.exemplo-fala {
+  margin: 0 0 0.35rem;
+  color: var(--verde-claro);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.exemplo-faz {
+  margin: 0;
+  color: var(--apoio);
+}
+
+/* ---------- Duas colunas: texto e celular ---------- */
+
+.duas-colunas {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+}
+
+@media (min-width: 52rem) {
+  .duas-colunas {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 3rem;
+  }
+}
+
+/* ---------- Próximo passo ---------- */
+
+.acoes-produto {
+  display: grid;
+  gap: 0.75rem;
+  margin: 2rem 0 0;
+}
+
+.rodape .rodape-direitos {
+  margin-top: 0.6rem;
+}

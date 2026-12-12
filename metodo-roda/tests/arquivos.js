@@ -8,6 +8,7 @@ module.exports = [
   'config.js',
   'assets/roda.css',
   'assets/retrato.jpg',
+  'assets/mockup-plano.webp',
   'assets/cinema.js',
   'assets/landing.js',
   'assets/metricas.js',
