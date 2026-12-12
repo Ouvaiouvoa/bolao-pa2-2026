@@ -197,6 +197,25 @@ for (const s of SIMULADORES) {
     const ler = () => pagina.evaluate((nomes) => nomes.map((n) => document.querySelector('form[data-simulador] [data-saida="' + n + '"]').textContent), saidas);
     assert.deepEqual(await ler(), s.inicial, 'o HTML já vem com a conta certa dos valores de exemplo');
 
+    // Crescimento no ritmo do mercado, com a fonte na tela.
+    const lerCrescimento = () => pagina.evaluate(() => ['faturamentoAMais', 'faturamentoAnoHoje', 'faturamentoAnoNovo'].map((n) => document.querySelector('form[data-simulador] [data-saida="' + n + '"]').textContent));
+    assert.deepEqual(await lerCrescimento(), ['R$ 165.600', 'R$ 1.200.000', 'R$ 1.365.600']);
+    assert.match(await pagina.locator('#a-conta .fatos').innerText(), /13,8%[\s\S]*Fonte: Abrafarma/);
+    await pagina.locator('form[data-simulador] [name="faturamento"]').fill('50000');
+    assert.deepEqual(await lerCrescimento(), ['R$ 82.800', 'R$ 600.000', 'R$ 682.800']);
+    // Ao sair do campo, ganha os pontos de milhar; com ponto digitado, a conta continua certa.
+    await pagina.locator('form[data-simulador] [name="faturamento"]').blur();
+    assert.equal(await pagina.locator('form[data-simulador] [name="faturamento"]').inputValue(), '50.000');
+    await pagina.locator('form[data-simulador] [name="faturamento"]').fill('50.000');
+    assert.deepEqual(await lerCrescimento(), ['R$ 82.800', 'R$ 600.000', 'R$ 682.800']);
+    await pagina.locator('form[data-simulador] [name="crescimento"]').fill('13,8');
+    assert.deepEqual(await lerCrescimento(), ['R$ 82.800', 'R$ 600.000', 'R$ 682.800']);
+    await pagina.locator('form[data-simulador] [name="crescimento"]').fill('');
+    assert.equal(await pagina.locator('.simulador-destaque').isHidden(), true);
+    assert.equal(await pagina.locator('.simulador-resultado-crescimento [data-sem-faturamento]').isVisible(), true);
+    await pagina.locator('form[data-simulador] [name="crescimento"]').fill('10');
+    assert.deepEqual(await lerCrescimento(), ['R$ 60.000', 'R$ 600.000', 'R$ 660.000']);
+
     await pagina.locator(s.controle).fill(s.novo);
     assert.deepEqual(await ler(), s.depois);
     assert.equal(await pagina.locator('output[for="' + s.controle.slice(1) + '"]').textContent(), s.controle === '#sim-m-horas' ? '4 h' : '100 min');
@@ -218,11 +237,11 @@ for (const s of SIMULADORES) {
     await pagina.locator(s.valor).press('Enter');
     assert.equal(new URL(pagina.url()).pathname, s.pagina);
 
-    await pagina.waitForFunction(() => /^Voltam \d+ horas? por mês/.test(document.querySelector('[data-aviso]').textContent));
+    await pagina.waitForFunction(() => /^Voltam \d+ horas? por mês.*No ritmo de 10% ao ano, R\$ 60\.000 a mais/.test(document.querySelector('[data-aviso]').textContent));
     const texto = await form.innerText();
     assert.match(texto, /não uma promessa de resultado/);
     assert.match(texto, /Valores de exemplo/);
-    assert.doesNotMatch(texto, /\u2014|garantid|fatura/i);
+    assert.doesNotMatch(texto, /\u2014|garantid|vamos crescer|você vai crescer/i);
     assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'rolagem lateral');
     assert.deepEqual(registro.requisicoes.filter((u) => !u.startsWith(servidor.url)), []);
     assert.equal(await pagina.evaluate(() => localStorage.length), 0, 'o simulador não guarda nada');

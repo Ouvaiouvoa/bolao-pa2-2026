@@ -92,6 +92,14 @@ A página mostra as horas por mês presas hoje e quanto valem. Mostra também o 
 
 Os valores de exemplo vêm marcados como exemplo. O aviso diz que é uma conta com os números da pessoa, não uma promessa de resultado. Nada sai do aparelho: sem rede, sem métricas e sem `localStorage`.
 
+**Crescimento no ritmo do mercado (12/12/2026).** A Andréa sugeriu "crescer 12,5% ao ano" e pediu para pesquisar o dado de mercado. Não achamos fonte para 12,5%, então o simulador usa o número oficial abaixo. A primeira parte da conta pede o faturamento por mês e o crescimento ao ano, que já vem com 13,8% e pode ser trocado. A página mostra quanto a empresa (ou a loja) fatura a mais em 12 meses nesse ritmo. O texto diz que é o ritmo de um setor, não resultado dos produtos. Os campos aceitam "100.000" e "13,8", do jeito brasileiro.
+
+Dados citados na página, com a fonte:
+- **13,8%:** crescimento do faturamento das 29 maiores redes de farmácia (associadas à Abrafarma) de novembro de 2024 a outubro de 2025, R$ 114,87 bilhões, "na média dos últimos cinco anos". Fonte: Abrafarma, "Redes da Abrafarma movimentam R$ 114,87 bi em 12 meses", https://www.abrafarma.com.br/noticias/redes-da-abrafarma-movimentam-r-11487-bi-em-12-meses
+- **17%:** a mais de produtividade no primeiro ano, num experimento com fábricas têxteis da Índia que receberam consultoria em práticas de gestão, comparadas com fábricas que não receberam. Só na página do Método. Fonte: Bloom, Eifert, Mahajan, McKenzie e Roberts, "Does Management Matter? Evidence from India", Quarterly Journal of Economics 128(1), 2013, https://cep.lse.ac.uk/_new/publications/abstract.asp?index=6823 (a versão de trabalho, de 2011, dava 11%; vale a publicada).
+
+**Para atualizar o 13,8%:** quando a Abrafarma publicar um número novo, troque o texto do cartão `.fato`, a dica e o `value` do campo `crescimento` nas duas páginas (`metodo-roda/index.html` e `roda-comigo/landing/index.html`). Depois ajuste os valores esperados em `tests/site.test.js` e rode `npm run montar`.
+
 Para pôr números reais, a Andréa precisa mandar resultados medidos, com a permissão de quem aparece. Um exemplo seria um indicador da operação antes e depois de aplicar o método. Eles entrariam como caso real, com a fonte.
 
 ## Domínio

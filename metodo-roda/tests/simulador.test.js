@@ -51,3 +51,30 @@ test('formato em português: reais, horas e dias', () => {
   assert.equal(Sim.rotuloControle('40', 'min'), '40 min');
   assert.equal(Sim.rotuloControle('1', 'dias'), '1 dia');
 });
+
+test('crescimento: R$ 100 mil por mês a 13,8% ao ano', () => {
+  const r = Sim.calcular({ faturamentoMes: 100000, crescimento: '13.8' });
+  assert.equal(Math.round(r.faturamentoAnoHoje), 1200000);
+  assert.equal(Math.round(r.faturamentoAnoNovo), 1365600);
+  assert.equal(Math.round(r.faturamentoAMais), 165600);
+  assert.equal(r.temFaturamento, true);
+  assert.equal(Sim.formatar(r.crescimento, 'porcento'), '13,8%');
+  assert.equal(Sim.formatar(12, 'porcento'), '12%');
+  assert.equal(Sim.calcular({ faturamentoMes: 100000, crescimento: '13,8' }).faturamentoAMais.toFixed(2), '165600.00');
+});
+
+test('crescimento: sem faturamento ou sem percentual, a conta não aparece', () => {
+  assert.equal(Sim.calcular({ faturamentoMes: 0, crescimento: 13.8 }).temFaturamento, false);
+  assert.equal(Sim.calcular({ faturamentoMes: 100000, crescimento: '' }).temFaturamento, false);
+  assert.equal(Sim.calcular({ faturamentoMes: 'abc', crescimento: 10 }).faturamentoAMais, 0);
+});
+
+test('lê números digitados do jeito brasileiro', () => {
+  assert.equal(Sim.lerTexto('100.000', 'moeda'), 100000);
+  assert.equal(Sim.lerTexto('R$ 1.250,50', 'moeda'), 1250.5);
+  assert.equal(Sim.lerTexto('60', 'moeda'), 60);
+  assert.equal(Sim.lerTexto('13,8', 'porcento'), 13.8);
+  assert.equal(Sim.lerTexto('13.8%', 'porcento'), 13.8);
+  assert.equal(Sim.lerTexto('', 'moeda'), 0);
+  assert.equal(Sim.lerTexto('abc', 'porcento'), 0);
+});

@@ -106,11 +106,31 @@
       <div class="coluna">
         <div class="cabeca">
           <p class="rotulo" data-revelar><span><span class="rotulo-num">04</span> · A conta</span></p>
-          <h2 id="titulo-conta" data-revelar style="--i:1">Quanto do seu dia <span class="destaque">volta para você</span></h2>
-          <p class="lead" data-revelar style="--i:2">Some os minutos que você gasta lembrando compromisso, passando tarefa e cobrando retorno. Veja quanto isso dá no mês e quanto vale.</p>
+          <h2 id="titulo-conta" data-revelar style="--i:1">A loja cresce. <span class="destaque">E o seu dia?</span></h2>
+          <p class="lead" data-revelar style="--i:2">Mais venda é mais tarefa, mais gente e mais coisa para lembrar. Faça a conta: quanto a loja fatura a mais no ritmo do mercado, e quanto do seu dia volta com o assistente organizando a rotina.</p>
         </div>
+        <ul class="fatos fatos-1" aria-label="Dado do mercado">
+          <li class="fato" data-revelar><strong>13,8%</strong><p>foi o crescimento das 29 maiores redes de farmácia do país em 12 meses, até outubro de 2025, na média dos últimos cinco anos.</p><p class="fato-fonte">Fonte: Abrafarma. É dado do mercado, não resultado do Roda Comigo.</p></li>
+        </ul>
         <form class="simulador" data-simulador="roda-comigo" data-revelar style="--i:3" aria-labelledby="titulo-conta" novalidate>
           <p class="simulador-exemplo">Valores de exemplo. Troque pelos seus.</p>
+          <p class="simulador-etapa">1. O crescimento</p>
+          <div class="simulador-campo">
+            <label for="sim-r-faturamento">Faturamento da loja por mês (R$)</label>
+            <input type="text" id="sim-r-faturamento" name="faturamento" class="simulador-valor" value="100.000" inputmode="decimal" autocomplete="off" data-tipo="moeda">
+          </div>
+          <div class="simulador-campo">
+            <label for="sim-r-crescimento">Crescimento ao ano (%)</label>
+            <input type="text" id="sim-r-crescimento" name="crescimento" class="simulador-valor" value="13,8" inputmode="decimal" autocomplete="off" data-tipo="porcento" aria-describedby="sim-r-crescimento-dica">
+            <p class="dica" id="sim-r-crescimento-dica">13,8% é o ritmo das grandes redes de farmácia (Abrafarma). Troque pelo da sua empresa ou do seu setor.</p>
+          </div>
+          <div class="simulador-resultado simulador-resultado-crescimento">
+            <p class="simulador-chamada" data-com-faturamento>Nesse ritmo, em 12 meses a loja fatura a mais:</p>
+            <p class="simulador-destaque" data-com-faturamento><strong data-saida="faturamentoAMais" data-formato="moeda">R$ 165.600</strong><span>de <span data-saida="faturamentoAnoHoje" data-formato="moeda">R$ 1.200.000</span> para <span data-saida="faturamentoAnoNovo" data-formato="moeda">R$ 1.365.600</span> por ano</span></p>
+            <p class="dica" data-sem-faturamento hidden>Ponha o faturamento e o crescimento para ver a conta.</p>
+          </div>
+          <p class="simulador-ponte">Cada venda a mais vira tarefa, recado e compromisso. Se tudo fica na sua cabeça, o crescimento vira hora extra.</p>
+          <p class="simulador-etapa">2. O seu dia</p>
           <div class="simulador-campo">
             <label for="sim-r-agenda">Minutos por dia organizando a agenda e lembrando de compromissos</label>
             <output for="sim-r-agenda">20 min</output>
@@ -128,7 +148,7 @@
           </div>
           <div class="simulador-campo">
             <label for="sim-r-valor">Quanto vale uma hora sua (R$)</label>
-            <input type="number" id="sim-r-valor" name="valor" class="simulador-valor" min="0" max="100000" step="1" value="40" inputmode="numeric" aria-describedby="sim-r-valor-dica">
+            <input type="text" id="sim-r-valor" name="valor" class="simulador-valor" value="40" inputmode="decimal" autocomplete="off" data-tipo="moeda" aria-describedby="sim-r-valor-dica">
             <p class="dica" id="sim-r-valor-dica">Não sabe? Divida o seu salário pelas horas que você trabalha no mês.</p>
           </div>
           <fieldset class="simulador-campo simulador-meta">
@@ -150,7 +170,7 @@
             <p class="dica" data-sem-valor hidden>Ponha o valor da sua hora para ver a conta em reais.</p>
             <p class="so-leitor" data-aviso role="status" aria-live="polite"></p>
           </div>
-          <p class="simulador-aviso">É uma conta com os seus números, não uma promessa de resultado. O Roda Comigo ainda é um protótipo e não está no WhatsApp: o tempo que volta depende de como você usa.</p>
+          <p class="simulador-aviso">São contas com os seus números e com o ritmo de um setor, não uma promessa de resultado. O Roda Comigo ainda é um protótipo e não está no WhatsApp: o tempo que volta depende de como você usa.</p>
           <a class="botao" href="app/">Experimentar o protótipo<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></a>
         </form>
       </div>

@@ -2341,7 +2341,116 @@ html:not(.js) #botao-voltar {
   line-height: 1.5;
 }
 
+.simulador-etapa {
+  margin: 1.4rem 0 0;
+  color: var(--verde);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.simulador-exemplo + .simulador-etapa {
+  margin-top: 0.9rem;
+}
+
+.simulador-resultado-crescimento {
+  margin-top: 1rem;
+}
+
+.simulador-resultado-crescimento .simulador-chamada {
+  margin-top: 0;
+}
+
+.simulador-destaque {
+  margin: 0.8rem 0 0;
+  padding: 1rem 1.1rem 1.05rem;
+  border-radius: 18px;
+  background: var(--verde);
+  color: var(--sobre-verde);
+  box-shadow: 0 20px 60px -28px rgba(0, 200, 122, 0.7);
+}
+
+.simulador-destaque strong {
+  display: block;
+  font-family: var(--titulo);
+  font-size: 2.6rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.simulador-destaque > span {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.simulador-ponte {
+  margin: 1.4rem 0 0;
+  padding: 0.95rem 1.05rem;
+  border-left: 3px solid var(--verde);
+  border-radius: 0 14px 14px 0;
+  background: var(--preto);
+  color: var(--texto);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* Dados do mercado e de pesquisa, com a fonte. */
+.fatos {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fato {
+  padding: 1.1rem 1.15rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 20px;
+  background: var(--superficie);
+}
+
+.fato strong {
+  display: block;
+  color: var(--verde);
+  font-family: var(--titulo);
+  font-size: 2.6rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.fato p {
+  margin: 0.5rem 0 0;
+  color: var(--texto);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.fato .fato-fonte {
+  margin-top: 0.55rem;
+  color: var(--apoio);
+  font-size: 0.8rem;
+}
+
+.fatos-nota {
+  margin: 0.7rem 0 0;
+  color: var(--apoio);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
 @media (min-width: 30rem) {
+  .fatos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fatos-1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .simulador {
     padding: 1.5rem 1.6rem 1.6rem;
   }

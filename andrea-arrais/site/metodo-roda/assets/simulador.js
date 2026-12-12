@@ -1,7 +1,8 @@
 /*
- * Simulador de ganho: quanto tempo (e quanto ele vale) volta para a pessoa.
- * A conta usa só os números que a pessoa põe na tela. Não é promessa de
- * resultado, e nada aqui sai do aparelho: sem rede, sem métricas, sem armazenamento.
+ * Simulador de ganho: quanto a empresa fatura a mais num ritmo de crescimento
+ * (o do mercado, ou o que a pessoa puser) e quanto tempo (e quanto ele vale)
+ * volta para a pessoa. A conta usa só os números que estão na tela. Não é
+ * promessa de resultado, e nada aqui sai do aparelho: sem rede, sem métricas, sem armazenamento.
  * Funciona no navegador (window.RodaSimulador) e no Node (require) para os testes.
  */
 (function (raiz, fabrica) {
@@ -21,9 +22,12 @@
     return Math.min(maximo, Math.max(minimo, n));
   }
 
-  // entrada: { minutosDia, diasSemana, valorHora, meta (0 a 100) }
+  // entrada: { faturamentoMes, crescimento (% ao ano), minutosDia, diasSemana, valorHora, meta (0 a 100) }
   function calcular(entrada) {
     var e = entrada || {};
+    var faturamentoMes = numero(e.faturamentoMes, 0, 1e12);
+    var crescimento = numero(e.crescimento, 0, 1000) / 100;
+    var faturamentoAnoHoje = faturamentoMes * 12;
     var minutosDia = numero(e.minutosDia, 0, 24 * 60);
     var diasSemana = numero(e.diasSemana, 0, 7);
     var valorHora = numero(e.valorHora, 0, 100000);
@@ -34,6 +38,11 @@
     var horasAnoLivres = horasMesLivres * 12;
 
     return {
+      faturamentoAnoHoje: faturamentoAnoHoje,
+      faturamentoAnoNovo: faturamentoAnoHoje * (1 + crescimento),
+      faturamentoAMais: faturamentoAnoHoje * crescimento,
+      crescimento: crescimento * 100,
+      temFaturamento: faturamentoMes > 0 && crescimento > 0,
       horasMesHoje: horasMesHoje,
       custoMesHoje: horasMesHoje * valorHora,
       horasMesLivres: horasMesLivres,
@@ -46,11 +55,25 @@
     };
   }
 
+  // Texto digitado do jeito brasileiro: "100.000", "R$ 1.250,50", "13,8".
+  // Em reais, o ponto separa milhar; no percentual, ponto ou vírgula são decimais.
+  function lerTexto(texto, tipo) {
+    var t = String(texto == null ? '' : texto).trim();
+    if (tipo === 'moeda') t = t.replace(/[^\d,]/g, '').replace(',', '.');
+    else t = t.replace(/[^\d,.]/g, '').replace(',', '.');
+    var n = parseFloat(t);
+    return isFinite(n) ? n : 0;
+  }
+
   function milhar(inteiro) {
     return String(inteiro).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
 
   function formatar(valor, formato) {
+    if (formato === 'porcento') {
+      var p = Math.round(valor * 10) / 10;
+      return String(p).replace('.', ',') + '%';
+    }
     var n = Math.round(valor);
     if (formato === 'moeda') return 'R$ ' + milhar(n);
     if (formato === 'horas') return milhar(n) + (n === 1 ? ' hora' : ' horas');
@@ -71,18 +94,24 @@
   function ligar(form) {
     var avisoTimer = null;
 
+    function campoNumero(nome) {
+      var campo = form.querySelector('[name="' + nome + '"]');
+      if (!campo) return 0;
+      return campo.getAttribute('data-tipo') ? lerTexto(campo.value, campo.getAttribute('data-tipo')) : campo.value;
+    }
+
     function ler() {
       var minutos = 0;
       form.querySelectorAll('[data-minutos]').forEach(function (campo) {
         minutos += numero(campo.value, 0, 24 * 60) * numero(campo.getAttribute('data-minutos') || 1, 0, 60);
       });
-      var dias = form.querySelector('[name="dias"]');
-      var valor = form.querySelector('[name="valor"]');
       var meta = form.querySelector('[name="meta"]:checked');
       return {
+        faturamentoMes: campoNumero('faturamento'),
+        crescimento: campoNumero('crescimento'),
         minutosDia: minutos,
-        diasSemana: dias ? dias.value : 0,
-        valorHora: valor ? valor.value : 0,
+        diasSemana: campoNumero('dias'),
+        valorHora: campoNumero('valor'),
         meta: meta ? meta.value : 0
       };
     }
@@ -109,6 +138,12 @@
       form.querySelectorAll('[data-sem-valor]').forEach(function (el) {
         el.hidden = r.temValor;
       });
+      form.querySelectorAll('[data-com-faturamento]').forEach(function (el) {
+        el.hidden = !r.temFaturamento;
+      });
+      form.querySelectorAll('[data-sem-faturamento]').forEach(function (el) {
+        el.hidden = r.temFaturamento;
+      });
 
       // Leitor de tela: uma frase só, quando a pessoa para de mexer.
       var aviso = form.querySelector('[data-aviso]');
@@ -116,10 +151,21 @@
         clearTimeout(avisoTimer);
         avisoTimer = setTimeout(function () {
           aviso.textContent = 'Voltam ' + formatar(r.horasMesLivres, 'horas') + ' por mês' +
-            (r.temValor ? ', ' + formatar(r.valorAnoLivre, 'moeda') + ' por ano do seu tempo.' : '.');
+            (r.temValor ? ', ' + formatar(r.valorAnoLivre, 'moeda') + ' por ano do seu tempo.' : '.') +
+            (r.temFaturamento ? ' No ritmo de ' + formatar(r.crescimento, 'porcento') + ' ao ano, ' +
+              formatar(r.faturamentoAMais, 'moeda') + ' a mais de faturamento em 12 meses.' : '');
         }, 600);
       }
     }
+
+    // Ao sair do campo de reais, põe os pontos de milhar ("100000" vira "100.000").
+    form.querySelectorAll('[data-tipo="moeda"]').forEach(function (campo) {
+      campo.addEventListener('change', function () {
+        if (campo.value.indexOf(',') !== -1) return;
+        var n = lerTexto(campo.value, 'moeda');
+        if (n > 0) campo.value = milhar(Math.round(n));
+      });
+    });
 
     form.addEventListener('input', atualizar);
     form.addEventListener('change', atualizar);
@@ -138,6 +184,7 @@
 
   return {
     calcular: calcular,
+    lerTexto: lerTexto,
     formatar: formatar,
     rotuloControle: rotuloControle,
     SEMANAS_POR_MES: SEMANAS_POR_MES,
