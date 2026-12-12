@@ -270,7 +270,7 @@ for (const s of SIMULADORES) {
   });
 }
 
-test('ferramentas do Método: cada movimento com o sistema, o que mede e a situação de cada sistema', async () => {
+test('ferramentas do Método: Grid e Roda Comigo interligados, cada movimento com o sistema e a situação de cada um', async () => {
   const { contexto, pagina, registro } = await abrir({ dispositivo: 'iPhone 13' });
   await pagina.goto(servidor.url + '/metodo-roda/#ferramentas');
   const secao = pagina.locator('#ferramentas');
@@ -281,9 +281,16 @@ test('ferramentas do Método: cada movimento com o sistema, o que mede e a situa
   }
   assert.deepEqual(await secao.locator('.destino-nome').allInnerTexts(), ['NO SALÃO', 'FECHANDO PARCERIAS']);
   const sistemas = await secao.locator('.sistema').allInnerTexts();
-  assert.match(sistemas[0], /Cérebro Vértice[\s\S]*Uso interno[\s\S]*ainda não está aberto a clientes/);
+  assert.match(sistemas[0], /HAXIS Grid[\s\S]*Em uso[\s\S]*painel em segundos/);
+  assert.doesNotMatch(await secao.innerText(), /Cérebro Vértice/);
+  // A ligação entre os dois: planilha, painel no Grid, ação no Roda Comigo.
+  assert.deepEqual(await secao.locator('.elo-passo strong').allInnerTexts(), ['VOCÊ MANDA A PLANILHA', 'O GRID MONTA O PAINEL', 'O RODA COMIGO VIRA AÇÃO']);
+  assert.equal(await secao.locator('.elo-cta a').getAttribute('href'), '../roda-comigo/app/#planilha');
+  const prototipo = await contexto.request.get(servidor.url + '/roda-comigo/app/');
+  assert.equal(prototipo.status(), 200);
+  assert.match(await prototipo.text(), /assets\/planilha\.js/);
   assert.match(sistemas[1], /Zaxi[\s\S]*Em construção[\s\S]*Ainda não está no ar/);
-  assert.match(sistemas[2], /Roda Comigo[\s\S]*Protótipo grátis[\s\S]*ainda não está no WhatsApp/);
+  assert.match(sistemas[2], /Roda Comigo[\s\S]*Protótipo grátis[\s\S]*lê a planilha[\s\S]*ainda não está no WhatsApp/);
   // Nada de contato, domínio ou preço dos sistemas na página.
   const texto = await secao.innerText();
   assert.doesNotMatch(texto, /@|haxiscore|https?:|R\$|\u2014/i);

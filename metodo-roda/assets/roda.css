@@ -2458,6 +2458,72 @@ html:not(.js) #botao-voltar {
 
 /* ---------- Ferramentas: movimentos do Método e sistemas da HAXIS ---------- */
 
+/* Da planilha à ação: o HAXIS Grid lê, o Roda Comigo transforma em tarefa */
+.elo {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.elo-passo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+  padding: 1rem 1.1rem 1.05rem;
+  border: 1px solid var(--verde);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(0, 200, 122, 0.1), rgba(0, 200, 122, 0.02));
+}
+
+.elo-num {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--verde);
+  color: var(--sobre-verde);
+  font-family: var(--titulo);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.elo-passo p {
+  margin: 0;
+  color: var(--apoio);
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+
+.elo-passo strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--texto);
+  font-family: var(--titulo);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.elo-cta {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  margin: 0.9rem 0 0;
+  text-align: center;
+}
+
+.elo-cta span {
+  color: var(--apoio);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
 .grade {
   display: grid;
   gap: 0.6rem;
@@ -2556,7 +2622,8 @@ html:not(.js) #botao-voltar {
   background: linear-gradient(180deg, rgba(0, 200, 122, 0.1), rgba(0, 200, 122, 0.02));
 }
 
-.destino-link {
+.destino-link,
+.elo-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -2624,6 +2691,16 @@ html:not(.js) #botao-voltar {
 @media (min-width: 30rem) {
   .destinos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .elo-passo + .elo-passo::before {
+    content: "";
+    position: absolute;
+    top: -0.65rem;
+    left: 2.3rem;
+    width: 2px;
+    height: 0.7rem;
+    background: var(--verde);
   }
 
   .fato {

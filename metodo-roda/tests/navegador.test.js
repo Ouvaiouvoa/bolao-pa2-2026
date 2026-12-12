@@ -686,6 +686,8 @@ test('links: todos os links internos e âncoras levam a algum lugar', { timeout:
     const links = await pagina.$$eval('a[href]', (as) => as.map((a) => a.href));
     for (const href of links) {
       const u = new URL(href);
+      // O botão para o protótipo do Roda Comigo sai deste módulo: quem confere é o teste do site montado.
+      if (u.origin === servidor.url && u.pathname.startsWith('/roda-comigo/')) continue;
       if (u.origin === servidor.url) {
         const resp = await contexto.request.get(u.origin + u.pathname);
         assert.equal(resp.status(), 200, `link quebrado: ${href}`);

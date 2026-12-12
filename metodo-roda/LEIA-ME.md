@@ -73,7 +73,7 @@ Inspirado no clima da página de bio de caiocarneiro.com (fundo preto, título g
 - Seções entram em cena ao rolar; as barras do gargalo crescem na tela; cada pergunta entra deslizando; o plano aparece etapa por etapa numa linha do tempo.
 - Quem pede menos movimento no aparelho vê tudo parado e já visível. Sem `IntersectionObserver` ou sem JavaScript, nada fica escondido.
 - As fontes saem do próprio site: nenhuma chamada ao Google Fonts.
-- Desde 12/12 há duas seções novas. A seção 04 ("As ferramentas") é o grid que liga cada movimento do RODA ao sistema que ajuda (Cérebro Vértice, Zaxi e Roda Comigo, com a situação de cada um) e ao que se mede, e mostra para onde vai o tempo que volta: o salão e as parcerias. A seção 06 ("A conta", título "O seu tempo de volta vira venda?") abre com três dados de negócios com fonte (Gallup 33%, Wharton 4,5%, Bloom 17%). Depois vem o simulador, em três partes. Primeiro, o crescimento: faturamento por mês e meta de crescimento ao ano, com 12,5% de exemplo. Em seguida, o tempo: a pessoa põe as horas por dia que gasta resolvendo o que a equipe poderia resolver, os dias por semana, o valor da hora e quanto quer passar para a equipe. A página mostra as horas e os reais que voltam por mês e por ano. Por fim, o salão: clientes atendidos por hora, conversão (12% de exemplo) e ticket médio. Os detalhes e as fontes estão em `../andrea-arrais/LEIA-ME.md`, seção "Simulador de ganho". A numeração ficou: 05 O que muda, 06 A conta, 07 Quem sou eu, 08 Diagnóstico, 09 Dúvidas.
+- Desde 12/12 há duas seções novas. A seção 04 ("As ferramentas", título "Da planilha à ação") mostra dois sistemas da HAXIS interligados, em três passos: você manda a planilha, o HAXIS Grid monta o painel, o Roda Comigo transforma a leitura em ação. O botão "Testar com a minha planilha" abre o protótipo já pedindo o arquivo (`../roda-comigo/app/#planilha`). Depois vem o grid que liga cada movimento do RODA ao sistema que ajuda (HAXIS Grid, Zaxi e Roda Comigo, com a situação de cada um) e ao que se mede, e para onde vai o tempo que volta: o salão e as parcerias. O Cérebro Vértice saiu da página em 12/12, a pedido da Andréa. A seção 06 ("A conta", título "O seu tempo de volta vira venda?") abre com três dados de negócios com fonte (Gallup 33%, Wharton 4,5%, Bloom 17%). Depois vem o simulador, em três partes. Primeiro, o crescimento: faturamento por mês e meta de crescimento ao ano, com 12,5% de exemplo. Em seguida, o tempo: a pessoa põe as horas por dia que gasta resolvendo o que a equipe poderia resolver, os dias por semana, o valor da hora e quanto quer passar para a equipe. A página mostra as horas e os reais que voltam por mês e por ano. Por fim, o salão: clientes atendidos por hora, conversão (12% de exemplo) e ticket médio. Os detalhes e as fontes estão em `../andrea-arrais/LEIA-ME.md`, seção "Simulador de ganho". A numeração ficou: 05 O que muda, 06 A conta, 07 Quem sou eu, 08 Diagnóstico, 09 Dúvidas.
 - Desde 12/12, a seção 02 mostra um celular com o plano de 7 dias pronto (`assets/mockup-plano.webp`, legenda "Exemplo: o plano que esta página monta com as suas respostas."). É um print real da página, não uma imagem feita por IA. O celular é o componente `.mockup` e `.aparelho` do `roda.css`, que a página principal e a página do Roda Comigo também usam.
 
 **Retrato.** Desde 08/12 a landing usa `assets/retrato.jpg` (1054x1400, 109 KB), a foto enviada no chat, só sem a barra do print. Está em `avatar` no `config.js` com `alt` vazio, porque a foto é decorativa ao lado do título.
@@ -88,7 +88,7 @@ Precisa de Node 18+ e do Playwright com Chromium (já vêm no ambiente de nuvem 
 
 ```bash
 cd metodo-roda
-npm test            # 28 testes: lógica + navegador (iPhone 13, Pixel 7, desktop, sem JavaScript)
+npm test            # 37 testes: lógica, simulador e navegador (iPhone 13, Pixel 7, desktop, sem JavaScript)
 npm run verificar   # sintaxe, arquivos citados nos HTMLs e estado da oferta
 npm run servir      # abre em http://127.0.0.1:8080/ para ver no navegador
 ```
@@ -108,7 +108,7 @@ O que os testes cobrem:
 - Oferta: sem dado oficial, não aparece preço, botão de pagamento, lista, garantia, vagas, desconto, depoimento ou módulo. Com uma configuração fictícia completa, mostra exatamente o que está no config e leva ao link de pagamento com a origem. Faltando um campo, volta a fechar.
 - Lista de interesse: só aparece com destino conectado e marcado como testado; só confirma quando o destino responde com sucesso (erro do servidor e falta de rede mostram erro, sem confirmação falsa).
 - Perguntas frequentes: abrem pelo teclado e o link para o Método RODA leva a origem da visita.
-- Links internos e âncoras das duas páginas.
+- Links internos e âncoras das duas páginas. O link para o protótipo do Roda Comigo sai desta pasta e é conferido pelo teste do site montado (`../andrea-arrais/tests/site.test.js`).
 
 ## Mensagem do direct
 

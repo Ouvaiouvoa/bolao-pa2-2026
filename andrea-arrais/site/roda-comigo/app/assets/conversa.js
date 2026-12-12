@@ -18,6 +18,7 @@
     { id: 'anotar', rotulo: 'Anota e solta' },
     { id: 'fechar', rotulo: 'Fechar o turno' },
     { id: 'equipe', rotulo: 'Minha equipe' },
+    { id: 'planilha', rotulo: 'Ler planilha' },
     { id: 'novato', rotulo: 'Chegou gente nova' },
     { id: 'lista', rotulo: 'Minha lista' },
     { id: 'semana', rotulo: 'Minha semana' }
@@ -30,6 +31,8 @@
   var DIAS_SEM_RETORNO = 2; // tarefa passada há 2 dias ou mais, sem retorno, pede uma cobrança
   var DIAS_SEMANA = 7;
   var LIMITE_AGENDA = 200;
+  var LIMITE_LEITURAS = 20; // resumos de planilha guardados para comparar com a próxima leitura
+  var LIMITE_LINHAS_PLANILHA = 2000;
   var DIA = 24 * 60 * 60 * 1000;
   var MINUTO = 60 * 1000;
 
@@ -395,7 +398,7 @@
   }
 
   function memoriaVazia() {
-    return { versao: 1, visitas: 0, notas: [], turnos: [], fechamentos: [], novatos: [], equipe: [], agenda: [], ultimaVisita: null, dicas: {} };
+    return { versao: 1, visitas: 0, notas: [], turnos: [], fechamentos: [], novatos: [], equipe: [], agenda: [], leituras: [], ultimaVisita: null, dicas: {} };
   }
 
   // Aceita o que veio do armazenamento e descarta o que não tem o formato certo.
@@ -428,6 +431,26 @@
         criado: String(a.criado || '')
       };
     });
+    // Das planilhas lidas fica só o resumo (nome e número de cada linha), para a próxima leitura comparar.
+    if (Array.isArray(bruto.leituras)) {
+      m.leituras = bruto.leituras.filter(function (l) {
+        return l && typeof l === 'object' && typeof l.id === 'string' && typeof l.kpi === 'string' && typeof l.dim === 'string' &&
+          isFinite(l.media) && !isNaN(Date.parse(l.quando)) && Array.isArray(l.itens);
+      }).slice(-LIMITE_LEITURAS).map(function (l) {
+        return {
+          id: l.id,
+          kpi: limpar(l.kpi),
+          dim: limpar(l.dim),
+          quando: new Date(l.quando).toISOString(),
+          media: Number(l.media),
+          pct: l.pct === true,
+          moeda: l.moeda === true,
+          inv: l.inv === true,
+          itens: l.itens.filter(function (x) { return x && typeof x.nome === 'string' && isFinite(x.valor); }).slice(0, 60)
+            .map(function (x) { return { nome: limpar(x.nome), valor: Number(x.valor) }; })
+        };
+      });
+    }
     if (typeof bruto.ultimaVisita === 'string' && !isNaN(Date.parse(bruto.ultimaVisita))) m.ultimaVisita = bruto.ultimaVisita;
     if (bruto.dicas && typeof bruto.dicas === 'object') m.dicas = { agenda: bruto.dicas.agenda === true };
     return m;
@@ -1019,6 +1042,8 @@
       return mostrarEquipe(m, agora);
     } else if (id === 'semana') {
       return resumoSemana(m, agora, ctx);
+    } else if (id === 'planilha') {
+      return pedirPlanilha(m);
     }
     return { memoria: m, sessao: s, saidas: saidas };
   }
@@ -1317,6 +1342,464 @@
     if (ctx && ctx.urlPlano) extra.link = { rotulo: 'Montar o plano de 7 dias', url: ctx.urlPlano };
     saidas.push(msg('Tem alguma decisão que sempre espera por você? O plano gratuito do Método RODA, da Andréa Arrais, ajuda a tirar essa decisão da sua agenda em 7 dias.', extra));
     return { memoria: m, sessao: sessaoVazia(), saidas: saidas };
+  }
+
+  // ---------- Planilha: a leitura do HAXIS Grid, virando tarefa ----------
+  // O gerente manda a planilha que já acompanha (venda, conversão, ruptura...). O motor acha a coluna de nomes
+  // e a de números, monta o painel (média, ranking) e diz quem é referência, quem puxa o resultado para baixo
+  // e qual é o ganho mais rápido, com as regras do HAXIS Grid. Cada sugestão vira tarefa com um toque e pode ir
+  // para alguém da equipe. Da planilha fica guardado só o resumo, para a próxima leitura mostrar se o número mexeu.
+
+  var LIMITE_BARRAS = 12;
+  var NOME_PCT = /%|percent|taxa|conv|ating|particip|identif|margem|share|cobertura|ades|aderen|eficien|indice/;
+  var NOME_MOEDA = /r\$|reais|venda|fatur|receita|valor|ticket|lucro|custo|despesa|tkm/;
+  var NOME_INVERTIDO = /ruptura|atraso|perda|quebra|falta|custo|despesa|devoluc|cancel|reclama|absente|turnover|rotatividade|erro|desvio|vencid|espera|fila|estorno/;
+  var NOME_CODIGO = /^(?:n[oº°.]?\s*|num(?:ero)?\s*(?:d[ae]\s*)?)?(?:loja|filial|unidade|cod(?:igo)?|id|matricula|cpf|cnpj|telefone|celular|cep|ano|mes|dia|data|semana|ordem|posicao|rank(?:ing)?)\b/;
+  var NOME_DIMENSAO = /loja|filial|gerente|vendedor|colaborador|atendente|nome|setor|equipe|unidade|regiao|regional|time|pessoa|funcionario|consultor|balconista|farmaceutic|caixa|categoria|produto|turno|praca|cidade/;
+  var LINHA_TOTAL = /^(?:total|totais|soma|geral|media|subtotal|consolidado)\b/;
+
+  // "R$ 1.234,56", "12,5%", "1.200", "0.125" ou número: devolve { n, pct } ou null.
+  function lerNumero(v) {
+    if (typeof v === 'number') return isFinite(v) ? { n: v, pct: false } : null;
+    var t = String(v == null ? '' : v).trim();
+    if (!t) return null;
+    var pct = /%$/.test(t);
+    var negativo = /^\(.*\)$/.test(t);
+    t = t.replace(/^\((.*)\)$/, '$1').replace(/r\$|%|\s/gi, '');
+    if (/^-/.test(t)) { negativo = !negativo; t = t.slice(1); }
+    if (!/^[\d.,]+$/.test(t) || !/\d/.test(t)) return null;
+    var ponto = t.lastIndexOf('.');
+    var virgula = t.lastIndexOf(',');
+    if (ponto >= 0 && virgula >= 0) {
+      t = ponto > virgula ? t.replace(/,/g, '') : t.replace(/\./g, '').replace(',', '.');
+    } else if (virgula >= 0) {
+      t = /^[1-9]\d{0,2}(?:,\d{3}){2,}$/.test(t) ? t.replace(/,/g, '') : t.replace(',', '.');
+    } else if (ponto >= 0 && /^[1-9]\d{0,2}(?:\.\d{3})+$/.test(t)) {
+      t = t.replace(/\./g, '');
+    }
+    if ((t.match(/\./g) || []).length > 1) return null;
+    var n = Number(t);
+    if (!isFinite(n)) return null;
+    return { n: negativo ? -n : n, pct: pct };
+  }
+
+  function numeroBR(n, casas) {
+    var p = Math.abs(n).toFixed(casas).split('.');
+    var inteiro = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    var zero = Number(Math.abs(n).toFixed(casas)) === 0;
+    return (n < 0 && !zero ? '-' : '') + inteiro + (p[1] ? ',' + p[1] : '');
+  }
+
+  function formatarValor(a, n) {
+    if (a.pct) return numeroBR(n, 1) + '%';
+    var abs = Math.abs(n);
+    if (a.moeda) return 'R$ ' + numeroBR(n, abs < 100 && abs !== Math.round(abs) ? 2 : 0);
+    return numeroBR(n, abs >= 100 || abs === Math.round(abs) ? 0 : abs >= 10 ? 1 : 2);
+  }
+
+  // Quanto falta (ou sobra) até a média: em pontos, para porcentagem; em %, para o resto.
+  function distancia(a, valor) {
+    var d = valor - a.media;
+    if (Math.abs(d) < 1e-9) return 'na média';
+    var lado = d > 0 ? 'acima da média' : 'abaixo da média';
+    if (a.pct) return numeroBR(Math.abs(d), 1) + ' pp ' + lado;
+    var rel = a.media ? Math.abs(d / a.media) * 100 : 0;
+    return numeroBR(rel, rel >= 1 ? 0 : 1) + '% ' + lado;
+  }
+
+  function quantoFalta(a, valor) {
+    var d = Math.abs(valor - a.media);
+    return a.pct ? numeroBR(d, 1) + ' pp' : formatarValor(a, d);
+  }
+
+  function letraColuna(i) {
+    return i < 26 ? String.fromCharCode(65 + i) : String(i + 1);
+  }
+
+  // Acha a linha de títulos e descreve cada coluna: número ou texto, porcentagem, dinheiro, "menor é melhor".
+  function montarTabela(linhas) {
+    var cab = -1;
+    for (var i = 0; i < Math.min(linhas.length, 20); i++) {
+      var cheias = linhas[i].filter(function (c) { return c !== '' && c != null; });
+      var textos = cheias.filter(function (c) { return lerNumero(c) === null; }).length;
+      if (cheias.length >= 2 && textos >= Math.ceil(cheias.length / 2)) { cab = i; break; }
+    }
+    if (cab < 0) return null;
+    var titulos = linhas[cab];
+    var dados = linhas.slice(cab + 1, cab + 1 + LIMITE_LINHAS_PLANILHA);
+    var largura = dados.reduce(function (w, l) { return Math.max(w, l.length); }, titulos.length);
+    var colunas = [];
+    for (var c = 0; c < largura; c++) {
+      var nome = limpar(titulos[c] == null ? '' : String(titulos[c])) || 'Coluna ' + letraColuna(c);
+      var f = dobrar(nome);
+      var cheios = 0;
+      var nums = [];
+      var comPct = false;
+      var comReal = false;
+      var distintos = {};
+      for (var k = 0; k < dados.length; k++) {
+        var v = dados[k][c];
+        if (v === '' || v == null) continue;
+        cheios++;
+        var x = lerNumero(v);
+        if (x) {
+          nums.push(x.n);
+          if (x.pct) comPct = true;
+        }
+        if (typeof v === 'string' && /r\$/i.test(v)) comReal = true;
+        distintos[String(v)] = true;
+      }
+      if (!cheios) continue;
+      var numerica = nums.length >= Math.ceil(cheios * 0.7);
+      var maior = nums.reduce(function (m, n) { return Math.max(m, Math.abs(n)); }, 0);
+      var pct = false;
+      var escala = 1;
+      if (numerica && comPct) pct = true;
+      else if (numerica && NOME_PCT.test(f) && !/r\$/.test(f) && !comReal) {
+        if (maior <= 1.5) { pct = true; escala = 100; } else if (maior <= 100) pct = true;
+      }
+      colunas.push({
+        i: c,
+        nome: curto(nome, 40),
+        numerica: numerica,
+        pct: pct,
+        escala: escala,
+        moeda: numerica && !pct && (comReal || NOME_MOEDA.test(f)),
+        invertida: NOME_INVERTIDO.test(f),
+        codigo: numerica && NOME_CODIGO.test(f),
+        distintos: Object.keys(distintos).length
+      });
+    }
+    return { colunas: colunas, dados: dados };
+  }
+
+  function colunaPorIndice(tab, i) {
+    return tab.colunas.filter(function (c) { return c.i === i; })[0] || null;
+  }
+
+  // A coluna de nomes: loja, pessoa, setor. Na falta de texto, o código da loja serve.
+  function escolherDimensao(tab) {
+    var boa = function (c) { return c.distintos >= 2 && c.distintos <= 80; };
+    var textos = tab.colunas.filter(function (c) { return !c.numerica && boa(c); });
+    var preferidas = textos.filter(function (c) { return NOME_DIMENSAO.test(dobrar(c.nome)); });
+    // Com um nome só, a coluna ainda serve: a análise pede pelo menos dois e diz isso.
+    return preferidas[0] || textos[0] || tab.colunas.filter(function (c) { return c.codigo && boa(c); })[0] ||
+      tab.colunas.filter(function (c) { return !c.numerica; })[0] || null;
+  }
+
+  function metricas(tab, dim) {
+    return tab.colunas.filter(function (c) { return c.numerica && !c.codigo && (!dim || c.i !== dim.i); });
+  }
+
+  // As regras do HAXIS Grid: média do grupo, quem é referência, quem puxa para baixo, o ganho mais rápido
+  // (o mais perto da média entre os que estão abaixo dela) e, em porcentagem, até onde a média sobe se
+  // todo mundo abaixo chegar nela. Porcentagem compara pela média de cada nome; o resto, pela soma.
+  function analisarPlanilha(tab, dimI, metI, inv) {
+    var col = colunaPorIndice(tab, metI);
+    var dim = colunaPorIndice(tab, dimI);
+    if (!col || !dim) return null;
+    var grupos = {};
+    var ordem = [];
+    var usadas = 0;
+    tab.dados.forEach(function (l) {
+      var nome = limpar(l[dimI] == null ? '' : String(l[dimI]));
+      if (!nome || LINHA_TOTAL.test(dobrar(nome))) return;
+      var x = lerNumero(l[metI]);
+      if (!x) return;
+      usadas++;
+      if (!grupos[nome]) { grupos[nome] = []; ordem.push(nome); }
+      grupos[nome].push(x.n * col.escala);
+    });
+    if (ordem.length < 2) return null;
+    var itens = ordem.map(function (nome) {
+      var v = grupos[nome];
+      var soma = v.reduce(function (s, n) { return s + n; }, 0);
+      return { nome: curto(nome, 60), valor: col.pct ? soma / v.length : soma };
+    });
+    itens.sort(function (x, y) { return inv ? x.valor - y.valor : y.valor - x.valor; });
+    var total = itens.reduce(function (s, x) { return s + x.valor; }, 0);
+    var media = total / itens.length;
+    var melhorQue = function (v) { return inv ? v < media - 1e-9 : v > media + 1e-9; };
+    var piorQue = function (v) { return inv ? v > media + 1e-9 : v < media - 1e-9; };
+    var abaixo = itens.filter(function (x) { return piorQue(x.valor); });
+    var alvo = abaixo.slice().sort(function (x, y) { return Math.abs(x.valor - media) - Math.abs(y.valor - media); })[0] || null;
+    var desvio = Math.sqrt(itens.reduce(function (s, x) { return s + Math.pow(x.valor - media, 2); }, 0) / itens.length);
+    var cv = media ? desvio / Math.abs(media) : 0;
+    var a = {
+      kpi: col.nome,
+      dim: dim.nome,
+      pct: col.pct,
+      moeda: col.moeda,
+      inv: !!inv,
+      linhas: usadas,
+      itens: itens,
+      media: media,
+      melhor: itens[0],
+      pior: itens[itens.length - 1],
+      alvo: alvo,
+      melhores: itens.filter(function (x) { return melhorQue(x.valor); }).length,
+      abaixo: abaixo.length,
+      amplitude: Math.abs(itens[0].valor - itens[itens.length - 1].valor),
+      consistencia: cv < 0.10 ? 'resultado parelho' : cv < 0.25 ? 'diferença moderada' : 'diferença grande',
+      novaMedia: null,
+      topo: null
+    };
+    a.tomDe = function (v) { return melhorQue(v) ? 'bom' : piorQue(v) ? 'ruim' : 'neutro'; };
+    if (col.pct && abaixo.length) {
+      a.novaMedia = itens.reduce(function (s, x) {
+        return s + (inv ? Math.min(x.valor, media) : Math.max(x.valor, media));
+      }, 0) / itens.length;
+    }
+    if (!col.pct && !inv && itens.every(function (x) { return x.valor >= 0; }) && total > 0 && itens.length >= 5) {
+      var n = Math.max(1, Math.ceil(itens.length * 0.2));
+      var parte = itens.slice(0, n).reduce(function (s, x) { return s + x.valor; }, 0);
+      a.topo = { n: n, parte: parte / total * 100 };
+    }
+    return a;
+  }
+
+  function chaveLeitura(l) {
+    return chaveNome(l.kpi) + '|' + chaveNome(l.dim);
+  }
+
+  function leituraAnterior(m, a, id) {
+    var k = chaveLeitura(a);
+    var antes = m.leituras.filter(function (l) { return l.id !== id && chaveLeitura(l) === k; });
+    return antes.length ? antes[antes.length - 1] : null;
+  }
+
+  function guardarLeitura(m, a, id, agora) {
+    var k = chaveLeitura(a);
+    m.leituras = m.leituras.filter(function (l) { return !(l.id === id && chaveLeitura(l) === k); });
+    m.leituras.push({
+      id: id, kpi: a.kpi, dim: a.dim, quando: agora.toISOString(), media: a.media, pct: a.pct, moeda: a.moeda, inv: a.inv,
+      itens: a.itens.slice(0, 60).map(function (x) { return { nome: x.nome, valor: x.valor }; })
+    });
+    while (m.leituras.length > LIMITE_LEITURAS) m.leituras.shift();
+  }
+
+  function desdeAnterior(a, ant) {
+    var d = a.media - ant.media;
+    var dia = diaCurto(new Date(ant.quando));
+    if (Math.abs(d) < 1e-9) return { texto: 'igual à leitura de ' + dia, tom: 'neutro', seta: '=' };
+    var melhorou = a.inv ? d < 0 : d > 0;
+    var quanto = a.pct ? numeroBR(Math.abs(d), 1) + ' pp' : formatarValor(a, Math.abs(d));
+    return { texto: quanto + (d > 0 ? ' a mais' : ' a menos') + ' que na leitura de ' + dia, tom: melhorou ? 'bom' : 'ruim', seta: d > 0 ? '↑' : '↓' };
+  }
+
+  function cartaoPainel(a, ant) {
+    var maior = a.itens.reduce(function (mx, x) { return Math.max(mx, Math.abs(x.valor)); }, 0) || 1;
+    var mostrar = a.itens;
+    var meio = 0;
+    if (mostrar.length > LIMITE_BARRAS) {
+      meio = mostrar.length - LIMITE_BARRAS;
+      mostrar = mostrar.slice(0, LIMITE_BARRAS / 2).concat(mostrar.slice(-LIMITE_BARRAS / 2));
+    }
+    var leitor = { bom: 'melhor que a média', ruim: 'pior que a média', neutro: 'na média' };
+    var barras = mostrar.map(function (x) {
+      var tom = a.tomDe(x.valor);
+      return { rotulo: curto(x.nome, 26), valor: formatarValor(a, x.valor), fracao: Math.round(Math.abs(x.valor) / maior * 1000) / 1000, tom: tom, leitor: leitor[tom] };
+    });
+    if (meio) barras.splice(LIMITE_BARRAS / 2, 0, { meio: true, rotulo: 'mais ' + meio + ' no meio da lista' });
+    var media = { rotulo: 'Média', valor: formatarValor(a, a.media) };
+    if (ant) media.contexto = desdeAnterior(a, ant);
+    return {
+      titulo: a.kpi + ' por ' + a.dim,
+      linhas: [
+        media,
+        { rotulo: 'Melhores que a média', valor: a.melhores + ' de ' + a.itens.length },
+        { rotulo: 'Do 1º ao último', valor: (a.pct ? numeroBR(a.amplitude, 1) + ' pp' : formatarValor(a, a.amplitude)) + ', ' + a.consistencia }
+      ],
+      barras: barras
+    };
+  }
+
+  function leituraPlanilha(a, ant) {
+    var itens = [];
+    itens.push(a.melhor.nome + ' é a referência: ' + formatarValor(a, a.melhor.valor) + ', ' + distancia(a, a.melhor.valor) + '.');
+    itens.push(a.pior.nome + ' puxa o resultado para baixo: ' + formatarValor(a, a.pior.valor) + ', ' + distancia(a, a.pior.valor) + '.');
+    if (a.alvo && a.alvo.nome !== a.pior.nome) {
+      itens.push(a.alvo.nome + ' está a ' + quantoFalta(a, a.alvo.valor) + ' da média: é o ganho mais rápido.');
+    }
+    if (a.novaMedia != null) itens.push('Se quem está pior que a média chegar nela, a média geral vai para ' + formatarValor(a, a.novaMedia) + '.');
+    if (a.topo) {
+      itens.push((a.topo.n === 1 ? 'O primeiro faz ' : 'Os ' + a.topo.n + ' primeiros fazem ') + numeroBR(a.topo.parte, 0) + '% do total' +
+        (a.topo.parte >= 70 ? ': se um deles cair, o total sente.' : '.'));
+    }
+    if (ant) {
+      var antes = {};
+      ant.itens.forEach(function (x) { antes[chaveNome(x.nome)] = x.valor; });
+      var juntos = 0;
+      var melhoraram = 0;
+      a.itens.forEach(function (x) {
+        var k = chaveNome(x.nome);
+        if (!Object.prototype.hasOwnProperty.call(antes, k)) return;
+        juntos++;
+        var d = x.valor - antes[k];
+        if (a.inv ? d < -1e-9 : d > 1e-9) melhoraram++;
+      });
+      if (juntos) {
+        itens.push('Desde a leitura de ' + diaCurto(new Date(ant.quando)) + ', ' + melhoraram + ' de ' + juntos + ' ' +
+          (melhoraram === 1 ? 'melhorou' : 'melhoraram') + '.');
+      }
+    }
+    return itens;
+  }
+
+  // As tarefas que a leitura sugere. Cada uma vira nota com um toque.
+  function textoAcao(a, acao) {
+    if (acao === 'trava') {
+      return { tipo: 'hoje', texto: 'Entender o que trava ' + a.pior.nome + ' em ' + a.kpi + ' (' + formatarValor(a, a.pior.valor) + ', ' + distancia(a, a.pior.valor) + ')' };
+    }
+    if (acao === 'foco') {
+      return { tipo: 'semana', texto: 'Acompanhar ' + a.alvo.nome + ' em ' + a.kpi + ': está a ' + quantoFalta(a, a.alvo.valor) + ' da média' };
+    }
+    return { tipo: 'semana', texto: 'Ver com ' + a.melhor.nome + ' o que faz diferente em ' + a.kpi + ' e levar para o resto' };
+  }
+
+  function acoesPlanilha(a, feitas) {
+    var o = [];
+    if (feitas.indexOf('trava') < 0) o.push({ id: 'pl:trava', rotulo: 'Entender o que trava ' + curto(a.pior.nome, 18) });
+    if (a.alvo && a.alvo.nome !== a.pior.nome && feitas.indexOf('foco') < 0) o.push({ id: 'pl:foco', rotulo: 'Acompanhar ' + curto(a.alvo.nome, 18) });
+    if (feitas.indexOf('pratica') < 0) o.push({ id: 'pl:pratica', rotulo: 'Levar a prática de ' + curto(a.melhor.nome, 18) });
+    return o;
+  }
+
+  function opcoesPlanilha(a, r) {
+    var outras = metricas(r.tabela, colunaPorIndice(r.tabela, r.dim)).filter(function (c) { return c.i !== r.met; }).slice(0, 2);
+    return acoesPlanilha(a, r.feitas || [])
+      .concat([{ id: 'pl:whats', rotulo: 'Resumo pro WhatsApp' }])
+      .concat(outras.map(function (c) { return { id: 'pl:col:' + c.i, rotulo: 'Ver ' + curto(c.nome, 22) }; }))
+      .concat([{ id: 'pl:inverter', rotulo: a.inv ? 'Aqui maior é melhor' : 'Aqui menor é melhor' }]);
+  }
+
+  function resumoPlanilha(a, agora) {
+    var l = [
+      'Leitura de ' + a.kpi + ' por ' + a.dim + ' (' + diaCurto(agora) + ')',
+      'Média: ' + formatarValor(a, a.media),
+      'Referência: ' + a.melhor.nome + ' (' + formatarValor(a, a.melhor.valor) + ')',
+      'Puxa para baixo: ' + a.pior.nome + ' (' + formatarValor(a, a.pior.valor) + ')'
+    ];
+    if (a.alvo && a.alvo.nome !== a.pior.nome) l.push('Ganho mais rápido: ' + a.alvo.nome + ', a ' + quantoFalta(a, a.alvo.valor) + ' da média');
+    l.push('Esta semana: entender o que trava ' + a.pior.nome + ' e levar a prática de ' + a.melhor.nome + ' para o resto.');
+    return l.join('\n');
+  }
+
+  function pedirPlanilha(m, aviso) {
+    return {
+      memoria: m,
+      sessao: { fluxo: 'planilha', passo: 'arquivo', rascunho: {} },
+      saidas: [msg(aviso || 'Manda a planilha que você já acompanha: venda, conversão, ruptura, por loja, por pessoa ou por setor. Pode ser .xlsx ou .csv. Eu leio aqui no aparelho, monto o painel e digo por onde começar.', {
+        opcoes: [{ id: 'arquivo', rotulo: 'Escolher a planilha', arquivo: true }, { id: 'inicio', rotulo: 'Início' }]
+      })]
+    };
+  }
+
+  function mostrarPainel(m, s, agora, primeira) {
+    var r = s.rascunho;
+    var a = analisarPlanilha(r.tabela, r.dim, r.met, r.inv);
+    if (!a) {
+      var col = colunaPorIndice(r.tabela, r.met);
+      return pedirPlanilha(m, 'Preciso de pelo menos dois nomes com número em “' + (col ? col.nome : 'uma coluna') + '” para comparar. Confere a planilha e mande de novo.');
+    }
+    var ant = leituraAnterior(m, a, r.leitura);
+    guardarLeitura(m, a, r.leitura, agora);
+    return {
+      memoria: m,
+      sessao: s,
+      saidas: [
+        msg((primeira ? 'Li “' + r.nome + '” aqui no aparelho, ela não sai dele. ' : '') + 'Este é o painel de ' + a.kpi + ' por ' + a.dim + ':', { cartao: cartaoPainel(a, ant) }),
+        msg('', { cartao: { titulo: 'O que a planilha diz', grupos: [{ titulo: '', itens: leituraPlanilha(a, ant) }] } }),
+        msg('Quer virar tarefa? Toque numa ação. Depois dá pra passar pra alguém da equipe.', { opcoes: opcoesPlanilha(a, r) })
+      ]
+    };
+  }
+
+  var ERROS_PLANILHA = {
+    xls: 'Esse arquivo é .xls, o formato antigo do Excel. Abra no Excel, salve como .xlsx ou .csv e mande de novo.',
+    grande: 'A planilha passa de 8 MB. Salve só a aba que importa, em .xlsx ou .csv, e mande de novo.',
+    vazia: 'A planilha veio vazia. Confere se a aba com os números é a primeira e mande de novo.',
+    formato: 'Não consegui ler esse arquivo. Mande em .xlsx ou .csv.'
+  };
+
+  // entrada: { tipo: 'planilha', nome, linhas } (lida pela tela) ou { tipo: 'planilha', erro }.
+  function receberPlanilha(m, entrada, agora) {
+    if (entrada.erro || !Array.isArray(entrada.linhas)) return pedirPlanilha(m, ERROS_PLANILHA[entrada.erro] || ERROS_PLANILHA.formato);
+    var linhas = entrada.linhas.filter(Array.isArray).slice(0, LIMITE_LINHAS_PLANILHA + 20).map(function (l) {
+      return l.slice(0, 40).map(function (c) {
+        return typeof c === 'number' ? (isFinite(c) ? c : '') : limpar(c == null ? '' : String(c)).slice(0, 120);
+      });
+    });
+    var tab = montarTabela(linhas);
+    if (!tab) return pedirPlanilha(m, 'Não achei a linha de títulos. A primeira linha com texto precisa ter o nome de cada coluna, por exemplo: Loja, Venda, Conversão.');
+    var dim = escolherDimensao(tab);
+    if (!dim) return pedirPlanilha(m, 'Não achei uma coluna de nomes para comparar: loja, pessoa ou setor. Confere a planilha e mande de novo.');
+    var mets = metricas(tab, dim);
+    if (!mets.length) return pedirPlanilha(m, 'Não achei uma coluna de números para comparar. Confere a planilha e mande de novo.');
+    var s = {
+      fluxo: 'planilha',
+      passo: 'ver',
+      rascunho: {
+        nome: curto(limpar(entrada.nome || 'planilha'), 60),
+        tabela: tab,
+        dim: dim.i,
+        met: mets[0].i,
+        inv: mets[0].invertida,
+        leitura: novoId(m.leituras, agora, 'l'),
+        feitas: [],
+        ultima: null
+      }
+    };
+    return mostrarPainel(m, s, agora, true);
+  }
+
+  function passoPlanilha(m, s, e, agora) {
+    var r = s.rascunho || {};
+    if (e.tipo !== 'opcao') return null;
+    if (e.id === 'arquivo') return pedirPlanilha(m);
+    if (!r.tabela) return null;
+    if (/^quando:/.test(e.id) && r.ultima) return passoAnotar(m, sessaoDoItem(r.ultima), e, agora);
+    if (/^pl:col:\d+$/.test(e.id)) {
+      var col = colunaPorIndice(r.tabela, Number(e.id.slice(7)));
+      if (!col || !col.numerica || col.i === r.dim) return null;
+      r.met = col.i;
+      r.inv = col.invertida;
+      r.feitas = [];
+      r.ultima = null;
+      return mostrarPainel(m, s, agora, false);
+    }
+    if (e.id === 'pl:inverter') {
+      r.inv = !r.inv;
+      r.feitas = [];
+      r.ultima = null;
+      return mostrarPainel(m, s, agora, false);
+    }
+    var a = analisarPlanilha(r.tabela, r.dim, r.met, r.inv);
+    if (!a) return null;
+    if (e.id === 'pl:whats') {
+      return {
+        memoria: m,
+        sessao: s,
+        saidas: [msg('Pronto pra mandar pra equipe ou pra quem acompanha a loja:', {
+          link: { rotulo: 'Mandar o resumo no WhatsApp', url: linkWhats(resumoPlanilha(a, agora)) },
+          opcoes: acoesPlanilha(a, r.feitas).concat([{ id: 'inicio', rotulo: 'Início' }])
+        })]
+      };
+    }
+    var acao = { 'pl:trava': 'trava', 'pl:foco': 'foco', 'pl:pratica': 'pratica' }[e.id];
+    if (!acao || (acao === 'foco' && !a.alvo)) return null;
+    var t = textoAcao(a, acao);
+    var nota = anotar(m, agora, t.texto, t.tipo, null);
+    if (r.feitas.indexOf(acao) < 0) r.feitas.push(acao);
+    r.ultima = nota.id;
+    return {
+      memoria: m,
+      sessao: s,
+      saidas: [msg('Anotei ' + ondeFicou(nota, agora) + ': ' + nota.texto + '.', {
+        nota: true,
+        opcoes: [{ id: 'quando:equipe', rotulo: 'Passar pra alguém' }].concat(acoesPlanilha(a, r.feitas)).concat([{ id: 'lista', rotulo: 'Minha lista' }])
+      })]
+    };
   }
 
   // ---------- Anotar, marcar e ajustar ----------
@@ -1835,7 +2318,7 @@
 
   var PASSOS = {
     anotar: passoAnotar, abrir: passoAbrir, fechar: passoFechar, novato: passoNovato, lista: passoLista, equipe: passoEquipe,
-    lembrar: passoLembrar, pergunta: passoPergunta, desfazer: passoDesfazer
+    lembrar: passoLembrar, pergunta: passoPergunta, desfazer: passoDesfazer, planilha: passoPlanilha
   };
 
   // ---------- Entender a mensagem solta ----------
@@ -1855,6 +2338,7 @@
     if (/^(?:chegou|entrou|comecou)\s+(?:gente\s+nova|alguem(?:\s+nov[oa])?|uma\s+pessoa\s+nova|(?:um|uma)\s+(?:funcionari[oa]|vendedora?)\s+nov[oa]|funcionari[oa]\s+nov[oa])(?:\s+na\s+(?:equipe|loja))?$|^(?:gente\s+nova|novat[oa])$/.test(f)) return 'novato';
     if (/^(?:(?:minha|ver\s+(?:a|minha)|mostra\s+(?:a|minha))\s+)?equipe$|^como\s+(?:esta|ta)\s+(?:a|minha)\s+equipe$/.test(f)) return 'equipe';
     if (/^(?:minha\s+semana|resumo\s+da\s+semana|como\s+foi\s+(?:a|minha)\s+semana)$/.test(f)) return 'semana';
+    if (/^(?:(?:quero\s+|vou\s+|vamos\s+)?(?:ler|le|abrir|abre|mandar|manda|enviar|envia|subir|sobe|analisar|analisa)\s+(?:a\s+|uma\s+|minha\s+)?)?planilha(?:\s+da\s+loja)?$/.test(f)) return 'planilha';
     if (/^(?:(?:minha|ver\s+(?:a|minha)|mostra\s+(?:a|minha))\s+)?lista$|^(?:minhas\s+)?pendencias$|^o\s+que\s+(?:esta|ta)\s+pendente$/.test(f)) return 'lista';
     return null;
   }
@@ -1882,6 +2366,7 @@
                 '“Fiz a vitrine”: marco como feito',
                 '“Adia a reunião pra sexta” ou “desmarca a reunião”',
                 '“O que tenho amanhã?”',
+                '“Ler planilha”: monto o painel e digo por onde começar',
                 '“Abrir o turno”, “fechar o turno” ou “minha semana”'
               ]
             }]
@@ -2127,6 +2612,8 @@
     var m = copiar(memoria);
     if (!Array.isArray(m.agenda)) m.agenda = [];
     if (!m.dicas || typeof m.dicas !== 'object') m.dicas = {};
+    if (!Array.isArray(m.leituras)) m.leituras = [];
+    if (entrada && entrada.tipo === 'planilha') return receberPlanilha(m, entrada, agora);
     var s = copiar(sessao || sessaoVazia());
     var e = { tipo: entrada.tipo };
     if (entrada.tipo === 'texto') e.texto = limpar(entrada.texto);
@@ -2276,6 +2763,7 @@
     instrucoesIA: instrucoesIA,
     lerRespostaIA: lerRespostaIA,
     aplicarIA: aplicarIA,
+    lerNumero: lerNumero,
     linkWhats: linkWhats
   };
 });

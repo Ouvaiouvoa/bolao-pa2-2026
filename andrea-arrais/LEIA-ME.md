@@ -108,11 +108,18 @@ Dados citados na página, com a fonte:
   O crescimento passou a ser a "meta de crescimento ao ano", com 12,5% de exemplo (o número que a Andréa sugeriu), e não um dado de mercado.
 - **Roda Comigo:** continua com os 13,8% da Abrafarma, porque o público é gerente de loja.
 - **Grid "As ferramentas"** (seção 04 do Método): cada movimento do RODA com o que se faz, o sistema que ajuda e o que se mede. Logo abaixo, "Para onde vai o tempo que volta": no salão (com link para a conta) e fechando parcerias (Zaxi). A Andréa escolheu mostrar os sistemas pelo nome, como ferramentas do Método, com a situação de cada um:
-  - Cérebro Vértice: "Uso interno" (hoje é do Grupo Vértice e não está aberto a clientes);
+  - Cérebro Vértice: "Uso interno" (hoje é do Grupo Vértice e não está aberto a clientes). Trocado pelo HAXIS Grid no terceiro pedido, abaixo;
   - Zaxi: "Em construção" (não está no ar);
   - Roda Comigo: "Protótipo grátis".
 
   O que o grid diz de cada sistema saiu do código no repositório privado `cerebro-vertice` (README do Cérebro Vértice e do Zaxi). Nenhum contato, domínio, preço ou dado da HAXIS foi trazido, e o teste barra `@`, `haxiscore`, links e "R$" na seção. Quando um sistema entrar no ar, troque o selo e o texto em `metodo-roda/index.html`, seção `#ferramentas`, e o teste correspondente em `tests/site.test.js`.
+
+**HAXIS Grid + Roda Comigo, interligados (12/12/2026, terceiro pedido).** A Andréa pediu para tirar o Cérebro Vértice e pôr o Grid com o Roda Comigo, interligados: manda a planilha, o painel sai em segundos e já vira orientação e ação. Ela pediu para procurar o que já existe na HAXIS. Achamos o HAXIS Grid ("Dashboard Excel Inteligente"): é a aba "Analisar planilha" do HAXIS Campo, e uma cópia do `grid.html` está no Drive. O que mudou:
+- **Método, seção 04**, agora "Da planilha à ação": três passos (você manda a planilha, o Grid monta o painel, o Roda Comigo vira ação) e o botão "Testar com a minha planilha", que abre o protótipo já pedindo o arquivo. No grid, o HAXIS Grid entra no lugar do Cérebro Vértice, com o selo "Em uso" (o HAXIS Campo está no ar; troque o selo se o Grid não estiver aberto a clientes). Reconhecer e Organizar passam a ser o Grid; Delegar e Acompanhar, o Roda Comigo, que compara a planilha nova com a anterior.
+- **Roda Comigo:** ganhou "Ler planilha", com as regras de leitura do Grid reescritas para rodar no aparelho. Detalhes em `../roda-comigo/LEIA-ME.md`.
+- **Esta página:** o cartão do Roda Comigo cita a planilha.
+
+  Nada do Grid foi copiado para o repositório além das regras de leitura (sem domínio, rota, plano, preço ou conta). O Grid completo continua separado: hoje não há envio automático entre os dois.
 
 **Para atualizar o 13,8%** (só na página do Roda Comigo): quando a Abrafarma publicar um número novo, troque o texto do cartão `.fato`, a dica e o `value` do campo `crescimento` em `roda-comigo/landing/index.html`. Depois ajuste os valores esperados em `tests/site.test.js` e rode `npm run montar`.
 

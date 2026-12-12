@@ -31,7 +31,7 @@ function aparelho(nome) {
 // ia: imita o recurso "sample" do Claude. Recebe o texto da instrução e devolve { text } ou lança { code }.
 // salvo: o que já estaria guardado no aparelho (vai para o localStorage antes de a página abrir).
 // relogio: data e hora em que a página abre (o tempo corre normalmente a partir dela).
-async function abrir({ dispositivo = 'iPhone 13', ia, salvo, relogio } = {}) {
+async function abrir({ dispositivo = 'iPhone 13', ia, salvo, relogio, ancora = '' } = {}) {
   const base = dispositivo ? aparelho(dispositivo) : { viewport: { width: 1280, height: 900 } };
   const contexto = await navegador.newContext({ ...base, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
   const registro = { erros: [], requisicoes: [], perguntas: [] };
@@ -62,7 +62,7 @@ async function abrir({ dispositivo = 'iPhone 13', ia, salvo, relogio } = {}) {
     if (m.type() === 'error') registro.erros.push('console: ' + m.text());
   });
   pagina.on('dialog', (d) => d.accept());
-  await pagina.goto(servidor.url + PREFIXO);
+  await pagina.goto(servidor.url + PREFIXO + ancora);
   await pagina.locator('.linha-rc .bolha').first().waitFor();
   return { contexto, pagina, registro };
 }
@@ -95,7 +95,7 @@ test('abre no celular sem erro, se apresenta como IA e não cria rolagem lateral
   assert.equal(await pagina.locator('.dia').first().innerText(), 'Hoje');
   // O menu completo fica no botão ao lado do campo.
   await abrirMenu(pagina);
-  assert.equal(await pagina.locator('#atalhos button').count(), 8);
+  assert.equal(await pagina.locator('#atalhos button').count(), 9);
   assert.equal(await pagina.locator('#mais').getAttribute('aria-expanded'), 'true');
   await pagina.click('#mais');
   assert.equal(await pagina.locator('#atalhos').isVisible(), false);
@@ -451,6 +451,65 @@ test('lembrete que passou com a página fechada aparece ao abrir, e dá pra adia
   assert.match(await ultimaBolha(pagina).innerText(), /te lembro de novo hoje às 12h15/);
   await pagina.clock.fastForward('00:16:00');
   await pagina.locator('.bolha-lembrete', { hasText: 'Agora, 12h15' }).waitFor();
+  assert.deepEqual(registro.erros, []);
+  await contexto.close();
+});
+
+test('planilha: escolhe o arquivo, vê o painel em segundos e a leitura vira tarefa, sem nada sair do aparelho', async () => {
+  const path = require('node:path');
+  const { contexto, pagina, registro } = await abrir({ relogio: new Date('2026-12-11T09:00:00-03:00') });
+  await abrirMenu(pagina);
+  await tocar(pagina, 'Ler planilha');
+  const escolher = pagina.locator('#atalhos .atalho-arquivo');
+  assert.equal(await escolher.innerText(), 'Escolher a planilha');
+  const caixa = await escolher.boundingBox();
+  assert.ok(caixa.height >= 44, 'alvo de toque de pelo menos 44 px');
+
+  await pagina.locator('#atalhos input[type=file]').setInputFiles(path.join(__dirname, 'planilhas', 'lojas.xlsx'));
+  await pagina.locator('.painel-barras').waitFor();
+  await pagina.waitForFunction(() => !document.getElementById('digitando'));
+  assert.match(await pagina.locator('.linha-voce .bolha-texto').last().innerText(), /^Planilha: lojas\.xlsx$/);
+  const painel = pagina.locator('.cartao', { has: pagina.locator('.painel-barras') }).last();
+  assert.match(await painel.innerText(), /Conversão % por Loja/i);
+  assert.equal(await painel.locator('.pb').count(), 5);
+  assert.equal(await painel.locator('.pb-bom').count(), 2);
+  // A palavra vai junto da cor, para quem usa leitor de tela.
+  assert.equal(await painel.locator('.pb').first().locator('.so-leitor').innerText(), ', melhor que a média');
+  const largura = await painel.locator('.pb-cheia').first().evaluate((e) => e.style.width);
+  assert.equal(largura, '100%');
+  assert.match(await pagina.locator('.cartao').last().innerText(), /Loja 103 puxa o resultado para baixo/);
+
+  await tocar(pagina, 'Acompanhar Loja 102');
+  assert.match(await ultimaBolha(pagina).innerText(), /Anotei pra essa semana: Acompanhar Loja 102 em Conversão %/);
+  await tocar(pagina, 'Passar pra alguém');
+  await escrever(pagina, 'Bruno');
+  assert.equal(await pagina.locator('.bolha-link').last().innerText(), 'Avisar Bruno no WhatsApp');
+
+  // O resumo da leitura fica guardado; a planilha, não.
+  const salvo = await pagina.evaluate(() => JSON.parse(localStorage.getItem('roda-comigo:v1')));
+  assert.equal(salvo.memoria.leituras.length, 1);
+  assert.doesNotMatch(JSON.stringify(salvo.memoria), /Gerente|Elisa|182000\.5/);
+  assert.deepEqual(registro.erros, []);
+  assert.deepEqual(registro.requisicoes.filter((u) => !u.startsWith(servidor.url)), [], 'nada sai do aparelho');
+  await contexto.close();
+});
+
+test('planilha: arquivo do Excel antigo pede pra salvar em .xlsx', async () => {
+  const { contexto, pagina, registro } = await abrir();
+  await escrever(pagina, 'ler planilha');
+  await pagina.locator('#atalhos input[type=file]').setInputFiles({ name: 'antigo.xls', mimeType: 'application/vnd.ms-excel', buffer: Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0, 0]) });
+  await pagina.locator('.linha-rc .bolha', { hasText: 'formato antigo do Excel' }).waitFor();
+  assert.equal(await pagina.locator('#atalhos .atalho-arquivo').count(), 1, 'dá pra escolher de novo');
+  assert.deepEqual(registro.erros, []);
+  await contexto.close();
+});
+
+test('planilha: vindo do botão da página do Método (#planilha), já pede o arquivo', async () => {
+  // Abre já com a âncora: mudar só a âncora de uma página aberta não recarrega o app.
+  const { contexto, pagina, registro } = await abrir({ ancora: '#planilha' });
+  await pagina.locator('#atalhos .atalho-arquivo').waitFor();
+  assert.match(await ultimaBolha(pagina).innerText(), /Manda a planilha que você já acompanha/);
+  assert.equal(await pagina.evaluate(() => location.hash), '', 'recarregar não pede de novo');
   assert.deepEqual(registro.erros, []);
   await contexto.close();
 });

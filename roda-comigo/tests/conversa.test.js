@@ -780,3 +780,178 @@ test('carregar a agenda: descarta o que não tem formato e mantém o resto', () 
   assert.equal(m.ultimaVisita, null);
   assert.deepEqual(m.dicas, { agenda: true });
 });
+
+// ---------- Planilha (a leitura do HAXIS Grid, virando tarefa) ----------
+
+const LOJAS = [
+  ['Painel de dezembro'],
+  ['Loja', 'Gerente', 'Conversão %', 'Venda (R$)', 'Ruptura %'],
+  ['Loja 101', 'Ana', 0.142, 182000.5, 0.021],
+  ['Loja 102', 'Bruno', 0.118, 151230, 0.035],
+  ['Loja 103', 'Carla', 0.097, 120400, 0.05],
+  ['Loja 104', 'Davi', 0.131, 170900, 0.028],
+  ['Loja 105', 'Elisa', 0.109, 133700, 0.041],
+  ['Total', '', 0.119, 758230.5, 0.035]
+];
+
+function lerPlanilha(memoria, linhas, nome, agora) {
+  return RC.responder(memoria || RC.memoriaVazia(), RC.sessaoVazia(), { tipo: 'planilha', nome: nome || 'lojas.xlsx', linhas }, agora || AGORA, CTX);
+}
+
+test('lerNumero entende número do jeito brasileiro', () => {
+  assert.deepEqual(RC.lerNumero('R$ 1.234,56'), { n: 1234.56, pct: false });
+  assert.deepEqual(RC.lerNumero('12,5%'), { n: 12.5, pct: true });
+  assert.deepEqual(RC.lerNumero('1.200'), { n: 1200, pct: false });
+  assert.deepEqual(RC.lerNumero('0.125'), { n: 0.125, pct: false });
+  assert.deepEqual(RC.lerNumero('0,125'), { n: 0.125, pct: false });
+  assert.deepEqual(RC.lerNumero('1,234.5'), { n: 1234.5, pct: false });
+  assert.deepEqual(RC.lerNumero('(3,5)'), { n: -3.5, pct: false });
+  assert.deepEqual(RC.lerNumero(-2), { n: -2, pct: false });
+  assert.equal(RC.lerNumero('Loja 12'), null);
+  assert.equal(RC.lerNumero(''), null);
+  assert.equal(RC.lerNumero('1.2.3,4.5'), null);
+});
+
+test('planilha: pede o arquivo pelo menu ou por texto', () => {
+  for (const entrada of [{ op: 'planilha' }, 'ler planilha', 'manda a planilha', 'planilha']) {
+    const { todas, s } = conversar(null, [entrada]);
+    assert.match(todas[0].texto, /\.xlsx ou \.csv\. Eu leio aqui no aparelho/);
+    assert.deepEqual(todas[0].opcoes[0], { id: 'arquivo', rotulo: 'Escolher a planilha', arquivo: true });
+    assert.equal(s.fluxo, 'planilha');
+  }
+});
+
+test('planilha: monta o painel e diz quem é referência, quem puxa pra baixo e o ganho mais rápido', () => {
+  const r = lerPlanilha(null, LOJAS);
+  assert.equal(r.saidas[0].texto, 'Li “lojas.xlsx” aqui no aparelho, ela não sai dele. Este é o painel de Conversão % por Loja:');
+  const painel = r.saidas[0].cartao;
+  assert.equal(painel.titulo, 'Conversão % por Loja');
+  assert.deepEqual(painel.linhas.map((l) => l.rotulo + ': ' + l.valor), [
+    'Média: 11,9%',
+    'Melhores que a média: 2 de 5',
+    'Do 1º ao último: 4,5 pp, diferença moderada'
+  ]);
+  // A linha "Total" não entra; a ordem é do melhor para o pior.
+  assert.deepEqual(painel.barras.map((b) => b.rotulo + ' ' + b.valor + ' ' + b.tom), [
+    'Loja 101 14,2% bom', 'Loja 104 13,1% bom', 'Loja 102 11,8% ruim', 'Loja 105 10,9% ruim', 'Loja 103 9,7% ruim'
+  ]);
+  assert.equal(painel.barras[0].fracao, 1);
+  assert.equal(painel.barras[0].leitor, 'melhor que a média');
+  assert.deepEqual(r.saidas[1].cartao.grupos[0].itens, [
+    'Loja 101 é a referência: 14,2%, 2,3 pp acima da média.',
+    'Loja 103 puxa o resultado para baixo: 9,7%, 2,2 pp abaixo da média.',
+    'Loja 102 está a 0,1 pp da média: é o ganho mais rápido.',
+    'Se quem está pior que a média chegar nela, a média geral vai para 12,6%.'
+  ]);
+  assert.deepEqual(opcoes(r.saidas), ['pl:trava', 'pl:foco', 'pl:pratica', 'pl:whats', 'pl:col:3', 'pl:col:4', 'pl:inverter']);
+  // Da planilha, a memória guarda só o resumo.
+  assert.equal(r.memoria.leituras.length, 1);
+  assert.deepEqual(Object.keys(r.memoria.leituras[0]).sort(), ['dim', 'id', 'inv', 'itens', 'kpi', 'media', 'moeda', 'pct', 'quando']);
+});
+
+test('planilha: cada ação vira tarefa, e a tarefa pode ir pra alguém da equipe', () => {
+  const r = lerPlanilha(null, LOJAS);
+  const { todas, m } = conversar(r.memoria, [{ op: 'pl:foco' }, { op: 'pl:trava' }, { op: 'quando:equipe' }, 'Bruno'], r.sessao);
+  assert.equal(todas[0].texto, 'Anotei pra essa semana: Acompanhar Loja 102 em Conversão %: está a 0,1 pp da média.');
+  assert.deepEqual(todas[0].opcoes.map((o) => o.id), ['quando:equipe', 'pl:trava', 'pl:pratica', 'lista']);
+  assert.equal(todas[1].texto, 'Anotei pra hoje: Entender o que trava Loja 103 em Conversão % (9,7%, 2,2 pp abaixo da média).');
+  assert.deepEqual(todas[1].opcoes.map((o) => o.id), ['quando:equipe', 'pl:pratica', 'lista']);
+  assert.match(textos(todas), /fica com Bruno/);
+  const comBruno = m.notas.find((n) => n.quem === 'Bruno');
+  assert.equal(comBruno.texto, 'Entender o que trava Loja 103 em Conversão % (9,7%, 2,2 pp abaixo da média)');
+  assert.equal(m.notas.find((n) => n.tipo === 'semana').texto, 'Acompanhar Loja 102 em Conversão %: está a 0,1 pp da média');
+});
+
+test('planilha: outra coluna, dinheiro e concentração no topo', () => {
+  const r = lerPlanilha(null, LOJAS);
+  const { todas } = conversar(r.memoria, [{ op: 'pl:col:3' }], r.sessao);
+  assert.equal(todas[0].texto, 'Este é o painel de Venda (R$) por Loja:');
+  assert.equal(todas[0].cartao.linhas[0].valor, 'R$ 151.646');
+  assert.deepEqual(todas[1].cartao.grupos[0].itens, [
+    'Loja 101 é a referência: R$ 182.001, 20% acima da média.',
+    'Loja 103 puxa o resultado para baixo: R$ 120.400, 21% abaixo da média.',
+    'Loja 102 está a R$ 416 da média: é o ganho mais rápido.',
+    'O primeiro faz 24% do total.'
+  ]);
+});
+
+test('planilha: ruptura é "menor é melhor", e a próxima leitura mostra se mexeu', () => {
+  const r = lerPlanilha(null, LOJAS);
+  const { todas, m } = conversar(r.memoria, [{ op: 'pl:col:4' }], r.sessao);
+  assert.deepEqual(todas[1].cartao.grupos[0].itens.slice(0, 2), [
+    'Loja 101 é a referência: 2,1%, 1,4 pp abaixo da média.',
+    'Loja 103 puxa o resultado para baixo: 5,0%, 1,5 pp acima da média.'
+  ]);
+  assert.equal(opcoes(todas).pop(), 'pl:inverter');
+  assert.equal(todas[2].opcoes.pop().rotulo, 'Aqui maior é melhor');
+
+  // Uma semana depois, a Loja 103 baixou a ruptura.
+  const depois = LOJAS.map((l) => l.slice());
+  depois[4][4] = 0.03;
+  const semana = new Date('2026-12-18T09:00:00-03:00');
+  const r2 = lerPlanilha(m, depois, 'lojas-semana2.xlsx', semana);
+  const r3 = RC.responder(r2.memoria, r2.sessao, { tipo: 'opcao', id: 'pl:col:4' }, semana, CTX);
+  assert.deepEqual(r3.saidas[0].cartao.linhas[0].contexto, { texto: '0,4 pp a menos que na leitura de 11/12', tom: 'bom', seta: '↓' });
+  assert.equal(r3.saidas[1].cartao.grupos[0].itens.pop(), 'Desde a leitura de 11/12, 1 de 5 melhorou.');
+  // A conversão não mudou: a média fica igual à leitura anterior.
+  assert.deepEqual(r2.saidas[0].cartao.linhas[0].contexto, { texto: 'igual à leitura de 11/12', tom: 'neutro', seta: '=' });
+});
+
+test('planilha: resumo pronto pro WhatsApp', () => {
+  const r = lerPlanilha(null, LOJAS);
+  const { todas } = conversar(r.memoria, [{ op: 'pl:whats' }], r.sessao);
+  const url = new URL(todas[0].link.url);
+  assert.equal(url.origin + url.pathname, 'https://wa.me/');
+  assert.equal(url.searchParams.get('text'), [
+    'Leitura de Conversão % por Loja (11/12)',
+    'Média: 11,9%',
+    'Referência: Loja 101 (14,2%)',
+    'Puxa para baixo: Loja 103 (9,7%)',
+    'Ganho mais rápido: Loja 102, a 0,1 pp da média',
+    'Esta semana: entender o que trava Loja 103 e levar a prática de Loja 101 para o resto.'
+  ].join('\n'));
+});
+
+test('planilha: o que não dá pra ler vira um pedido claro', () => {
+  const pede = (r) => { assert.equal(r.sessao.fluxo, 'planilha'); assert.ok(r.saidas[0].opcoes[0].arquivo); return r.saidas[0].texto; };
+  const erro = (codigo) => pede(RC.responder(RC.memoriaVazia(), RC.sessaoVazia(), { tipo: 'planilha', erro: codigo }, AGORA, CTX));
+  assert.match(erro('xls'), /salve como \.xlsx ou \.csv/);
+  assert.match(erro('grande'), /passa de 8 MB/);
+  assert.match(erro('vazia'), /veio vazia/);
+  assert.match(erro('qualquer'), /Não consegui ler esse arquivo/);
+  assert.match(pede(lerPlanilha(null, [['só um título'], [1, 2], [3, 4]])), /Não achei a linha de títulos/);
+  assert.match(pede(lerPlanilha(null, [['Loja', 'Obs'], ['A', 'ok'], ['B', 'falta']])), /Não achei uma coluna de números/);
+  assert.match(pede(lerPlanilha(null, [['Loja', 'Venda'], ['A', '10']])), /pelo menos dois nomes com número em “Venda”/);
+  assert.equal(lerPlanilha(null, [['Loja', 'Venda'], ['A', '10']]).memoria.leituras.length, 0);
+});
+
+test('planilha: código da loja serve de nome quando não há coluna de texto', () => {
+  const r = lerPlanilha(null, [['Nº Loja', 'Venda'], [101, 'R$ 1.000'], [102, 'R$ 1.500'], [103, 'R$ 800']]);
+  assert.equal(r.saidas[0].cartao.titulo, 'Venda por Nº Loja');
+  assert.deepEqual(r.saidas[0].cartao.barras.map((b) => b.rotulo + ' ' + b.valor), ['102 R$ 1.500', '101 R$ 1.000', '103 R$ 800']);
+});
+
+test('planilha: lista longa mostra o topo e a base do ranking', () => {
+  const linhas = [['Vendedor', 'Vendas']];
+  for (let i = 1; i <= 20; i++) linhas.push(['Pessoa ' + i, i * 10]);
+  const barras = lerPlanilha(null, linhas).saidas[0].cartao.barras;
+  assert.equal(barras.length, 13);
+  assert.deepEqual(barras[6], { meio: true, rotulo: 'mais 8 no meio da lista' });
+  assert.equal(barras[0].rotulo, 'Pessoa 20');
+  assert.equal(barras[12].rotulo, 'Pessoa 1');
+});
+
+test('carregar descarta leituras de planilha fora do formato', () => {
+  const m = RC.carregar({
+    versao: 1,
+    leituras: [
+      { id: 'l1', kpi: 'Venda', dim: 'Loja', quando: '2026-12-10T12:00:00.000Z', media: 10, itens: [{ nome: 'A', valor: 5 }, { nome: 'B', valor: 'x' }] },
+      { id: 'l2', kpi: 'Venda', dim: 'Loja', quando: 'ontem', media: 10, itens: [] },
+      { id: 3, kpi: 'Venda', dim: 'Loja', quando: '2026-12-10T12:00:00.000Z', media: 10, itens: [] },
+      'lixo'
+    ]
+  });
+  assert.equal(m.leituras.length, 1);
+  assert.deepEqual(m.leituras[0].itens, [{ nome: 'A', valor: 5 }]);
+  assert.equal(m.leituras[0].pct, false);
+});

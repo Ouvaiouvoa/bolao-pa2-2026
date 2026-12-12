@@ -69,11 +69,18 @@ Para uma loja, "às 3" vira 15h. "A segunda via", "as 3 caixas" e "chegou tarde"
   - a lista vem por grupo e diz há quanto tempo cada coisa espera;
   - a semana compara com a anterior em palavras ("2 a mais que na semana anterior"), não só pela cor;
   - a semana traz o link para o plano gratuito do Método RODA.
+- **Ler planilha (HAXIS Grid + Roda Comigo):** a pessoa toca em "Ler planilha" (ou escreve "ler planilha") e escolhe um arquivo .xlsx ou .csv. Em segundos aparece:
+  - o painel do indicador por loja, pessoa ou setor: média, quantos estão acima, do 1º ao último e uma barra por nome, com "melhor" ou "pior que a média" escrito (e lido pelo leitor de tela), não só na cor;
+  - a orientação, com as regras de leitura do HAXIS Grid: a referência, quem puxa o resultado para baixo, o ganho mais rápido (quem está logo abaixo da média), o quanto o resultado é parelho, quanto a média sobe se quem está abaixo chegar nela (porcentagem) ou quanto os 20% do topo somam (valores);
+  - as ações, que viram tarefa na hora: "Entender o que trava" (hoje), "Acompanhar" e "Ver o que faz diferente e levar para o resto" (essa semana). Depois dá para passar a tarefa para alguém da equipe, com o recado do WhatsApp;
+  - "Resumo pro WhatsApp", "Ver" outro indicador da planilha e "Aqui menor é melhor" para indicadores como ruptura e atraso (já reconhecidos pelo nome).
+
+  Na próxima planilha do mesmo indicador, o assistente compara com a anterior ("0,4 pp a menos que na leitura de 11/12" e quantos melhoraram). A planilha é lida no aparelho e não sai dele; da leitura, só fica guardado o resumo (nome e valor de cada um, até 60 nomes e 20 leituras). Até 8 MB e 2.000 linhas. O Excel antigo (.xls) não é lido: a pessoa recebe o pedido para salvar como .xlsx ou .csv. A página do Método leva direto para cá pelo botão "Testar com a minha planilha" (`app/#planilha`).
 - **Separador de dia** na conversa (Hoje, Ontem, a data), como nos aplicativos de mensagem.
 
 ## O que veio dos sistemas da HAXIS
 
-Padrões de dois sistemas já construídos, reescritos para este protótipo. Nenhum dado, marca, contato ou preço da HAXIS foi trazido.
+Padrões de três sistemas já construídos, reescritos para este protótipo. Nenhum dado, contato, domínio ou preço da HAXIS foi trazido.
 
 - **Zaxi, o chat de anúncio da HAXIS:**
   - a validação do WhatsApp (DDD válido, celular com 9, +55 opcional, internacional com +);
@@ -85,6 +92,12 @@ Padrões de dois sistemas já construídos, reescritos para este protótipo. Nen
   - a carga por pessoa, com o limite e quem está mais livre;
   - o número com contexto, com o sentido escrito;
   - a regra de que todo estado tem palavra, não só cor.
+- **HAXIS Grid, o painel de planilha da HAXIS** (a aba "Analisar planilha" do HAXIS Campo; cópia do `grid.html` no Drive):
+  - as regras de "Insights & Ações Prioritárias": panorama, referência, quem puxa para baixo, oportunidade no pelotão de baixo, Pareto dos 20% e quick win;
+  - a medida de consistência (coeficiente de variação: abaixo de 0,10 é parelho, abaixo de 0,25 é moderado);
+  - média por nome para porcentagem, soma para valores, e linha de total fora da conta.
+
+  O Grid completo (gráficos, exportar PDF, PPTX e imagem, contas e planos) continua sendo um sistema separado. O Roda Comigo não manda nada para ele nem recebe dele: lê a planilha com as mesmas regras e faz a parte da ação.
 
 Além disso, botões e atalhos têm alvo de toque de pelo menos 44 px.
 
@@ -125,16 +138,18 @@ O que falta, e nada disso está contratado ou configurado:
 |---|---|
 | `index.html` | A tela da conversa. |
 | `assets/conversa.js` | A lógica da conversa, sem tela (testável no Node). |
+| `assets/planilha.js` | Lê .xlsx (sem biblioteca: abre o zip e o XML no próprio navegador) e .csv (acha o separador, aceita UTF-8 e Windows-1252). Testável no Node. |
 | `assets/app.js` | Tela, armazenamento no aparelho, lembretes com a página aberta, IA e ditado quando existem. |
 | `assets/comigo.css` | Visual (preto, creme e verde #00C87A, fonte do aparelho). |
 | `tests/` | Testes da lógica e da tela, e a lista de arquivos que vão para o ar. |
+| `tests/planilhas/` | Planilhas de exemplo dos testes, com lojas e números inventados: .xlsx com título, linha de total e segunda aba; .xlsx sem compressão; .csv do Excel no Windows. |
 | `landing/index.html` | A página do produto. |
 | `landing/assets/landing.css` | O que a página do produto tem a mais que o visual do Método RODA. |
 | `landing/assets/tela-*.webp` | Os prints reais do protótipo usados nos celulares. |
 | `landing/arquivos.js` | Lista dos arquivos da página do produto que vão para o ar. |
 
 ```
-npm test        # 69 testes (51 da lógica + 18 no navegador)
+npm test        # 88 testes (62 da conversa + 5 da leitura de planilha + 21 no navegador)
 npm run servir  # http://127.0.0.1:8080/
 ```
 
@@ -144,4 +159,5 @@ npm run servir  # http://127.0.0.1:8080/
 - O avatar é o símbolo da roda, não a foto da Andréa, para ninguém achar que conversa com ela.
 - Todo texto da pessoa e da IA entra na tela como texto, nunca como HTML.
 - Os números de WhatsApp da equipe ficam só no aparelho. Salve o de alguém só se a pessoa concordar.
+- A planilha não sai do aparelho. O teste confere que nenhuma requisição sai da página durante a leitura e que o `localStorage` guarda só o resumo, nunca a planilha.
 - O nome "Roda Comigo" ainda não foi consultado no INPI.

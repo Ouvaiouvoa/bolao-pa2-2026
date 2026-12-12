@@ -601,3 +601,73 @@ claude-share {
     scroll-behavior: auto;
   }
 }
+
+/* Planilha: o botão que abre o arquivo e o painel de barras */
+.atalho-arquivo {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+
+.atalho-arquivo:focus-within {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
+}
+
+.painel-barras {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0.55rem 0 0;
+  border-top: 1px solid var(--borda);
+}
+
+.pb + .pb {
+  margin-top: 0.45rem;
+}
+
+.pb-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.pb-nome {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pb-valor {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-trilho {
+  height: 0.45rem;
+  margin-top: 0.2rem;
+  border-radius: 999px;
+  background: var(--borda);
+  overflow: hidden;
+}
+
+.pb-cheia {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--apoio);
+}
+
+.pb-bom .pb-cheia {
+  background: var(--bom);
+}
+
+.pb-ruim .pb-cheia {
+  background: var(--ruim);
+}
+
+.pb-meio {
+  color: var(--apoio);
+  font-size: 0.8125rem;
+  text-align: center;
+}

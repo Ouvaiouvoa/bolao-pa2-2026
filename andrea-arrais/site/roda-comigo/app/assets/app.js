@@ -11,6 +11,7 @@
   'use strict';
 
   var RC = raiz.RodaComigo;
+  var RP = raiz.RodaPlanilha; // lê .xlsx e .csv aqui no aparelho
   var doc = raiz.document;
   var CHAVE = 'roda-comigo:v1';
   var MAX_HISTORICO = 120;
@@ -108,6 +109,32 @@
       });
       box.appendChild(dl);
     }
+    // O painel da planilha: uma barra por nome, do melhor para o pior. A palavra (melhor ou pior que a média)
+    // vai junto para o leitor de tela; a cor só reforça.
+    if (c.barras) {
+      var ol = el('ol', 'painel-barras');
+      c.barras.forEach(function (b) {
+        if (b.meio) {
+          ol.appendChild(el('li', 'pb pb-meio', b.rotulo));
+          return;
+        }
+        var li = el('li', 'pb pb-' + (/^(bom|ruim)$/.test(b.tom) ? b.tom : 'neutro'));
+        var topo = el('div', 'pb-topo');
+        topo.appendChild(el('span', 'pb-nome', b.rotulo));
+        var valor = el('span', 'pb-valor', b.valor);
+        if (b.leitor) valor.appendChild(el('span', 'so-leitor', ', ' + b.leitor));
+        topo.appendChild(valor);
+        li.appendChild(topo);
+        var trilho = el('div', 'pb-trilho');
+        trilho.setAttribute('aria-hidden', 'true');
+        var cheia = el('div', 'pb-cheia');
+        cheia.style.width = Math.max(2, Math.min(100, (Number(b.fracao) || 0) * 100)) + '%';
+        trilho.appendChild(cheia);
+        li.appendChild(trilho);
+        ol.appendChild(li);
+      });
+      box.appendChild(ol);
+    }
     (c.grupos || []).forEach(function (g) {
       if (g.titulo) box.appendChild(el('p', 'cartao-grupo', g.titulo));
       var ul = el('ul', 'cartao-itens');
@@ -176,6 +203,10 @@
     atalhos.classList.toggle('atalhos-menu', !!eMenu);
     botaoMais.setAttribute('aria-expanded', eMenu ? 'true' : 'false');
     (opcoes || []).forEach(function (o) {
+      if (o.arquivo) {
+        if (RP) atalhos.appendChild(escolherArquivo(o));
+        return;
+      }
       var b = el('button', 'atalho', o.rotulo);
       b.type = 'button';
       b.addEventListener('click', function () {
@@ -184,6 +215,44 @@
       atalhos.appendChild(b);
     });
     atalhos.hidden = !atalhos.children.length;
+  }
+
+  // A planilha é lida aqui no aparelho; só as linhas lidas vão para o motor da conversa.
+  function escolherArquivo(o) {
+    var rotulo = el('label', 'atalho atalho-arquivo');
+    rotulo.appendChild(el('span', null, o.rotulo));
+    var input = doc.createElement('input');
+    input.type = 'file';
+    input.className = 'so-leitor';
+    input.accept = '.xlsx,.xlsm,.csv,.txt,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    input.addEventListener('change', function () {
+      var arquivo = input.files && input.files[0];
+      input.value = '';
+      if (arquivo) receberArquivo(arquivo);
+    });
+    rotulo.appendChild(input);
+    return rotulo;
+  }
+
+  function receberArquivo(arquivo) {
+    if (ocupado) return;
+    var rotulo = 'Planilha: ' + arquivo.name;
+    if (arquivo.size > RP.LIMITE_BYTES) {
+      enviar({ tipo: 'planilha', erro: 'grande' }, rotulo);
+      return;
+    }
+    digitando(true);
+    arquivo.arrayBuffer()
+      .then(function (bytes) { return RP.lerArquivo(arquivo.name, bytes); })
+      .then(function (lida) {
+        return { tipo: 'planilha', nome: lida.nome, linhas: lida.linhas };
+      }, function (erro) {
+        return { tipo: 'planilha', erro: (erro && erro.codigo) || 'formato' };
+      })
+      .then(function (entrada) {
+        digitando(false);
+        enviar(entrada, rotulo);
+      });
   }
 
   function registrar(saidas) {
@@ -388,6 +457,11 @@
     sessao = r.sessao;
     registrar(r.saidas);
     checarLembretes(); // o que tocou enquanto a página estava fechada
+    // Quem chega pelo botão "Testar com a minha planilha" (endereço com #planilha) já cai no pedido do arquivo.
+    if (raiz.location.hash === '#planilha' && RP) {
+      try { raiz.history.replaceState(null, '', raiz.location.pathname + raiz.location.search); } catch (e) { /* segue */ }
+      enviar({ tipo: 'opcao', id: 'planilha' }, 'Ler planilha');
+    }
   }
 
   comecar();
