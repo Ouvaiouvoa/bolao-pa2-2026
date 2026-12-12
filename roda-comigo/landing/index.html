@@ -107,7 +107,7 @@
         <div class="cabeca">
           <p class="rotulo" data-revelar><span><span class="rotulo-num">04</span> · A conta</span></p>
           <h2 id="titulo-conta" data-revelar style="--i:1">A loja cresce. <span class="destaque">E o seu dia?</span></h2>
-          <p class="lead" data-revelar style="--i:2">Mais venda é mais tarefa, mais gente e mais coisa para lembrar. Faça a conta: quanto a loja fatura a mais no ritmo do mercado, e quanto do seu dia volta com o assistente organizando a rotina.</p>
+          <p class="lead" data-revelar style="--i:2">Mais venda é mais tarefa, mais gente e mais coisa para lembrar. Faça a conta: quanto a loja fatura a mais no ritmo do mercado, quanto do seu dia volta com o assistente organizando a rotina e quanto ele rende no salão.</p>
         </div>
         <ul class="fatos fatos-1" aria-label="Dado do mercado">
           <li class="fato" data-revelar><strong>13,8%</strong><p>foi o crescimento das 29 maiores redes de farmácia do país em 12 meses, até outubro de 2025, na média dos últimos cinco anos.</p><p class="fato-fonte">Fonte: Abrafarma. É dado do mercado, não resultado do Roda Comigo.</p></li>
@@ -170,7 +170,28 @@
             <p class="dica" data-sem-valor hidden>Ponha o valor da sua hora para ver a conta em reais.</p>
             <p class="so-leitor" data-aviso role="status" aria-live="polite"></p>
           </div>
-          <p class="simulador-aviso">São contas com os seus números e com o ritmo de um setor, não uma promessa de resultado. O Roda Comigo ainda é um protótipo e não está no WhatsApp: o tempo que volta depende de como você usa.</p>
+          <p class="simulador-etapa">3. No salão</p>
+          <p class="simulador-texto">E se as horas que voltam forem para o salão, atendendo cliente?</p>
+          <div class="simulador-campo">
+            <label for="sim-r-atendimentos">Clientes que você atende por hora no salão</label>
+            <output for="sim-r-atendimentos">6</output>
+            <input type="range" id="sim-r-atendimentos" name="atendimentos" min="1" max="30" step="1" value="6">
+          </div>
+          <div class="simulador-campo">
+            <label for="sim-r-conversao">Conversão (%)</label>
+            <input type="text" id="sim-r-conversao" name="conversao" class="simulador-valor" value="12" inputmode="decimal" autocomplete="off" data-tipo="porcento" aria-describedby="sim-r-conversao-dica">
+            <p class="dica" id="sim-r-conversao-dica">De cada 100 clientes atendidos, quantos compram? 12% é só um exemplo: use a conversão da sua loja.</p>
+          </div>
+          <div class="simulador-campo">
+            <label for="sim-r-ticket">Ticket médio (R$)</label>
+            <input type="text" id="sim-r-ticket" name="ticket" class="simulador-valor" value="80" inputmode="decimal" autocomplete="off" data-tipo="moeda">
+          </div>
+          <div class="simulador-resultado simulador-resultado-salao">
+            <p class="simulador-chamada" data-com-salao><span data-saida="horasMesLivres" data-formato="horas">13 horas</span> por mês no salão dão:</p>
+            <p class="simulador-destaque" data-com-salao><strong data-saida="vendaSalaoMes" data-formato="moeda">R$ 749</strong><span>por mês em vendas atendidas por você, ou <span data-saida="vendaSalaoAno" data-formato="moeda">R$ 8.986</span> por ano (<span data-saida="clientesSalaoMes" data-formato="numero">78</span> clientes atendidos e <span data-saida="vendasSalaoMes" data-formato="numero">9</span> vendas por mês)</span></p>
+            <p class="dica" data-sem-salao hidden>Ponha os clientes por hora, a conversão e o ticket médio para ver a conta.</p>
+          </div>
+          <p class="simulador-aviso">São contas com os seus números, com valores de exemplo e com o ritmo de um setor, não uma promessa de resultado. O Roda Comigo ainda é um protótipo e não está no WhatsApp: o tempo que volta depende de como você usa.</p>
           <a class="botao" href="app/">Experimentar o protótipo<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></a>
         </form>
       </div>

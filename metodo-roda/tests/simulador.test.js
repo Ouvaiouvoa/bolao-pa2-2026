@@ -78,3 +78,15 @@ test('lê números digitados do jeito brasileiro', () => {
   assert.equal(Sim.lerTexto('', 'moeda'), 0);
   assert.equal(Sim.lerTexto('abc', 'porcento'), 0);
 });
+
+test('salão: as horas que voltam, atendendo cliente', () => {
+  // 2 h por dia, 6 dias, metade passada para a equipe: 26 horas por mês.
+  const r = Sim.calcular({ minutosDia: 120, diasSemana: 6, meta: 50, atendimentosHora: 6, conversao: '12', ticket: 80 });
+  assert.equal(Math.round(r.clientesSalaoMes), 156);
+  assert.ok(Math.abs(r.vendasSalaoMes - 18.72) < 1e-9);
+  assert.equal(Math.round(r.vendaSalaoMes), 1498);
+  assert.equal(Math.round(r.vendaSalaoAno), 17971);
+  assert.equal(r.temSalao, true);
+  assert.equal(Sim.calcular({ minutosDia: 120, diasSemana: 6, meta: 50, atendimentosHora: 6, conversao: '', ticket: 80 }).temSalao, false);
+  assert.equal(Sim.calcular({ minutosDia: 120, diasSemana: 6, meta: 50, atendimentosHora: 6, conversao: 300, ticket: 80 }).vendasSalaoMes, 26 * 6);
+});

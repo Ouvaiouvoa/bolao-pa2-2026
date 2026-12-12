@@ -14,7 +14,7 @@ Desde 12/12/2026 o botão "Conhecer o Roda Comigo" da página principal leva a u
 - o que ele faz, com exemplos de frases;
 - os lembretes;
 - o dia do primeiro café ao fechamento;
-- "A conta": o simulador de ganho, com os minutos por dia lembrando compromisso e cobrando a equipe, os dias, o valor da hora e quanto a pessoa quer deixar com o assistente (o código é o `metodo-roda/assets/simulador.js`);
+- "A conta": o simulador de ganho, em três partes. Primeiro, o crescimento da loja no ritmo das grandes redes de farmácia (13,8%, Abrafarma). Depois, os minutos por dia lembrando compromisso e cobrando a equipe, os dias, o valor da hora e quanto a pessoa quer deixar com o assistente. Por fim, quanto as horas que voltam rendem no salão, com 12% de conversão de exemplo. O código é o `metodo-roda/assets/simulador.js`;
 - o combinado claro: protótipo grátis, sem cadastro, conversa só no aparelho, ainda não está no WhatsApp e sem data para isso.
 
 Os dois celulares da página são prints reais do protótipo (`landing/assets/tela-agenda.webp` e `tela-lembrete.webp`), com a legenda "Tela real do protótipo.". O botão "Experimentar o protótipo" abre `app/`, e o protótipo tem o link "Voltar para a página do Roda Comigo".

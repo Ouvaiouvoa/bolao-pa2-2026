@@ -182,8 +182,18 @@ for (const dispositivo of ['iPhone 13', null]) {
 }
 
 const SIMULADORES = [
-  { pagina: '/metodo-roda/', inicial: ['52 horas', 'R$ 3.120', '26 horas', '39 dias', 'R$ 18.720'], controle: '#sim-m-horas', novo: '4', depois: ['104 horas', 'R$ 6.240', '52 horas', '78 dias', 'R$ 37.440'], valor: '#sim-m-valor' },
-  { pagina: '/roda-comigo/', inicial: ['26 horas', 'R$ 1.040', '13 horas', '20 dias', 'R$ 6.240'], controle: '#sim-r-equipe', novo: '100', depois: ['52 horas', 'R$ 2.080', '26 horas', '39 dias', 'R$ 12.480'], valor: '#sim-r-valor' }
+  {
+    pagina: '/metodo-roda/', inicial: ['52 horas', 'R$ 3.120', '26 horas', '39 dias', 'R$ 18.720'], controle: '#sim-m-horas', novo: '4', depois: ['104 horas', 'R$ 6.240', '52 horas', '78 dias', 'R$ 37.440'], valor: '#sim-m-valor',
+    // Meta de 12,5% como exemplo; dados gerais de negócios (Gallup, Wharton, Bloom).
+    crescimento: ['R$ 150.000', 'R$ 1.200.000', 'R$ 1.350.000'], com50mil: ['R$ 75.000', 'R$ 600.000', 'R$ 675.000'], fatos: /33%[\s\S]*Fonte: Gallup[\s\S]*4,5%[\s\S]*168 lojas[\s\S]*17%/,
+    salao: ['R$ 1.498', 'R$ 17.971', '156', '19']
+  },
+  {
+    pagina: '/roda-comigo/', inicial: ['26 horas', 'R$ 1.040', '13 horas', '20 dias', 'R$ 6.240'], controle: '#sim-r-equipe', novo: '100', depois: ['52 horas', 'R$ 2.080', '26 horas', '39 dias', 'R$ 12.480'], valor: '#sim-r-valor',
+    // Ritmo das grandes redes de farmácia (Abrafarma).
+    crescimento: ['R$ 165.600', 'R$ 1.200.000', 'R$ 1.365.600'], com50mil: ['R$ 82.800', 'R$ 600.000', 'R$ 682.800'], fatos: /13,8%[\s\S]*Fonte: Abrafarma/,
+    salao: ['R$ 749', 'R$ 8.986', '78', '9']
+  }
 ];
 
 for (const s of SIMULADORES) {
@@ -197,21 +207,31 @@ for (const s of SIMULADORES) {
     const ler = () => pagina.evaluate((nomes) => nomes.map((n) => document.querySelector('form[data-simulador] [data-saida="' + n + '"]').textContent), saidas);
     assert.deepEqual(await ler(), s.inicial, 'o HTML já vem com a conta certa dos valores de exemplo');
 
-    // Crescimento no ritmo do mercado, com a fonte na tela.
+    // Salão: as horas que voltam, atendendo cliente, com a conversão de exemplo (12%).
+    const lerSalao = () => pagina.evaluate(() => ['vendaSalaoMes', 'vendaSalaoAno', 'clientesSalaoMes', 'vendasSalaoMes'].map((n) => document.querySelector('form[data-simulador] .simulador-resultado-salao [data-saida="' + n + '"]').textContent));
+    assert.deepEqual(await lerSalao(), s.salao);
+    assert.match(await pagina.locator('form[data-simulador]').innerText(), /12% é só um exemplo/);
+    await pagina.locator('form[data-simulador] [name="conversao"]').fill('');
+    assert.equal(await pagina.locator('.simulador-resultado-salao .simulador-destaque').isHidden(), true);
+    assert.equal(await pagina.locator('.simulador-resultado-salao [data-sem-salao]').isVisible(), true);
+    await pagina.locator('form[data-simulador] [name="conversao"]').fill('12');
+    assert.deepEqual(await lerSalao(), s.salao);
+
+    // Crescimento, com a fonte dos dados na tela.
     const lerCrescimento = () => pagina.evaluate(() => ['faturamentoAMais', 'faturamentoAnoHoje', 'faturamentoAnoNovo'].map((n) => document.querySelector('form[data-simulador] [data-saida="' + n + '"]').textContent));
-    assert.deepEqual(await lerCrescimento(), ['R$ 165.600', 'R$ 1.200.000', 'R$ 1.365.600']);
-    assert.match(await pagina.locator('#a-conta .fatos').innerText(), /13,8%[\s\S]*Fonte: Abrafarma/);
+    assert.deepEqual(await lerCrescimento(), s.crescimento);
+    assert.match(await pagina.locator('#a-conta .fatos').innerText(), s.fatos);
     await pagina.locator('form[data-simulador] [name="faturamento"]').fill('50000');
-    assert.deepEqual(await lerCrescimento(), ['R$ 82.800', 'R$ 600.000', 'R$ 682.800']);
+    assert.deepEqual(await lerCrescimento(), s.com50mil);
     // Ao sair do campo, ganha os pontos de milhar; com ponto digitado, a conta continua certa.
     await pagina.locator('form[data-simulador] [name="faturamento"]').blur();
     assert.equal(await pagina.locator('form[data-simulador] [name="faturamento"]').inputValue(), '50.000');
     await pagina.locator('form[data-simulador] [name="faturamento"]').fill('50.000');
-    assert.deepEqual(await lerCrescimento(), ['R$ 82.800', 'R$ 600.000', 'R$ 682.800']);
+    assert.deepEqual(await lerCrescimento(), s.com50mil);
     await pagina.locator('form[data-simulador] [name="crescimento"]').fill('13,8');
     assert.deepEqual(await lerCrescimento(), ['R$ 82.800', 'R$ 600.000', 'R$ 682.800']);
     await pagina.locator('form[data-simulador] [name="crescimento"]').fill('');
-    assert.equal(await pagina.locator('.simulador-destaque').isHidden(), true);
+    assert.equal(await pagina.locator('.simulador-resultado-crescimento .simulador-destaque').isHidden(), true);
     assert.equal(await pagina.locator('.simulador-resultado-crescimento [data-sem-faturamento]').isVisible(), true);
     await pagina.locator('form[data-simulador] [name="crescimento"]').fill('10');
     assert.deepEqual(await lerCrescimento(), ['R$ 60.000', 'R$ 600.000', 'R$ 660.000']);
@@ -249,6 +269,31 @@ for (const s of SIMULADORES) {
     await contexto.close();
   });
 }
+
+test('ferramentas do Método: cada movimento com o sistema, o que mede e a situação de cada sistema', async () => {
+  const { contexto, pagina, registro } = await abrir({ dispositivo: 'iPhone 13' });
+  await pagina.goto(servidor.url + '/metodo-roda/#ferramentas');
+  const secao = pagina.locator('#ferramentas');
+  assert.deepEqual(await secao.locator('.grade-nome').allInnerTexts(), ['RECONHECER', 'ORGANIZAR', 'DELEGAR', 'ACOMPANHAR']);
+  for (const linha of await secao.locator('.grade-linha').all()) {
+    const t = await linha.innerText();
+    assert.match(t, /SISTEMA[\s\S]*MEDE/i);
+  }
+  assert.deepEqual(await secao.locator('.destino-nome').allInnerTexts(), ['NO SALÃO', 'FECHANDO PARCERIAS']);
+  const sistemas = await secao.locator('.sistema').allInnerTexts();
+  assert.match(sistemas[0], /Cérebro Vértice[\s\S]*Uso interno[\s\S]*ainda não está aberto a clientes/);
+  assert.match(sistemas[1], /Zaxi[\s\S]*Em construção[\s\S]*Ainda não está no ar/);
+  assert.match(sistemas[2], /Roda Comigo[\s\S]*Protótipo grátis[\s\S]*ainda não está no WhatsApp/);
+  // Nada de contato, domínio ou preço dos sistemas na página.
+  const texto = await secao.innerText();
+  assert.doesNotMatch(texto, /@|haxiscore|https?:|R\$|\u2014/i);
+  await secao.locator('.destino-link').click();
+  await pagina.waitForFunction(() => location.hash === '#a-conta');
+  assert.ok(await pagina.locator('#a-conta').isVisible());
+  assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'rolagem lateral');
+  assert.deepEqual(registro.erros, []);
+  await contexto.close();
+});
 
 test('nenhuma ferramenta de métrica nem pedido para fora do site', async () => {
   const { contexto, pagina, registro } = await abrir();

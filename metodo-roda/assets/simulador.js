@@ -22,7 +22,8 @@
     return Math.min(maximo, Math.max(minimo, n));
   }
 
-  // entrada: { faturamentoMes, crescimento (% ao ano), minutosDia, diasSemana, valorHora, meta (0 a 100) }
+  // entrada: { faturamentoMes, crescimento (% ao ano), minutosDia, diasSemana, valorHora, meta (0 a 100),
+  //           atendimentosHora, conversao (%), ticket } (as três últimas: a conta do salão)
   function calcular(entrada) {
     var e = entrada || {};
     var faturamentoMes = numero(e.faturamentoMes, 0, 1e12);
@@ -36,6 +37,12 @@
     var horasMesHoje = (minutosDia / 60) * diasSemana * SEMANAS_POR_MES;
     var horasMesLivres = horasMesHoje * meta;
     var horasAnoLivres = horasMesLivres * 12;
+
+    // Salão: as horas que voltam, atendendo cliente.
+    var atendimentosHora = numero(e.atendimentosHora, 0, 1000);
+    var conversao = numero(e.conversao, 0, 100) / 100;
+    var ticket = numero(e.ticket, 0, 1e9);
+    var vendaSalaoMes = horasMesLivres * atendimentosHora * conversao * ticket;
 
     return {
       faturamentoAnoHoje: faturamentoAnoHoje,
@@ -51,7 +58,12 @@
       valorMesLivre: horasMesLivres * valorHora,
       valorAnoLivre: horasAnoLivres * valorHora,
       meta: Math.round(meta * 100),
-      temValor: valorHora > 0
+      temValor: valorHora > 0,
+      clientesSalaoMes: horasMesLivres * atendimentosHora,
+      vendasSalaoMes: horasMesLivres * atendimentosHora * conversao,
+      vendaSalaoMes: vendaSalaoMes,
+      vendaSalaoAno: vendaSalaoMes * 12,
+      temSalao: vendaSalaoMes > 0
     };
   }
 
@@ -112,7 +124,10 @@
         minutosDia: minutos,
         diasSemana: campoNumero('dias'),
         valorHora: campoNumero('valor'),
-        meta: meta ? meta.value : 0
+        meta: meta ? meta.value : 0,
+        atendimentosHora: campoNumero('atendimentos'),
+        conversao: campoNumero('conversao'),
+        ticket: campoNumero('ticket')
       };
     }
 
@@ -144,6 +159,12 @@
       form.querySelectorAll('[data-sem-faturamento]').forEach(function (el) {
         el.hidden = r.temFaturamento;
       });
+      form.querySelectorAll('[data-com-salao]').forEach(function (el) {
+        el.hidden = !r.temSalao;
+      });
+      form.querySelectorAll('[data-sem-salao]').forEach(function (el) {
+        el.hidden = r.temSalao;
+      });
 
       // Leitor de tela: uma frase só, quando a pessoa para de mexer.
       var aviso = form.querySelector('[data-aviso]');
@@ -153,7 +174,8 @@
           aviso.textContent = 'Voltam ' + formatar(r.horasMesLivres, 'horas') + ' por mês' +
             (r.temValor ? ', ' + formatar(r.valorAnoLivre, 'moeda') + ' por ano do seu tempo.' : '.') +
             (r.temFaturamento ? ' No ritmo de ' + formatar(r.crescimento, 'porcento') + ' ao ano, ' +
-              formatar(r.faturamentoAMais, 'moeda') + ' a mais de faturamento em 12 meses.' : '');
+              formatar(r.faturamentoAMais, 'moeda') + ' a mais de faturamento em 12 meses.' : '') +
+            (r.temSalao ? ' No salão, ' + formatar(r.vendaSalaoMes, 'moeda') + ' por mês em vendas atendidas por você.' : '');
         }, 600);
       }
     }

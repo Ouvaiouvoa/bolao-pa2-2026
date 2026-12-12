@@ -98,7 +98,23 @@ Dados citados na página, com a fonte:
 - **13,8%:** crescimento do faturamento das 29 maiores redes de farmácia (associadas à Abrafarma) de novembro de 2024 a outubro de 2025, R$ 114,87 bilhões, "na média dos últimos cinco anos". Fonte: Abrafarma, "Redes da Abrafarma movimentam R$ 114,87 bi em 12 meses", https://www.abrafarma.com.br/noticias/redes-da-abrafarma-movimentam-r-11487-bi-em-12-meses
 - **17%:** a mais de produtividade no primeiro ano, num experimento com fábricas têxteis da Índia que receberam consultoria em práticas de gestão, comparadas com fábricas que não receberam. Só na página do Método. Fonte: Bloom, Eifert, Mahajan, McKenzie e Roberts, "Does Management Matter? Evidence from India", Quarterly Journal of Economics 128(1), 2013, https://cep.lse.ac.uk/_new/publications/abstract.asp?index=6823 (a versão de trabalho, de 2011, dava 11%; vale a publicada).
 
-**Para atualizar o 13,8%:** quando a Abrafarma publicar um número novo, troque o texto do cartão `.fato`, a dica e o `value` do campo `crescimento` nas duas páginas (`metodo-roda/index.html` e `roda-comigo/landing/index.html`). Depois ajuste os valores esperados em `tests/site.test.js` e rode `npm run montar`.
+**Salão, dados gerais e sistemas da HAXIS (12/12/2026, segundo pedido).** A Andréa pediu para ligar os sistemas da HAXIS ao Método num grid, com a ideia de que, com mais tempo, o gerente vende no salão ("no mínimo 12% de conversão") ou fecha parcerias. Ela também pediu dados do "mundo dos negócios". O que foi feito, conforme as escolhas dela no chat:
+- **Conta do salão** nos dois simuladores (parte 3): as horas que voltam x clientes atendidos por hora x conversão x ticket médio. A conversão vem com 12% marcado como exemplo ("use a conversão da sua loja"), porque não achamos fonte confiável para "no mínimo 12%" (só textos de blog de 2015).
+- **Método:** os 13,8% das farmácias saíram. Entraram dados de negócios em geral, com fonte:
+  - 33% a mais de receita nas empresas de CEOs com muito talento para delegar (Gallup, 143 CEOs da lista Inc. 500). É correlação, não prova que delegar causou a receita. https://news.gallup.com/businessjournal/182414/delegating-improves-revenue.aspx
+  - 4,5% a mais de receita em 168 lojas que ajustaram a equipe no salão à demanda, em seis meses (Fisher, Gallino e Netessine, Manufacturing & Service Operations Management, 2021). https://ideas.repec.org/a/inm/ormsom/v23y2021i6p1562-1579.html
+  - os 17% do estudo de Bloom e outros continuam.
+
+  O crescimento passou a ser a "meta de crescimento ao ano", com 12,5% de exemplo (o número que a Andréa sugeriu), e não um dado de mercado.
+- **Roda Comigo:** continua com os 13,8% da Abrafarma, porque o público é gerente de loja.
+- **Grid "As ferramentas"** (seção 04 do Método): cada movimento do RODA com o que se faz, o sistema que ajuda e o que se mede. Logo abaixo, "Para onde vai o tempo que volta": no salão (com link para a conta) e fechando parcerias (Zaxi). A Andréa escolheu mostrar os sistemas pelo nome, como ferramentas do Método, com a situação de cada um:
+  - Cérebro Vértice: "Uso interno" (hoje é do Grupo Vértice e não está aberto a clientes);
+  - Zaxi: "Em construção" (não está no ar);
+  - Roda Comigo: "Protótipo grátis".
+
+  O que o grid diz de cada sistema saiu do código no repositório privado `cerebro-vertice` (README do Cérebro Vértice e do Zaxi). Nenhum contato, domínio, preço ou dado da HAXIS foi trazido, e o teste barra `@`, `haxiscore`, links e "R$" na seção. Quando um sistema entrar no ar, troque o selo e o texto em `metodo-roda/index.html`, seção `#ferramentas`, e o teste correspondente em `tests/site.test.js`.
+
+**Para atualizar o 13,8%** (só na página do Roda Comigo): quando a Abrafarma publicar um número novo, troque o texto do cartão `.fato`, a dica e o `value` do campo `crescimento` em `roda-comigo/landing/index.html`. Depois ajuste os valores esperados em `tests/site.test.js` e rode `npm run montar`.
 
 Para pôr números reais, a Andréa precisa mandar resultados medidos, com a permissão de quem aparece. Um exemplo seria um indicador da operação antes e depois de aplicar o método. Eles entrariam como caso real, com a fonte.
 
