@@ -126,10 +126,59 @@
       </div>
     </section>
 
+    <section id="a-conta" class="secao" aria-labelledby="titulo-conta">
+      <div class="coluna">
+        <div class="cabeca">
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">05</span> · A conta</span></p>
+          <h2 id="titulo-conta" data-revelar style="--i:1">Quanto custa a operação <span class="destaque">depender de você</span></h2>
+          <p class="lead" data-revelar style="--i:2">Faça a conta com os seus números: quanto tempo você passa resolvendo o que a equipe poderia resolver, e quanto ele vale quando volta para você.</p>
+        </div>
+        <form class="simulador" data-simulador="metodo" data-revelar style="--i:3" aria-labelledby="titulo-conta" novalidate>
+          <p class="simulador-exemplo">Valores de exemplo. Troque pelos seus.</p>
+          <div class="simulador-campo">
+            <label for="sim-m-horas">Horas por dia resolvendo o que a equipe poderia resolver</label>
+            <output for="sim-m-horas">2 h</output>
+            <input type="range" id="sim-m-horas" name="horas" min="0.5" max="8" step="0.5" value="2" data-minutos="60" data-unidade="h">
+          </div>
+          <div class="simulador-campo">
+            <label for="sim-m-dias">Dias de trabalho por semana</label>
+            <output for="sim-m-dias">6 dias</output>
+            <input type="range" id="sim-m-dias" name="dias" min="1" max="7" step="1" value="6" data-unidade="dias">
+          </div>
+          <div class="simulador-campo">
+            <label for="sim-m-valor">Quanto vale uma hora sua (R$)</label>
+            <input type="number" id="sim-m-valor" name="valor" class="simulador-valor" min="0" max="100000" step="1" value="60" inputmode="numeric" aria-describedby="sim-m-valor-dica">
+            <p class="dica" id="sim-m-valor-dica">Não sabe? Divida o que você tira por mês pelas horas que trabalha no mês.</p>
+          </div>
+          <fieldset class="simulador-campo simulador-meta">
+            <legend>Quanto disso você quer passar para a equipe</legend>
+            <div class="simulador-opcoes">
+              <label><input type="radio" name="meta" value="25"><span>25%</span></label>
+              <label><input type="radio" name="meta" value="50" checked><span>50%</span></label>
+              <label><input type="radio" name="meta" value="75"><span>75%</span></label>
+            </div>
+          </fieldset>
+          <div class="simulador-resultado">
+            <p class="simulador-hoje">Hoje: <strong data-saida="horasMesHoje" data-formato="horas">52 horas</strong> por mês presas na operação<span data-com-valor>, o equivalente a <strong data-saida="custoMesHoje" data-formato="moeda">R$ 3.120</strong> do seu tempo</span>.</p>
+            <p class="simulador-chamada">Passando <span data-meta>50%</span> para a equipe, voltam para você:</p>
+            <ul class="simulador-numeros">
+              <li><strong data-saida="horasMesLivres" data-formato="horas">26 horas</strong><span>por mês</span></li>
+              <li><strong data-saida="diasAnoLivres" data-formato="dias">39 dias</strong><span>de trabalho de 8 horas por ano</span></li>
+              <li data-com-valor><strong data-saida="valorAnoLivre" data-formato="moeda">R$ 18.720</strong><span>por ano em tempo seu</span></li>
+            </ul>
+            <p class="dica" data-sem-valor hidden>Ponha o valor da sua hora para ver a conta em reais.</p>
+            <p class="so-leitor" data-aviso role="status" aria-live="polite"></p>
+          </div>
+          <p class="simulador-aviso">É uma conta com os seus números, não uma promessa de resultado. O quanto esse tempo vira crescimento depende do que você faz com ele: vender, negociar, cuidar do cliente, preparar quem vai crescer com você.</p>
+          <a class="botao" href="#diagnostico">Começar pela primeira decisão<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></a>
+        </form>
+      </div>
+    </section>
+
     <section id="quem" class="secao" aria-labelledby="titulo-quem">
       <div class="coluna">
         <div class="cabeca">
-          <p class="rotulo" data-revelar><span><span class="rotulo-num">05</span> · Quem sou eu</span></p>
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">06</span> · Quem sou eu</span></p>
           <h2 id="titulo-quem" data-revelar style="--i:1">Gestão sem <span class="destaque">achismo</span></h2>
           <p class="lead" data-revelar style="--i:2">Eu sou Andréa Arrais. Lidero uma operação de 256 colaboradores e mostro no Instagram o bastidor de quem lidera de verdade.</p>
         </div>
@@ -144,7 +193,7 @@
     <section id="diagnostico" class="secao" aria-labelledby="titulo-diagnostico">
       <div class="coluna">
         <div class="cabeca">
-          <p class="rotulo" data-revelar><span><span class="rotulo-num">06</span> · Diagnóstico</span></p>
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">07</span> · Diagnóstico</span></p>
           <h2 id="titulo-diagnostico" data-revelar style="--i:1">Cinco perguntas sobre <span class="destaque">a sua agenda</span></h2>
           <p class="lead" data-revelar style="--i:2">Pense numa semana normal e escolha uma decisão só. Eu te faço uma pergunta por vez: toque numa opção ou escreva do seu jeito.</p>
         </div>
@@ -258,7 +307,7 @@
     <section id="duvidas" class="secao" aria-labelledby="titulo-duvidas">
       <div class="coluna">
         <div class="cabeca">
-          <p class="rotulo" data-revelar><span><span class="rotulo-num">07</span> · Tire suas dúvidas</span></p>
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">08</span> · Tire suas dúvidas</span></p>
           <h2 id="titulo-duvidas" data-revelar style="--i:1">Perguntas <span class="destaque">frequentes</span></h2>
         </div>
         <div class="faq">
@@ -298,6 +347,7 @@
   <script src="assets/metricas.js"></script>
   <script src="assets/plano.js"></script>
   <script src="assets/cinema.js"></script>
+  <script src="assets/simulador.js"></script>
   <script src="assets/landing.js"></script>
 </body>
 </html>

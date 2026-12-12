@@ -102,10 +102,64 @@
       </div>
     </section>
 
+    <section id="a-conta" class="secao" aria-labelledby="titulo-conta">
+      <div class="coluna">
+        <div class="cabeca">
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">04</span> · A conta</span></p>
+          <h2 id="titulo-conta" data-revelar style="--i:1">Quanto do seu dia <span class="destaque">volta para você</span></h2>
+          <p class="lead" data-revelar style="--i:2">Some os minutos que você gasta lembrando compromisso, passando tarefa e cobrando retorno. Veja quanto isso dá no mês e quanto vale.</p>
+        </div>
+        <form class="simulador" data-simulador="roda-comigo" data-revelar style="--i:3" aria-labelledby="titulo-conta" novalidate>
+          <p class="simulador-exemplo">Valores de exemplo. Troque pelos seus.</p>
+          <div class="simulador-campo">
+            <label for="sim-r-agenda">Minutos por dia organizando a agenda e lembrando de compromissos</label>
+            <output for="sim-r-agenda">20 min</output>
+            <input type="range" id="sim-r-agenda" name="agenda" min="0" max="120" step="5" value="20" data-minutos="1" data-unidade="min">
+          </div>
+          <div class="simulador-campo">
+            <label for="sim-r-equipe">Minutos por dia passando tarefa e cobrando retorno da equipe</label>
+            <output for="sim-r-equipe">40 min</output>
+            <input type="range" id="sim-r-equipe" name="equipe" min="0" max="180" step="5" value="40" data-minutos="1" data-unidade="min">
+          </div>
+          <div class="simulador-campo">
+            <label for="sim-r-dias">Dias de trabalho por semana</label>
+            <output for="sim-r-dias">6 dias</output>
+            <input type="range" id="sim-r-dias" name="dias" min="1" max="7" step="1" value="6" data-unidade="dias">
+          </div>
+          <div class="simulador-campo">
+            <label for="sim-r-valor">Quanto vale uma hora sua (R$)</label>
+            <input type="number" id="sim-r-valor" name="valor" class="simulador-valor" min="0" max="100000" step="1" value="40" inputmode="numeric" aria-describedby="sim-r-valor-dica">
+            <p class="dica" id="sim-r-valor-dica">Não sabe? Divida o seu salário pelas horas que você trabalha no mês.</p>
+          </div>
+          <fieldset class="simulador-campo simulador-meta">
+            <legend>Quanto disso você quer deixar com o Roda Comigo</legend>
+            <div class="simulador-opcoes">
+              <label><input type="radio" name="meta" value="25"><span>25%</span></label>
+              <label><input type="radio" name="meta" value="50" checked><span>50%</span></label>
+              <label><input type="radio" name="meta" value="75"><span>75%</span></label>
+            </div>
+          </fieldset>
+          <div class="simulador-resultado">
+            <p class="simulador-hoje">Hoje: <strong data-saida="horasMesHoje" data-formato="horas">26 horas</strong> por mês só organizando e cobrando<span data-com-valor>, o equivalente a <strong data-saida="custoMesHoje" data-formato="moeda">R$ 1.040</strong> do seu tempo</span>.</p>
+            <p class="simulador-chamada">Deixando <span data-meta>50%</span> com o assistente, voltam para você:</p>
+            <ul class="simulador-numeros">
+              <li><strong data-saida="horasMesLivres" data-formato="horas">13 horas</strong><span>por mês</span></li>
+              <li><strong data-saida="diasAnoLivres" data-formato="dias">20 dias</strong><span>de trabalho de 8 horas por ano</span></li>
+              <li data-com-valor><strong data-saida="valorAnoLivre" data-formato="moeda">R$ 6.240</strong><span>por ano em tempo seu</span></li>
+            </ul>
+            <p class="dica" data-sem-valor hidden>Ponha o valor da sua hora para ver a conta em reais.</p>
+            <p class="so-leitor" data-aviso role="status" aria-live="polite"></p>
+          </div>
+          <p class="simulador-aviso">É uma conta com os seus números, não uma promessa de resultado. O Roda Comigo ainda é um protótipo e não está no WhatsApp: o tempo que volta depende de como você usa.</p>
+          <a class="botao" href="app/">Experimentar o protótipo<span class="seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></a>
+        </form>
+      </div>
+    </section>
+
     <section id="hoje" class="secao" aria-labelledby="titulo-hoje">
       <div class="coluna">
         <div class="cabeca">
-          <p class="rotulo" data-revelar><span><span class="rotulo-num">04</span> · Combinado claro</span></p>
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">05</span> · Combinado claro</span></p>
           <h2 id="titulo-hoje" data-revelar style="--i:1">O que ele é <span class="destaque">hoje</span></h2>
         </div>
         <ul class="ganhos">
@@ -119,7 +173,7 @@
     <section id="comecar" class="secao" aria-labelledby="titulo-comecar">
       <div class="coluna">
         <div class="cabeca">
-          <p class="rotulo" data-revelar><span><span class="rotulo-num">05</span> · Próximo passo</span></p>
+          <p class="rotulo" data-revelar><span><span class="rotulo-num">06</span> · Próximo passo</span></p>
           <h2 id="titulo-comecar" data-revelar style="--i:1">Experimente <span class="destaque">agora</span></h2>
           <p class="lead" data-revelar style="--i:2">Abra o protótipo e escreva o primeiro compromisso do seu dia.</p>
         </div>
@@ -140,5 +194,6 @@
   </footer>
 
   <script src="../metodo-roda/assets/cinema.js"></script>
+  <script src="../metodo-roda/assets/simulador.js"></script>
 </body>
 </html>

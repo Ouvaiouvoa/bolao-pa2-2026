@@ -2086,3 +2086,271 @@ html:not(.js) #botao-voltar {
   color: var(--apoio);
   font-size: 0.88rem;
 }
+
+/* ---------- Simulador de ganho (Método RODA e Roda Comigo) ---------- */
+
+.simulador {
+  margin-top: 1.9rem;
+  padding: 1.2rem 1.2rem 1.4rem;
+  border: 1px solid var(--borda);
+  border-radius: 26px;
+  background: linear-gradient(180deg, var(--superficie-2), var(--superficie));
+  box-shadow: 0 30px 90px -40px rgba(0, 200, 122, 0.45);
+}
+
+.simulador-exemplo {
+  margin: 0;
+  color: var(--apoio);
+  font-size: 0.85rem;
+}
+
+.simulador-campo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.35rem 0.9rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.simulador-campo label,
+.simulador-campo legend {
+  padding: 0;
+  color: var(--texto);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.simulador-campo output {
+  color: var(--verde);
+  font-family: var(--titulo);
+  font-size: 1.45rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.simulador-campo input,
+.simulador-campo .dica {
+  grid-column: 1 / -1;
+}
+
+.simulador-campo .dica {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+}
+
+.simulador input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0.1rem 0 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.simulador input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--verde) var(--preenchido, 50%), var(--borda-forte) var(--preenchido, 50%));
+}
+
+.simulador input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border: 4px solid var(--verde);
+  border-radius: 50%;
+  background: var(--texto);
+  box-shadow: 0 0 0 6px rgba(0, 200, 122, 0.18);
+}
+
+.simulador input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--borda-forte);
+}
+
+.simulador input[type="range"]::-moz-range-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--verde);
+}
+
+.simulador input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 4px solid var(--verde);
+  border-radius: 50%;
+  background: var(--texto);
+}
+
+.simulador input[type="range"]:focus-visible {
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.simulador-valor {
+  width: 100%;
+  max-width: 12rem;
+  min-height: 48px;
+  margin-top: 0.3rem;
+  padding: 0.6rem 0.9rem;
+  border: 1.5px solid var(--borda-forte);
+  border-radius: 14px;
+  background: var(--preto);
+  color: var(--texto);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.simulador-valor:focus-visible {
+  border-color: var(--verde);
+}
+
+.simulador-meta {
+  display: block;
+}
+
+.simulador-opcoes {
+  display: flex;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.simulador-opcoes label {
+  position: relative;
+  flex: 1;
+}
+
+.simulador-opcoes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.simulador-opcoes span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1.5px solid var(--borda-forte);
+  border-radius: 999px;
+  color: var(--texto);
+  font-weight: 700;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.simulador-opcoes input:checked + span {
+  border-color: var(--verde);
+  background: var(--verde);
+  color: var(--sobre-verde);
+}
+
+.simulador-opcoes input:focus-visible + span {
+  outline: 3px solid var(--verde);
+  outline-offset: 3px;
+}
+
+.simulador-resultado {
+  margin-top: 1.3rem;
+}
+
+.simulador-hoje {
+  margin: 0;
+  color: var(--apoio);
+  line-height: 1.5;
+}
+
+.simulador-hoje strong {
+  color: var(--texto);
+}
+
+.simulador-chamada {
+  margin: 1.1rem 0 0;
+  color: var(--texto);
+  font-weight: 700;
+}
+
+.simulador-numeros {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.simulador-numeros li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.7rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 18px;
+  background: var(--preto);
+}
+
+.simulador-numeros strong {
+  color: var(--verde);
+  font-family: var(--titulo);
+  font-size: 2.1rem;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.simulador-numeros span {
+  color: var(--apoio);
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+/* O valor em reais é o destaque. */
+.simulador-numeros li[data-com-valor] {
+  border-color: var(--verde);
+  background: var(--verde);
+  box-shadow: 0 20px 60px -28px rgba(0, 200, 122, 0.7);
+}
+
+.simulador-numeros li[data-com-valor] strong,
+.simulador-numeros li[data-com-valor] span {
+  color: var(--sobre-verde);
+}
+
+.simulador-resultado > .dica {
+  margin: 0.8rem 0 0;
+}
+
+.simulador-aviso {
+  margin: 1.2rem 0;
+  color: var(--apoio);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 30rem) {
+  .simulador {
+    padding: 1.5rem 1.6rem 1.6rem;
+  }
+
+  .simulador-numeros strong {
+    font-size: 2.3rem;
+  }
+
+  .simulador-numeros li[data-com-valor] strong {
+    font-size: 2.8rem;
+  }
+}

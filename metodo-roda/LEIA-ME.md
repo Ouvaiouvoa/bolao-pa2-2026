@@ -19,6 +19,7 @@ Bloqueio principal: a landing antiga, `https://rodasemvoce.haxiscore.com.br/`, e
 | `index.html` | Landing de entrada sobre a agenda como gargalo do gestor: título, botão "Quero meu plano", seções numeradas, cinco perguntas (uma por tela, com opções de toque), plano de 7 dias, "Mandar pelo WhatsApp", "Copiar meu plano", ponte para o Método RODA e perguntas frequentes. |
 | `oferta.html` | Página do Método RODA. Mostra venda, lista de interesse ou "inscrições não abertas", conforme o `config.js`. |
 | `config.js` | Dados oficiais da oferta, do checkout, da lista e do avatar. Hoje só tem o que é oficial; o resto está `null`. |
+| `assets/simulador.js` | Simulador de ganho (seção 05, "A conta", e a mesma seção na página do Roda Comigo): conta de horas e reais com os números da pessoa. Não usa a rede nem guarda nada. |
 | `assets/plano.js` | Monta o plano a partir das respostas e gera o texto para copiar. Não usa a rede. |
 | `assets/landing.js` | Comportamento da landing (perguntas em passos, opções de toque, validação, plano na tela, WhatsApp, cópia, métricas). |
 | `assets/oferta.js` | Regras da página de oferta (quando pode vender, quando mostra a lista). |
@@ -72,6 +73,7 @@ Inspirado no clima da página de bio de caiocarneiro.com (fundo preto, título g
 - Seções entram em cena ao rolar; as barras do gargalo crescem na tela; cada pergunta entra deslizando; o plano aparece etapa por etapa numa linha do tempo.
 - Quem pede menos movimento no aparelho vê tudo parado e já visível. Sem `IntersectionObserver` ou sem JavaScript, nada fica escondido.
 - As fontes saem do próprio site: nenhuma chamada ao Google Fonts.
+- Desde 12/12, a seção 05 ("A conta") tem o simulador de ganho. A pessoa põe as horas por dia que gasta resolvendo o que a equipe poderia resolver, os dias por semana, o valor da hora e quanto quer passar para a equipe. A página mostra as horas e os reais que voltam por mês e por ano. Não há percentual de crescimento inventado: o motivo está em `../andrea-arrais/LEIA-ME.md`, seção "Simulador de ganho". As seções seguintes passaram a 06 (Quem sou eu), 07 (Diagnóstico) e 08 (Dúvidas).
 - Desde 12/12, a seção 02 mostra um celular com o plano de 7 dias pronto (`assets/mockup-plano.webp`, legenda "Exemplo: o plano que esta página monta com as suas respostas."). É um print real da página, não uma imagem feita por IA. O celular é o componente `.mockup` e `.aparelho` do `roda.css`, que a página principal e a página do Roda Comigo também usam.
 
 **Retrato.** Desde 08/12 a landing usa `assets/retrato.jpg` (1054x1400, 109 KB), a foto enviada no chat, só sem a barra do print. Está em `avatar` no `config.js` com `alt` vazio, porque a foto é decorativa ao lado do título.

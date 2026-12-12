@@ -90,6 +90,17 @@
   font-size: 0.95rem;
 }
 
+.trabalho-conta {
+  margin: -0.6rem 0 1.4rem;
+  color: var(--apoio);
+  font-size: 0.95rem;
+}
+
+.trabalho-conta a {
+  color: var(--verde);
+  font-weight: 700;
+}
+
 .trabalho-botao {
   margin-top: auto;
 }

@@ -76,6 +76,24 @@ Os mockups são telas reais das páginas funcionando, com respostas de exemplo, 
 
 **Imagens de IA (Higgsfield):** servem para cena (mão segurando o celular, mesa de loja), desde que a tela mostrada seja uma destas telas reais. Tela inventada pela IA não entra.
 
+## Simulador de ganho
+
+Desde 12/12/2026 as duas páginas de produto têm a seção "A conta", e cada cartão da página principal tem o link "Faça a conta" para ela.
+
+Em 12/12 a Andréa pediu projeções de ganho, "o quanto a empresa pode crescer". A página não mostra um percentual de crescimento, porque não há resultado medido de clientes para sustentar esse número. O briefing do Método RODA também proíbe prometer faturamento, e propaganda com resultado sem base pode ser enganosa (Código de Defesa do Consumidor, art. 37).
+
+No lugar disso, a pessoa faz a própria conta:
+- quanto tempo por dia ela gasta no que o produto resolve;
+- quantos dias por semana trabalha;
+- quanto vale uma hora dela;
+- quanto disso quer passar adiante (25%, 50% ou 75%).
+
+A página mostra as horas por mês presas hoje e quanto valem. Mostra também o que volta para a pessoa: horas por mês, dias de trabalho de 8 horas por ano e reais por ano em tempo dela.
+
+Os valores de exemplo vêm marcados como exemplo. O aviso diz que é uma conta com os números da pessoa, não uma promessa de resultado. Nada sai do aparelho: sem rede, sem métricas e sem `localStorage`.
+
+Para pôr números reais, a Andréa precisa mandar resultados medidos, com a permissão de quem aparece. Um exemplo seria um indicador da operação antes e depois de aplicar o método. Eles entrariam como caso real, com a fonte.
+
 ## Domínio
 
 O domínio registrado é **grupoverticee.com.br** (com dois "e"), conforme o print do Registro.br enviado em 11/12/2026.

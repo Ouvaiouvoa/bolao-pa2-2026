@@ -14,6 +14,7 @@ module.exports = [
   'assets/metricas.js',
   'assets/oferta.js',
   'assets/plano.js',
+  'assets/simulador.js',
   'assets/fontes/anton-latin.woff2',
   'assets/fontes/inter-latin.woff2',
   'assets/fontes/LICENCA-Anton-OFL.txt',

@@ -106,6 +106,7 @@ test('links: tudo responde, âncoras existem e o Instagram é o certo', async ()
       const resp = await contexto.request.get(u.origin + u.pathname);
       assert.equal(resp.status(), 200, `link quebrado: ${href}`);
       if (u.hash && u.pathname === '/') assert.ok(await pagina.$(u.hash), `âncora sem destino: ${href}`);
+      else if (u.hash) assert.ok((await resp.text()).includes(`id="${u.hash.slice(1)}"`), `âncora sem destino: ${href}`);
     } else {
       assert.equal(href, 'https://www.instagram.com/rodasemvoce/');
     }
@@ -157,7 +158,14 @@ for (const dispositivo of ['iPhone 13', null]) {
     }
     const texto = await pagina.locator('body').innerText();
     assert.match(texto, /ainda não está no WhatsApp/i);
-    for (const proibido of [/vagas?\b/i, /garantia/i, /R\$/, /depoimento/i, /\u2014/]) assert.doesNotMatch(texto, proibido);
+    for (const proibido of [/vagas?\b/i, /garantia/i, /depoimento/i, /\u2014/]) assert.doesNotMatch(texto, proibido);
+    // Reais só aparecem no simulador, com os números da pessoa: nenhum preço na página.
+    const foraDoSimulador = await pagina.evaluate(() => {
+      const copia = document.body.cloneNode(true);
+      copia.querySelectorAll('.simulador').forEach((el) => el.remove());
+      return copia.textContent;
+    });
+    assert.doesNotMatch(foraDoSimulador, /R\$|pre[çc]o|desconto/i);
     // Todo link interno responde.
     for (const href of await pagina.$$eval('a[href]', (as) => as.map((a) => a.href))) {
       const u = new URL(href);
@@ -168,6 +176,56 @@ for (const dispositivo of ['iPhone 13', null]) {
     await pagina.waitForTimeout(300);
     assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'rolagem lateral');
     assert.deepEqual(registro.requisicoes.filter((u) => !u.startsWith(servidor.url)), []);
+    assert.deepEqual(registro.erros, []);
+    await contexto.close();
+  });
+}
+
+const SIMULADORES = [
+  { pagina: '/metodo-roda/', inicial: ['52 horas', 'R$ 3.120', '26 horas', '39 dias', 'R$ 18.720'], controle: '#sim-m-horas', novo: '4', depois: ['104 horas', 'R$ 6.240', '52 horas', '78 dias', 'R$ 37.440'], valor: '#sim-m-valor' },
+  { pagina: '/roda-comigo/', inicial: ['26 horas', 'R$ 1.040', '13 horas', '20 dias', 'R$ 6.240'], controle: '#sim-r-equipe', novo: '100', depois: ['52 horas', 'R$ 2.080', '26 horas', '39 dias', 'R$ 12.480'], valor: '#sim-r-valor' }
+];
+
+for (const s of SIMULADORES) {
+  test(`simulador de ganho em ${s.pagina}: conta com os números da pessoa, sem promessa e sem nada sair do aparelho`, async () => {
+    const { contexto, pagina, registro } = await abrir({ dispositivo: 'iPhone 13' });
+    await pagina.goto(servidor.url + s.pagina);
+    const form = pagina.locator('form[data-simulador]');
+    await form.scrollIntoViewIfNeeded();
+    await pagina.waitForSelector('form[data-simulador][data-pronto]', { state: 'attached' });
+    const saidas = ['horasMesHoje', 'custoMesHoje', 'horasMesLivres', 'diasAnoLivres', 'valorAnoLivre'];
+    const ler = () => pagina.evaluate((nomes) => nomes.map((n) => document.querySelector('form[data-simulador] [data-saida="' + n + '"]').textContent), saidas);
+    assert.deepEqual(await ler(), s.inicial, 'o HTML já vem com a conta certa dos valores de exemplo');
+
+    await pagina.locator(s.controle).fill(s.novo);
+    assert.deepEqual(await ler(), s.depois);
+    assert.equal(await pagina.locator('output[for="' + s.controle.slice(1) + '"]').textContent(), s.controle === '#sim-m-horas' ? '4 h' : '100 min');
+
+    // Meta de 75%: três quartos das horas de hoje.
+    await pagina.locator('.simulador-opcoes label', { hasText: '75%' }).click();
+    assert.equal(await pagina.locator('[data-meta]').textContent(), '75%');
+    const [hoje, , livres] = await ler();
+    assert.equal(parseInt(livres, 10), Math.round(parseInt(hoje, 10) * 0.75));
+
+    // Sem o valor da hora, os reais somem e aparece o pedido.
+    await pagina.locator(s.valor).fill('');
+    assert.equal(await pagina.locator('.simulador-numeros li[data-com-valor]').isHidden(), true);
+    assert.equal(await pagina.locator('.simulador-resultado [data-sem-valor]').isVisible(), true);
+    await pagina.locator(s.valor).fill('80');
+    assert.equal(await pagina.locator('.simulador-numeros li[data-com-valor]').isVisible(), true);
+
+    // Enter no campo não recarrega a página.
+    await pagina.locator(s.valor).press('Enter');
+    assert.equal(new URL(pagina.url()).pathname, s.pagina);
+
+    await pagina.waitForFunction(() => /^Voltam \d+ horas? por mês/.test(document.querySelector('[data-aviso]').textContent));
+    const texto = await form.innerText();
+    assert.match(texto, /não uma promessa de resultado/);
+    assert.match(texto, /Valores de exemplo/);
+    assert.doesNotMatch(texto, /\u2014|garantid|fatura/i);
+    assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'rolagem lateral');
+    assert.deepEqual(registro.requisicoes.filter((u) => !u.startsWith(servidor.url)), []);
+    assert.equal(await pagina.evaluate(() => localStorage.length), 0, 'o simulador não guarda nada');
     assert.deepEqual(registro.erros, []);
     await contexto.close();
   });
