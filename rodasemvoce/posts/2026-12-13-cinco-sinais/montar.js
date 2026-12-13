@@ -2,6 +2,7 @@
 // Monta os 8 slides em 1080x1350 com as fontes da marca e a foto de cada cena.
 // Fotos: cenas/1.jpg ... cenas/8.jpg (ou .png/.webp), vindas do Higgsfield. Sem a foto, sai um fundo de espera.
 // Uso: node rodasemvoce/posts/2026-12-13-cinco-sinais/montar.js   -> png/slide-01.png ... slide-08.png
+// Plano B, sem as fotos do Higgsfield: MODO=texto node .../montar.js -> png-plano-b/ (fotos reais nos slides 1 e 8, só tipografia nos outros)
 
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -10,6 +11,8 @@ const path = require('path');
 const DIR = __dirname;
 const FONTES = path.join(DIR, '..', '..', 'previas', 'assets');
 const b64 = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('base64')}`;
+const MODO = process.env.MODO || 'fotos';
+const REAIS = { 1: path.join(FONTES, 'retrato.jpg'), 8: path.join(FONTES, 'sobre.jpg') };
 const C = { preto: '#030403', creme: '#f4f1ea', apoio: '#d7d3ca', verde: '#00c87a', borda: '#232825' };
 
 function foto(n) {
@@ -49,22 +52,31 @@ h1 em.arroba{text-transform:none}
 .antes{font-size:36px;line-height:1.35;font-weight:500;color:${C.apoio};margin-bottom:28px;max-width:900px}
 .corpo{font-size:36px;line-height:1.35;font-weight:500;color:${C.apoio};margin-top:26px;max-width:900px}
 .fecho{font-family:Anton,sans-serif;text-transform:uppercase;font-size:150px;line-height:1;color:${C.verde};margin-top:18px}
+.base .txt{top:auto;bottom:150px}
+.base .veu{background:linear-gradient(180deg,rgba(3,4,3,0) 30%,rgba(3,4,3,.82) 58%,#030403 86%)}
+.base .foto{background-position:center top}
+.meio .txt{top:50%;transform:translateY(-55%)}
+.meio .espera{background:radial-gradient(90% 60% at 50% 100%,#3a2a1c 0%,#140f0b 55%,#030403 85%)}
+.meio .veu{display:none}
+.meio h1{font-size:calc(var(--t,104px) * 1.1)}
 .rodape{position:absolute;left:72px;right:72px;bottom:56px;display:flex;justify-content:space-between;font-size:26px;font-weight:600;color:${C.creme};text-shadow:0 1px 8px rgba(0,0,0,.6)}
 `;
 
 (async () => {
-  const saida = path.join(DIR, 'png');
+  const saida = path.join(DIR, MODO === 'texto' ? 'png-plano-b' : 'png');
   fs.mkdirSync(saida, { recursive: true });
   const b = await chromium.launch();
   const erros = [];
   let faltam = [];
   for (const [i, s] of slides.entries()) {
     const n = i + 1;
-    const img = foto(n);
-    if (!img) faltam.push(n);
-    const fundo = img ? `<div class="foto" style="background-image:url(${img})"></div>` : `<div class="espera">Cena ${n}<br>foto do Higgsfield</div>`;
+    const real = MODO === 'texto' && REAIS[n] ? b64(REAIS[n], 'image/jpeg') : null;
+    const img = MODO === 'texto' ? real : foto(n);
+    if (!img && MODO !== 'texto') faltam.push(n);
+    const classe = MODO === 'texto' ? (real ? 'base' : 'meio') : '';
+    const fundo = img ? `<div class="foto" style="background-image:url(${img})"></div>` : `<div class="espera">${MODO === 'texto' ? '' : `Cena ${n}<br>foto do Higgsfield`}</div>`;
     const tamanho = s.t || (s.titulo.replace(/<[^>]+>/g, '').length > 30 ? 92 : 112);
-    const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><style>${css}</style></head><body>
+    const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><style>${css}</style></head><body class="${classe}">
 ${fundo}<div class="veu"></div>
 <div class="txt">
   ${s.selo ? `<span class="selo"><i></i>${s.selo} de 5</span>` : ''}
@@ -81,7 +93,7 @@ ${fundo}<div class="veu"></div>
     await pg.evaluate(() => document.fonts.ready);
     const estouro = await pg.evaluate(() => {
       const t = document.querySelector('.txt').getBoundingClientRect();
-      return t.bottom > 1350 * 0.62 ? Math.round(t.bottom) : 0;
+      return document.body.className === '' && t.bottom > 1350 * 0.62 ? Math.round(t.bottom) : 0;
     });
     if (estouro) console.warn(`aviso: texto do slide ${n} desce até ${estouro}px (passa de 62% da altura)`);
     await pg.screenshot({ path: path.join(saida, `slide-0${n}.png`) });

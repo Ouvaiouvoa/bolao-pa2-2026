@@ -63,6 +63,14 @@ Dois caminhos:
    - Selo "Sinal N de 5": pílula #101211 com bolinha #00C87A, Inter Bold 24 px.
    - Rodapé: @rodasemvoce à esquerda e "N / 8" à direita (capa: "Arrasta →"), Inter SemiBold 26 px, a 56 px da base.
 
+## Plano B (sem as fotos do Higgsfield)
+
+```bash
+MODO=texto node rodasemvoce/posts/2026-12-13-cinco-sinais/montar.js
+```
+
+Sai em `png-plano-b/`: fotos reais da Andréa nos slides 1 (retrato) e 8 (camisa branca), e só tipografia no fundo escuro nos slides 2 a 7. Como não tem imagem gerada, não precisa do rótulo de IA.
+
 ## Antes de postar (20h30)
 
 - [ ] Ligar "Adicionar rótulo de IA" na tela de publicação do Instagram, porque as fotos são geradas.
