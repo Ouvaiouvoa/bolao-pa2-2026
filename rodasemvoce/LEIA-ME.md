@@ -1,0 +1,27 @@
+# Roda Sem Você (@rodasemvoce): estratégia e direção de arte
+
+Rascunho v1, de 13/12/2026. Ainda em construção.
+
+| Arquivo | O que é |
+|---|---|
+| `estrategia.md` | Público, promessa e limites, pilares RODA, mistura de formatos, funil, semana de 14 a 19/12 e métricas. |
+| `previas/gerar.js` | Monta as prévias das peças com as fontes da marca e fotografa com Playwright. |
+| `previas/assets/` | Fontes Anton e Inter (licença OFL), retrato real da Andréa e as duas artes do Higgsfield (gravura do balcão e noite com notebook). |
+
+## Como gerar as prévias
+
+```bash
+node rodasemvoce/previas/gerar.js
+```
+
+Os PNGs saem em `rodasemvoce/previas/png/`, que fica fora do git.
+
+## Regra da direção de arte
+
+O Higgsfield gera a arte de fundo sem texto. O texto entra sempre pelo `gerar.js`, para a tipografia sair igual em todas as peças.
+
+## Pendências
+
+- Guia de direção de arte e banco de prompts do Higgsfield.
+- Soul ID da Andréa: o treino roda no computador dela, com a CLI oficial (`@higgsfield/cli`), porque o login abre no navegador.
+- Conector completo do Higgsfield, para gerar as artes direto da conversa.
