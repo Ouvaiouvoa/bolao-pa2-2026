@@ -1,39 +1,36 @@
 #!/usr/bin/env bash
-# Carrossel "Gestão sem achismo" com o Soul ID da Andréa (Higgsfield Soul 2.0).
+# Post "5 sinais de que a operação só roda contigo" (13/12/2026): 8 cenas com o Soul ID da Andréa,
+# no Higgsfield Soul 2.0, uma por slide, sem texto na imagem.
 # Rode no seu computador, depois de: npm install -g @higgsfield/cli && higgsfield auth login
 #
 # Uso:
 #   SOUL_ID=<seu_soul_id> bash soul-andrea.sh            # mostra o custo e pede confirmação
-#   SOUL_ID=<seu_soul_id> ROUPA="burgundy sleeveless high-neck top, thin gold necklace" bash soul-andrea.sh
-#   SOUL_ID=<seu_soul_id> SO=3 bash soul-andrea.sh       # gera só a cena 3
+#   SOUL_ID=<seu_soul_id> SO=1 bash soul-andrea.sh       # gera só a cena 1, para testar
 #
-# Os links das imagens ficam em resultados-soul-andrea.txt. Eles também aparecem no histórico
-# do Higgsfield, que o Claude consegue ler para montar o carrossel com a tipografia da marca.
+# Os links das imagens ficam em resultados-soul-andrea.txt e no histórico do Higgsfield.
 set -euo pipefail
 
 : "${SOUL_ID:?Defina SOUL_ID com o código que o soul-id create devolveu}"
-ROUPA="${ROUPA:-crisp white button-up shirt with sleeves rolled up, thin gold necklace}"
+ROUPA="${ROUPA:-wine-red sleeveless high-neck top, thin gold necklace}"
 SO="${SO:-}"
 LOG="resultados-soul-andrea.txt"
 
-# O Soul 2.0 não tem 4:5. Geramos 3:4 e o corte para 1080x1350 sai na composição.
+# O Soul 2.0 não tem 4:5. Geramos 3:4 e cortamos para 1080x1350 na montagem (ou no Canva),
+# tirando sobra embaixo, porque o espaço do título fica no topo.
 FORMATO=(--quality 2k --aspect-ratio 3:4)
 
-PESSOA="The Soul ID character Andrea, long dark-brown wavy hair, wearing a ${ROUPA}"
-BASE="photorealistic editorial documentary photo, 35mm lens, natural skin texture, generic unbranded retail store, no logos, no brand names, no readable text anywhere, vertical frame, subject in the lower two thirds, clean empty space in the top third for a headline"
-PROBLEMA="cool overhead fluorescent store lighting, slightly desaturated colors, tense atmosphere"
-SOLUCAO="soft natural window light with warm highlights, calm atmosphere"
+PESSOA="The Soul ID character Andrea, Brazilian woman with brown skin, long dark-brown wavy hair, wearing a ${ROUPA}"
+BASE="warm light, photorealistic, generic unbranded retail store, no logos, no brand names, no readable text anywhere, vertical frame, subject in the lower two thirds, clean empty space in the top third for a headline"
 
-# Ordem sugerida no carrossel: 1 capa, 2-3-5-6 problema, 4-7 saída, 8 convite.
 CENAS=(
-  "1|capa|${PESSOA}, standing confident in a store aisle, arms crossed, looking at camera, ${SOLUCAO}, ${BASE}"
-  "2|gargalo|${PESSOA}, at a store counter on the phone while a queue of customers waits, busy team behind her, ${PROBLEMA}, ${BASE}"
-  "3|loja-trava|${PESSOA}, answering her phone on the sidewalk outside a store, through the window employees inside look unsure, ${PROBLEMA}, ${BASE}"
-  "4|organizar|${PESSOA}, explaining a checklist on a clipboard to three employees in a store, blank sticky notes on a routine board behind her, ${SOLUCAO}, ${BASE}"
-  "5|achismo|${PESSOA}, at a desk in a small back office, looking at loose papers and her phone, worried expression, papers with no readable text, ${PROBLEMA}, ${BASE}"
-  "6|sem-numeros|${PESSOA}, standing in front of a blank whiteboard in a store, employees waiting, ${PROBLEMA}, ${BASE}"
-  "7|equipe-anda|${PESSOA}, smiling calmly in the foreground while her team works on their own in the background, slightly out of focus, ${SOLUCAO}, ${BASE}"
-  "8|convite|${PESSOA}, smiling and gesturing invitingly toward the camera in a store, ${SOLUCAO}, ${BASE}"
+  "1|capa|${PESSOA}, standing in a retail store, arms crossed, confident, looking at the camera, ${BASE}"
+  "2|tudo-passa-por-ti|${PESSOA}, on the phone at the store counter while a queue of customers waits, stressed team behind her, ${BASE}"
+  "3|telefone-nao-para|${PESSOA}, answering her phone on the sidewalk outside the store, employees inside look lost, ${BASE}"
+  "4|ja-foi-combinado|${PESSOA}, explaining a checklist on a clipboard to her team, a routine board with blank sticky notes behind her, ${BASE}"
+  "5|achismo|${PESSOA}, at an office desk looking at loose papers and her phone, deciding without data, worried expression, papers with no readable text, ${BASE}"
+  "6|numero-do-dia|${PESSOA}, standing in front of an empty whiteboard in the store, team waiting for the numbers, ${BASE}"
+  "7|equipe-sozinha|${PESSOA}, smiling and calm in the foreground while her team works on their own behind her, slightly out of focus, ${BASE}"
+  "8|segue|${PESSOA}, smiling and gesturing invitingly toward the camera in the store, ${BASE}"
 )
 
 echo "Custo estimado de uma imagem:"

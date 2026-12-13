@@ -1,12 +1,13 @@
 # Roda Sem Você (@rodasemvoce): estratégia e direção de arte
 
-Rascunho v1, de 13/12/2026. Ainda em construção.
+Rascunho v1, de 13/12/2026. Ainda em construção. Voz: primeira pessoa da Andréa, com "tu".
 
 | Arquivo | O que é |
 |---|---|
 | `estrategia.md` | Público, promessa e limites, pilares RODA, mistura de formatos, funil, semana de 14 a 19/12 e métricas. |
 | `previas/gerar.js` | Monta as prévias das peças com as fontes da marca e fotografa com Playwright. |
-| `higgsfield/soul-andrea.sh` | Gera as 8 cenas do carrossel "Gestão sem achismo" com o Soul ID da Andréa. Roda no computador dela: `SOUL_ID=<código> bash soul-andrea.sh`. |
+| `higgsfield/soul-andrea.sh` | Gera as 8 cenas do post "5 sinais" com o Soul ID da Andréa. Roda no computador dela: `SOUL_ID=<código> bash soul-andrea.sh`. |
+| `posts/2026-12-13-cinco-sinais/` | Post de 13/12, 20h30: `post.md` (texto, legenda, guia do Canva, checklist) e `montar.js` (monta os 8 slides em 1080x1350 a partir das fotos em `cenas/`). |
 | `previas/assets/` | Fontes Anton e Inter (licença OFL), retrato real da Andréa e as duas artes do Higgsfield (gravura do balcão e noite com notebook). |
 
 ## Como gerar as prévias

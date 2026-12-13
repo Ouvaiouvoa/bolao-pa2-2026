@@ -48,10 +48,10 @@ p{font-size:34px;line-height:1.35;margin-top:34px;max-width:560px;font-weight:50
 </style>
 <div class="txt">
   <span class="selo"><i></i><b>Delegar</b><s></s>Método RODA</span>
-  <h1>O balcão não pode depender de <em>você</em></h1>
-  <p>Três sinais de que a loja só anda quando você está nela.</p>
+  <h1>O balcão não pode depender de <em>ti</em></h1>
+  <p>Três sinais de que a loja só anda quando tu estás nela.</p>
 </div>
-<div class="rodape"><span>@rodasemvoce</span><span>Arraste →</span></div>`,
+<div class="rodape"><span>@rodasemvoce</span><span>Arrasta →</span></div>`,
   },
   {
     nome: '02-carrossel-movimentos', w: 1080, h: 1350,
@@ -72,10 +72,10 @@ li span{display:block;font-size:26px;line-height:1.35;color:${C.apoio};margin-to
 <div class="txt">
   <h1>Os 4 movimentos do <em>RODA</em></h1>
   <ol>
-    <li><b>R</b><div><strong>Reconhecer<small>dias 1 e 2</small></strong><span>Anote tudo o que chega até você e veja o que trava quando você não responde.</span></div></li>
-    <li><b>O</b><div><strong>Organizar<small>dias 3 e 4</small></strong><span>Escreva como você decide hoje e transforme isso numa regra simples.</span></div></li>
-    <li><b>D</b><div><strong>Delegar<small>dias 5 e 6</small></strong><span>Passe a decisão para uma pessoa, com a regra e o limite combinados.</span></div></li>
-    <li><b>A</b><div><strong>Acompanhar<small>dia 7</small></strong><span>Revise o que ela decidiu, ajuste a regra e escolha a próxima decisão.</span></div></li>
+    <li><b>R</b><div><strong>Reconhecer<small>dias 1 e 2</small></strong><span>Anota tudo o que chega até ti e vê o que trava quando tu não respondes.</span></div></li>
+    <li><b>O</b><div><strong>Organizar<small>dias 3 e 4</small></strong><span>Escreve como tu decides hoje e transforma isso numa regra simples.</span></div></li>
+    <li><b>D</b><div><strong>Delegar<small>dias 5 e 6</small></strong><span>Passa a decisão para uma pessoa, com a regra e o limite combinados.</span></div></li>
+    <li><b>A</b><div><strong>Acompanhar<small>dia 7</small></strong><span>Revisa o que ela decidiu, ajusta a regra e escolhe a próxima decisão.</span></div></li>
   </ol>
 </div>
 <div class="rodape"><span>@rodasemvoce</span><span>2 / 6</span></div>`,
@@ -95,7 +95,7 @@ p{font-size:32px;line-height:1.35;margin-top:26px;color:${C.apoio};max-width:900
 </style>
 <div class="txt">
   <span class="selo"><i></i><b>Andréa Arrais</b><s></s>Gestão sem achismo</span>
-  <h1>Salva. Amanhã você testa o <em>primeiro</em> movimento.</h1>
+  <h1>Salva. Amanhã tu testas o <em>primeiro</em> movimento.</h1>
   <p>E manda para o gerente que ainda fecha a loja todo dia.</p>
 </div>
 <div class="rodape"><span>@rodasemvoce</span><span>6 / 6</span></div>`,
@@ -113,7 +113,7 @@ h1 em{font-style:normal;color:${C.verde}}
 </style>
 <div class="txt">
   <span class="selo"><i></i><b>Reconhecer</b><s></s>Método RODA</span>
-  <h1>22h e a loja ainda espera <em>você</em> responder?</h1>
+  <h1>22h e a loja ainda espera <em>tu</em> responderes?</h1>
 </div>`,
   },
 ];
