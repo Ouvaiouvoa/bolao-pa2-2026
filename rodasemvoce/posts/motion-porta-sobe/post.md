@@ -9,6 +9,10 @@ A cena é inventada (Higgsfield): rua vazia de madrugada, chuva forte, poste ilu
 | Primeiro quadro (porta fechada) | cenas/65a0b324.png | 65a0b324-db7e-4bb3-a312-11e12acdef2b |
 | Vídeo da porta subindo | cenas/video.mp4 | 7be061b7-76c9-4d92-959a-e1e4747cf6f4 |
 
+Primeiro quadro: GPT Image 2.6, 4:5, 2k (2 créditos). Vídeo: Cinema Studio Video 3.0, 6 s, 1080p, com som de chuva e da porta, primeiro quadro fixo (78 créditos). Dois rascunhos no Seedance 2.5 falharam e o crédito voltou.
+
+Saída: 5 MP4 de 1080x1350, 24 quadros por segundo, 6 s, com som. O fundo entra e sai num fade curto para o loop não dar pulo seco; o texto fica o tempo todo.
+
 Uso: `node montar.js previa` para revisar o texto sobre o primeiro quadro (png/previa-N.png) e `node montar.js` para gerar os slides (mp4/slide-N.mp4).
 
 ## Texto dos slides

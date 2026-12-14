@@ -86,7 +86,7 @@ async function renderizar(comFundo, pasta, nomeArq) {
       + `fade=t=in:st=0:d=0.35,fade=t=out:st=${(dur - 0.45).toFixed(2)}:d=0.45[f];[f][1:v]overlay=0:0,format=yuv420p[v]`;
     const args = ['-y', '-v', 'error', '-i', VIDEO, '-i', camada, '-filter_complex', filtro, '-map', '[v]'];
     if (temAudio) args.push('-map', '0:a', '-c:a', 'aac', '-b:a', '160k', '-af', `afade=t=in:d=0.35,afade=t=out:st=${(dur - 0.45).toFixed(2)}:d=0.45`);
-    args.push('-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-r', '30', '-movflags', '+faststart', saida);
+    args.push('-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-movflags', '+faststart', saida);
     execFileSync('ffmpeg', args, { stdio: 'inherit' });
     console.log('ok:', saida);
   });
