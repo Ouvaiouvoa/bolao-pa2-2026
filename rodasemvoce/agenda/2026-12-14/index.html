@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda de posts 14 a 20/12</title>
+<meta name="claude:search" content="Agenda de uma semana de posts de Instagram: três peças prontas com dia e hora, arquivos na ordem do carrossel, legenda para copiar e uma lista do que conferir antes de programar. Lembra um calendário editorial ou um kit de publicação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--preto:#030403;--creme:#f4f1ea;--verde:#00c87a;--tinta:light-dark(#006b41,#00c87a);--bg:light-dark(#f4f1ea,#0d0e0d);--card:light-dark(#fff,#161816);--ink:light-dark(#1e201f,#f4f1ea);--sub:light-dark(#5d605c,#aeb0aa);--linha:light-dark(#d7d3ca,#2a2c2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1100px;margin:0 auto}
+header{background:var(--preto);color:var(--creme)}
+header p{margin:0;color:#c9c6bf;max-width:62ch}
+.arroba{font-weight:600;color:var(--verde);margin-bottom:10px}
+h1{font:400 clamp(36px,6vw,52px)/1.05 Anton,Impact,sans-serif;margin:0 0 12px;letter-spacing:.3px}
+.semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:28px}
+.dia{border-radius:10px;padding:10px 4px 12px;text-align:center;background:#141614;color:#8d8f89;text-decoration:none}
+.dia b{display:block;font:400 clamp(24px,5vw,40px)/1.1 Anton,Impact,sans-serif;color:#c9c6bf}
+.dia span{display:block;font-size:13px}
+.dia.tem{background:var(--verde);color:var(--preto)}
+.dia.tem b{color:var(--preto)}
+.dia.tem i{display:block;font-style:normal;font-weight:800;font-size:13px;margin-top:2px}
+.dia.tem small{display:block;font-size:13px;line-height:1.2;margin-top:2px}
+@media(max-width:520px){.dia.tem small{display:none}}
+.aviso{margin-top:22px;background:#141614;border-left:3px solid var(--verde);padding:12px 14px;border-radius:0 8px 8px 0;color:#c9c6bf;font-size:15px}
+.post{border-bottom:1px solid var(--linha)}
+.topo{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:6px}
+.quando{font:400 clamp(28px,4.5vw,40px)/1.05 Anton,Impact,sans-serif;color:var(--tinta)}
+.formato{color:var(--sub);font-weight:600}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0 0 18px;font-weight:800}
+.trilho{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.peca{flex:0 0 clamp(150px,30vw,220px);scroll-snap-align:start;margin:0}
+.peca img,.peca video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:#000;border:1px solid var(--linha)}
+.peca figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--sub)}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.cheio{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.mini{min-height:36px;padding:0 12px;font-size:14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 22px}
+.grade{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px}
+@media(max-width:760px){.grade{grid-template-columns:minmax(0,1fr)}}
+.legenda{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:16px}
+.legenda pre{white-space:pre-wrap;font:15px/1.55 Inter,system-ui,sans-serif;margin:0 0 14px}
+.nota{font-size:14px;color:var(--sub);margin:0 0 12px}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{border-bottom:1px solid var(--linha)}
+.lista label{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}
+.lista input{width:22px;height:22px;accent-color:#00a862;flex:none}
+.lista input:checked+span{color:var(--sub);text-decoration:line-through}
+h3{font-size:17px;margin:0 0 6px}
+.status{font-size:14px;color:var(--tinta);min-height:1.4em;margin:0 0 12px}
+.como{background:var(--preto);color:var(--creme)}
+.como h2{color:var(--creme)}
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin:0;padding:0;list-style:none;counter-reset:p}
+.passos li{counter-increment:p;background:#141614;border-radius:12px;padding:16px;color:#c9c6bf}
+.passos li::before{content:counter(p);display:block;font:400 34px/1 Anton,Impact,sans-serif;color:var(--verde);margin-bottom:8px}
+.como .nota{color:#8d8f89;margin-top:18px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <p class="arroba">@rodasemvoce</p>
+    <h1>Agenda da semana, 14 a 20 de dezembro</h1>
+    <p>Três posts prontos, no horário de Belém. Em cada um: baixa os arquivos na ordem, copia a legenda e programa no Instagram.</p>
+    <nav class="semana" id="semana" aria-label="Dias da semana"></nav>
+    <p class="aviso">O "5 sinais" prometeu o primeiro passo no próximo post. A legenda do carrossel do piloto cumpre essa promessa. Se o "5 sinais" não foi ao ar, apaga a primeira frase e o parágrafo do primeiro passo.</p>
+  </div>
+</header>
+
+<main id="posts"></main>
+
+<section class="band como" id="como">
+  <div class="in">
+    <h2>Como programar no Instagram</h2>
+    <ol class="passos">
+      <li>No app, toca no + e escolhe Post.</li>
+      <li>Escolhe vários arquivos e toca neles na ordem da página. O número que aparece em cada um é a posição no carrossel.</li>
+      <li>Avança até a tela da legenda e cola o texto copiado daqui.</li>
+      <li>Em "Mais opções", liga o Rótulo de IA. As imagens e o vídeo foram feitos com IA.</li>
+      <li>Ainda em "Mais opções", toca em Programar, escolhe o dia e a hora e confirma.</li>
+    </ol>
+    <p class="nota">O Instagram muda os nomes dos menus de uma versão para outra: se não achares "Programar", procura em "Configurações avançadas". No computador, o Meta Business Suite também programa posts. Os posts programados ficam em "Conteúdo programado", no teu perfil.</p>
+  </div>
+</section>
+
+<script>
+{
+const POSTS = [
+  {
+    id: 'piloto', dia: 14, semana: 'seg', quando: 'Segunda, 14/12, 20h30', curto: 'Carrossel',
+    titulo: 'O piloto mais rápido do mundo não troca o próprio pneu', formato: 'Carrossel com 8 imagens',
+    nota: 'Se o "5 sinais" não foi ao ar, apaga a primeira frase e o parágrafo do primeiro passo.',
+    arquivos: [1,2,3,4,5,6,7,8].map(n => ({ src: `midia/piloto-0${n}.png`, mini: `mini/piloto-0${n}.jpg`, nome: `rodasemvoce-piloto-${n}.png` })),
+    legenda: `Prometi o primeiro passo para soltar a operação da tua mão. Ele começa aqui.
+
+Na Fórmula 1, o carro para no box por uns 2 segundos. Cerca de 20 pessoas trocam os 4 pneus ao mesmo tempo. O piloto não desce do carro.
+
+Na loja, muita gente faz o contrário: dirige, desce, troca o pneu, confere o parafuso e volta para o volante.
+
+O primeiro passo é enxergar isso. Esta semana, anota toda vez que alguém te chama para resolver algo que o time poderia resolver. Só anota. No fim da semana, tu vais ver quais pneus ainda dependem de ti.
+
+Na tua loja, qual pneu ainda só é trocado quando tu desces do carro? Me conta nos comentários.
+
+Salva e manda para um gestor que ainda desce do carro.
+
+#varejo #lideranca #gestaodeloja #belem #para`
+  },
+  {
+    id: 'caixa', dia: 17, semana: 'qui', quando: 'Quinta, 17/12, 12h30', curto: 'Estático',
+    titulo: 'Tu és gerente ou o caixa mais caro da loja?', formato: 'Post estático, 1 imagem',
+    nota: 'Hora do almoço: a pergunta é rápida de ler e boa para comentário.',
+    arquivos: [{ src: 'midia/caixa.png', mini: 'mini/caixa.jpg', nome: 'rodasemvoce-caixa-mais-caro.png' }],
+    legenda: `Tu chegas cedo, abres o caixa, repões a prateleira, resolves a troca e fechas o dia.
+
+No fim do mês, a loja pagou salário de gerente para o caixa mais caro que ela tem.
+
+E o que só tu podes fazer fica para depois: olhar o número, ensinar o time, decidir o rumo.
+
+Qual tarefa de caixa tu ainda fazes todo dia? Me conta aqui embaixo.
+
+#varejo #gestaodeloja #lideranca #farmacia #belem`
+  },
+  {
+    id: 'porta', dia: 20, semana: 'dom', quando: 'Domingo, 20/12, 20h30', curto: 'Motion',
+    titulo: 'A porta sobe', formato: 'Carrossel com 5 vídeos de 6 segundos',
+    nota: 'Domingo à noite, véspera da porta subir na segunda. O som de chuva já vem nos vídeos.',
+    arquivos: [1,2,3,4,5].map(n => ({ src: `midia/porta-${n}.mp4`, mini: `mini/porta-${n}.jpg`, nome: `rodasemvoce-porta-sobe-${n}.mp4`, video: true })),
+    legenda: `Tem loja que abre no horário porque o gerente chegou.
+
+E tem loja que abre no horário porque o time sabe o que fazer: quem confere o caixa, quem olha a escala, quem lê o número de ontem.
+
+A diferença não aparece para o cliente. Aparece no dia em que tu faltas.
+
+Se amanhã tu não chegasses, a porta da tua loja subiria na hora? Me conta aqui embaixo.
+
+#varejo #gestaodeloja #lideranca #farmacia #belem`
+  }
+];
+const DIAS = ['seg','ter','qua','qui','sex','sáb','dom'];
+const ITENS = ['Arquivos baixados na ordem', 'Legenda colada', 'Rótulo de IA ligado', 'Programado'];
+
+const guarda = {
+  ler(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } },
+  gravar(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) {} }
+};
+
+document.getElementById('semana').innerHTML = DIAS.map((d, i) => {
+  const n = 14 + i, p = POSTS.find(x => x.dia === n);
+  if (!p) return `<div class="dia"><span>${d}</span><b>${n}</b></div>`;
+  const hora = p.quando.split(', ').pop();
+  return `<a class="dia tem" href="#${p.id}"><span>${d}</span><b>${n}</b><i>${hora}</i><small>${p.curto}</small></a>`;
+}).join('');
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.getElementById('posts').innerHTML = POSTS.map(p => `
+<section class="band post" id="${p.id}">
+  <div class="in">
+    <div class="topo"><span class="quando">${esc(p.quando)}</span><span class="formato">${esc(p.formato)}</span></div>
+    <h2>${esc(p.titulo)}</h2>
+    <div class="trilho">${p.arquivos.map((a, i) => `
+      <figure class="peca">
+        ${a.video
+          ? `<video src="${a.src}" poster="${a.mini}" controls muted loop playsinline preload="none"></video>`
+          : `<img src="${a.mini}" alt="Slide ${i + 1} de ${p.arquivos.length}" loading="lazy">`}
+        <figcaption>${p.arquivos.length > 1 ? `${i + 1} de ${p.arquivos.length}` : 'Imagem do post'}
+          <button class="mini baixa" data-p="${p.id}" data-i="${i}">Baixar</button></figcaption>
+      </figure>`).join('')}
+    </div>
+    <div class="acoes">
+      ${p.arquivos.length > 1 ? `<button class="cheio todos" data-p="${p.id}">Baixar os ${p.arquivos.length} arquivos na ordem</button>` : ''}
+    </div>
+    <p class="status" id="st-${p.id}" role="status"></p>
+    <div class="grade">
+      <div class="legenda">
+        <h3>Legenda</h3>
+        <p class="nota">${esc(p.nota)}</p>
+        <pre id="leg-${p.id}"></pre>
+        <button class="cheio copia" data-p="${p.id}">Copiar legenda</button>
+      </div>
+      <div>
+        <h3>Antes de fechar</h3>
+        <ul class="lista">${ITENS.map((t, k) => `
+          <li><label><input type="checkbox" id="ck-${p.id}-${k}"><span>${k === 3 ? `Programado para ${esc(p.quando.toLowerCase())}` : t}</span></label></li>`).join('')}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>`).join('');
+
+for (const p of POSTS) {
+  document.getElementById(`leg-${p.id}`).textContent = p.legenda;
+  ITENS.forEach((t, k) => {
+    const c = document.getElementById(`ck-${p.id}-${k}`), chave = `agenda-1412-${p.id}-${k}`;
+    c.checked = guarda.ler(chave);
+    c.addEventListener('change', () => guarda.gravar(chave, c.checked));
+  });
+}
+
+const status = (id, txt) => { document.getElementById(`st-${id}`).textContent = txt; };
+let baixar = null;
+const pronto = (window.claude && window.claude.use) ? window.claude.use('downloads').then(d => { baixar = d; return d; }).catch(() => null) : Promise.resolve(null);
+for (const b of document.querySelectorAll('.baixa,.todos')) b.hidden = true;
+pronto.then(d => {
+  if (d) { for (const b of document.querySelectorAll('.baixa,.todos')) b.hidden = false; return; }
+  for (const p of POSTS) status(p.id, 'Para salvar daqui, toca e segura na imagem ou abre esta página no computador.');
+});
+
+async function salvar(p, i) {
+  const a = p.arquivos[i];
+  status(p.id, `Preparando ${a.nome}...`);
+  const r = await fetch(a.src);
+  if (!r.ok) throw { code: 'fetch' };
+  await baixar.save({ filename: a.nome, data: await r.blob() });
+}
+const motivo = e => ({ declined: 'Download cancelado.', rate_limited: 'Espera a janela anterior fechar e tenta de novo.', host_unavailable: 'Este app não salva arquivos. Abre a página no navegador ou no computador.', fetch: 'Não consegui ler o arquivo. Tenta de novo.' }[e && e.code] || 'Não deu para baixar aqui. Tenta no computador.');
+
+document.getElementById('posts').addEventListener('click', async ev => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  const p = POSTS.find(x => x.id === b.dataset.p);
+  if (b.classList.contains('copia')) {
+    try { await navigator.clipboard.writeText(p.legenda); status(p.id, 'Legenda copiada.'); }
+    catch (e) { status(p.id, 'Não consegui copiar. Seleciona o texto da legenda e copia à mão.'); }
+    return;
+  }
+  if (!baixar) return;
+  try {
+    if (b.classList.contains('baixa')) {
+      await salvar(p, +b.dataset.i);
+      status(p.id, `Arquivo ${+b.dataset.i + 1} salvo.`);
+    } else if (b.classList.contains('todos')) {
+      for (let i = 0; i < p.arquivos.length; i++) await salvar(p, i);
+      status(p.id, `Os ${p.arquivos.length} arquivos foram salvos, na ordem.`);
+    }
+  } catch (e) { status(p.id, motivo(e)); }
+});
+}
+</script>
+</body>
+</html>

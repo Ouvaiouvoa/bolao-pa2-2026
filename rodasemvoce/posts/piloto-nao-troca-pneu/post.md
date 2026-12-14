@@ -16,6 +16,24 @@ Opção não usada: 55a5d2c4-f001-4643-b185-894961e926f1 (vista de cima).
 
 ## Legenda
 
+Versão para a agenda de 14/12/2026, que cumpre a promessa do slide 8 do "5 sinais" ("no próximo post, eu te mostro o primeiro passo"). Se o "5 sinais" não foi ao ar, apaga a primeira frase e o parágrafo do primeiro passo.
+
+Prometi o primeiro passo para soltar a operação da tua mão. Ele começa aqui.
+
+Na Fórmula 1, o carro para no box por uns 2 segundos. Cerca de 20 pessoas trocam os 4 pneus ao mesmo tempo. O piloto não desce do carro.
+
+Na loja, muita gente faz o contrário: dirige, desce, troca o pneu, confere o parafuso e volta para o volante.
+
+O primeiro passo é enxergar isso. Esta semana, anota toda vez que alguém te chama para resolver algo que o time poderia resolver. Só anota. No fim da semana, tu vais ver quais pneus ainda dependem de ti.
+
+Na tua loja, qual pneu ainda só é trocado quando tu desces do carro? Me conta nos comentários.
+
+Salva e manda para um gestor que ainda desce do carro.
+
+#varejo #lideranca #gestaodeloja #belem #para
+
+Versão original, sem o primeiro passo:
+
 Na Fórmula 1, o carro para no box por uns 2 segundos. Cerca de 20 pessoas trocam os 4 pneus ao mesmo tempo. O piloto não desce do carro.
 
 Na loja, muita gente faz o contrário: dirige, desce, troca o pneu, confere o parafuso e volta para o volante.
