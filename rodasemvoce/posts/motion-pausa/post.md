@@ -2,6 +2,8 @@
 
 Ideia da Andréa em 22/12/2026: um post de ceia sobre felicidade. A pausa é uma conquista, porque o time foi treinado, e o desejo é que em 2027 mais gente conquiste essa liberdade.
 
+Publicação: 24/12/2026 às 18h de Belém, em collab com @grupo.verticegestao (pedido da Andréa; o Grupo Vértice precisa aceitar o convite pelo Instagram).
+
 Mesmo estilo de "A porta sobe": um vídeo só, repetido nos 5 slides, com a frase curta no topo. A cena é inventada (Higgsfield): mesa de ceia com velas e luzinhas, mãos brindando sem rosto e um celular virado para baixo na mesa. Sem pessoas identificáveis e sem marca. Ao postar, marcar "Rótulo de IA".
 
 O slide 1 não tem fade de entrada: o primeiro quadro dele é a capa no feed e já mostra a cena e o texto (lição do "A porta sobe", que saiu com a capa preta).
