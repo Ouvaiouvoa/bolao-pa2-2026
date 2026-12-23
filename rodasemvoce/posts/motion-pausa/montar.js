@@ -2,6 +2,7 @@
 // Mesmo estilo de "A porta sobe": a mesma cena em loop em todos os slides, frase curta branca
 // no topo (Inter fina + negrito), @ no topo e contador N/5.
 // Cena: cenas/video.mp4 (Higgsfield, brinde na ceia com o celular virado). Primeiro quadro: cenas/quadro.png.
+// Collab com o Grupo Vértice: o topo traz os dois perfis.
 // O slide 1 não tem fade de entrada: o primeiro quadro dele é a capa no feed e precisa mostrar a cena e o texto.
 //
 // Uso:
@@ -36,12 +37,13 @@ body{width:1080px;height:1350px;overflow:hidden;position:relative;font-family:In
 .cena{position:absolute;inset:0;background:url(${comFundo ? b64(QUADRO, 'image/png') : ''}) center/cover no-repeat}
 .veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,4,3,.62) 0%,rgba(3,4,3,.45) 20%,rgba(3,4,3,.12) 34%,rgba(3,4,3,0) 42%)}
 .arroba{position:absolute;top:44px;left:0;right:0;text-align:center;font-size:27px;font-weight:600;letter-spacing:.2px;opacity:.92;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.arroba .x{font-weight:300;opacity:.75;margin:0 12px}
 .conta{position:absolute;top:32px;right:40px;font-size:27px;font-weight:600;padding:11px 20px;border-radius:999px;background:rgba(20,20,20,.55)}
 .frase{position:absolute;top:128px;left:76px;right:76px;text-align:center;font-size:56px;line-height:1.2;font-weight:300;letter-spacing:-.6px;white-space:nowrap;text-shadow:0 2px 22px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.4)}
 .frase b{font-weight:800}
 .frase i{font-style:normal;color:#00c87a}
 </style></head><body>${comFundo ? '<div class="cena"></div>' : ''}<div class="veu"></div>
-<p class="arroba">@rodasemvoce</p><span class="conta">${n}/5</span>
+<p class="arroba">@rodasemvoce<span class="x">×</span>@grupo.verticegestao</p><span class="conta">${n}/5</span>
 <p class="frase">${FRASES[n - 1]}</p></body></html>`;
 
 async function renderizar(comFundo, pasta, nomeArq) {
