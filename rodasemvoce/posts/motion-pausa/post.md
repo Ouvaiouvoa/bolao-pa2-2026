@@ -17,7 +17,7 @@ Uso: `node montar.js previa` para revisar o texto sobre o primeiro quadro e `nod
 
 ## Texto dos slides
 
-1. Hoje o celular ficou virado na mesa. **E a loja rodou.**
+1. Hoje o celular ficou virado na mesa. **E a empresa rodou.**
 2. Não foi sorte. **Foi o time que eu treinei.**
 3. Cada decisão ensinada **virou esta pausa.**
 4. Descansar sem culpa **também é resultado.**
@@ -25,7 +25,7 @@ Uso: `node montar.js previa` para revisar o texto sobre o primeiro quadro e `nod
 
 ## Legenda
 
-Pausa não é sumir da loja. É confiar no time que tu formaste.
+Pausa não é sumir da empresa. É confiar no time que tu formaste.
 
 Esta noite eu brindo com o celular virado na mesa. Não porque nada vai acontecer, mas porque tem gente preparada para resolver.
 

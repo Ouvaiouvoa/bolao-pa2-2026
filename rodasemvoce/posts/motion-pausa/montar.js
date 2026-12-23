@@ -20,7 +20,7 @@ const VIDEO = path.join(DIR, 'cenas', 'video.mp4');
 const b64 = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('base64')}`;
 
 const FRASES = [
-  'Hoje o celular ficou<br>virado na mesa.<br><b>E a loja rodou.</b>',
+  'Hoje o celular ficou<br>virado na mesa.<br><b>E a empresa rodou.</b>',
   'Não foi sorte.<br><b>Foi o time<br>que eu treinei.</b>',
   'Cada decisão ensinada<br><b>virou esta pausa.</b>',
   'Descansar sem culpa<br><b>também é resultado.</b>',
