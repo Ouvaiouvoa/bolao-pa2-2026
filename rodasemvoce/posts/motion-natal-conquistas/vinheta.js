@@ -1,15 +1,21 @@
-// Vinheta do Grupo Vértice (slide 6 do carrossel de Natal "Conquistas de 2026" do @rodasemvoce).
-// Logo oficial do Grupo Vértice (assets/vertice-lockup-vertical.png, do Drive "Vertice-Lockup-Vertical.png"), sem IA e sem mudar a cor:
-// o símbolo (assets/vertice-simbolo-recorte.png) e o nome (assets/vertice-nome-recorte.png) são só recortes dele, na mesma posição do lockup.
-// Pedido da Andréa (24/12): nada de tela escura no começo, o logo girando em 3D e um gorro como o da vinheta da Educ.
-// Então: o logo já aparece no primeiro quadro, o símbolo dá uma volta inteira em 3D (com espessura de metal, feita de camadas),
-// o gorro da Educ (assets/gorro-natal.png) cai no ponto do alto do símbolo, sai confete prata e dourado,
-// e entram "Feliz Natal." e "Que 2027 seja de conquistas". Tudo desenhado aqui, quadro a quadro.
-// Som: sininhos sintetizados pelo ffmpeg sobre o fim da trilha do carrossel.
+// Vinheta do Grupo Vértice (slide 6 do carrossel de Natal "Conquistas de 2026" do @rodasemvoce): "a luz de 2027".
+// Pedidos da Andréa em 24/12: sem começo escuro, o logo girando em 3D, um gorro como o da vinheta da Educ,
+// e depois "deixe cinematográfica e coloque algo de luz como se fosse 2027".
+// O que acontece em 6 s, com a câmera se aproximando devagar o tempo todo:
+//   0,0 s  a cena já abre iluminada: céu azul profundo, um amanhecer dourado embaixo, raios de luz atrás do símbolo;
+//          um feixe de luz horizontal (flare anamórfico) atravessa a tela e o símbolo dá uma volta em 3D;
+//   2,0 s  o gorro da Educ (assets/gorro-natal.png) cai no ponto do alto do símbolo, com faíscas douradas;
+//   2,4 s  "2027" é escrito com luz, como estrelinha de Ano Novo, soltando faíscas;
+//   4,2 s  o 2027 acende, o amanhecer sobe e entram "Feliz Natal." e "UM ANO DE CONQUISTAS".
+// Logo oficial do Grupo Vértice (assets/vertice-lockup-vertical.png, do Drive), sem IA e sem mudar a cor: o símbolo
+// (assets/vertice-simbolo-recorte.png, com folga para a sombra) e o nome (assets/vertice-nome-recorte.png) são recortes dele;
+// assets/vertice-simbolo-solido.png é o mesmo símbolo sem a sombra suave, usado nas camadas da espessura do 3D.
+// Tudo desenhado aqui, quadro a quadro. Som: whoosh, estalos de estrelinha e sininhos sintetizados pelo ffmpeg,
+// sobre o fim da trilha do carrossel.
 //
 // Uso:
-//   node vinheta.js previa  -> png/vinheta-0s.png, png/vinheta-0_8s.png, png/vinheta-2_6s.png e png/vinheta-4_5s.png
-//   node vinheta.js         -> mp4/slide-6.mp4 (6 s, 1080x1350, 30 qps, com som)
+//   node vinheta.js previa [tempos]  -> png/vinheta-<t>s.png (padrão 0, 1, 2.7, 3.4, 4.6, 5.8)
+//   node vinheta.js                  -> mp4/slide-6.mp4 (6 s, 1080x1350, 30 qps, com som)
 
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -23,104 +29,171 @@ const FONTE = path.join(DIR, '..', '..', 'previas', 'assets', 'inter-latin.woff2
 const DUR = 6;
 const QPS = 30;
 const SIMB = b64(A('vertice-simbolo-recorte.png'), 'image/png');
-const SOLIDO = b64(A('vertice-simbolo-solido.png'), 'image/png'); // o mesmo símbolo sem a sombra suave, para as camadas da espessura
+const SOLIDO = b64(A('vertice-simbolo-solido.png'), 'image/png');
 const NOME = b64(A('vertice-nome-recorte.png'), 'image/png');
 const GORRO = b64(A('gorro-natal.png'), 'image/png');
 
-// Escala do lockup: o símbolo ocupa 680x859 (o recorte tem 50 px de folga em volta, 780x959, para não cortar a sombra),
-// o nome 1038x289; no lockup o nome começa 264 px abaixo do símbolo.
-const K = 340 / 680;
-const SW = 680 * K, SH = 859 * K, SX = (1080 - SW) / 2, SY = 262;
-const NW = 1038 * K, NH = 289 * K, NX = (1080 - NW) / 2, NY = SY + SH + 264 * K;
+// Lockup: o símbolo ocupa 680x859 do recorte (780x959, com 50 px de folga); o nome tem 1038x289 e começa 264 px abaixo do símbolo.
+const K = 250 / 680;
+const SW = 680 * K, SH = 859 * K, SX = (1080 - SW) / 2, SY = 228;
 const PAD = 50 * K, IW = 780 * K, IH = 959 * K, IX = SX - PAD, IY = SY - PAD;
-// Ponto do alto do símbolo: centro (339,5; 32,5) e raio 33 no símbolo (mais a folga, no recorte).
-const PX = PAD + 339.5 * K, PY = PAD + 32.5 * K, PR = 33 * K;
-// Gorro: 560x497; a aba fica a 41,5% da largura e 95% da altura. Largura escolhida para a aba cobrir o ponto com folga.
-const GW = 185, GH = GW * 497 / 560;
-const CAMADAS = 18; // espessura do metal, 1 px por camada
+const NW = 1038 * K, NH = 289 * K, NX = (1080 - NW) / 2, NY = SY + SH + 264 * K;
+const PX = PAD + 339.5 * K, PY = PAD + 32.5 * K, PR = 33 * K; // ponto do alto do símbolo, no recorte
+const GW = 136, GH = GW * 497 / 560; // gorro 560x497, aba a 41,5% x 95%
+const CAMADAS = 16;
+// "2027" escrito com luz: cada algarismo é um traço contínuo numa caixa de 100x160, desenhado em escala E.
+const E = 1.32, DX = 128, D0 = (1080 - (3 * DX + 100) * E) / 2, DY = NY + NH + 62;
+const DIGITOS = [
+  'M 12 44 C 12 18, 32 4, 54 4 C 77 4, 92 20, 92 42 C 92 62, 80 76, 62 92 L 10 156 L 94 156',
+  'M 52 4 C 82 4, 96 36, 96 80 C 96 124, 82 156, 52 156 C 22 156, 8 124, 8 80 C 8 36, 22 4, 52 4',
+  'M 12 44 C 12 18, 32 4, 54 4 C 77 4, 92 20, 92 42 C 92 62, 80 76, 62 92 L 10 156 L 94 156',
+  'M 8 6 L 94 6 L 42 156',
+];
+const TXT_Y = DY + 160 * E + 64;
 
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Inter;src:url(${b64(FONTE, 'font/woff2')}) format('woff2');font-weight:100 900}
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:1080px;height:1350px;overflow:hidden;position:relative;color:#fff;font-family:Inter,sans-serif;
-  background:radial-gradient(ellipse 85% 62% at 50% 38%,#24304d 0%,#121a2c 46%,#070910 100%)}
+body{width:1080px;height:1350px;overflow:hidden;position:relative;color:#fff;font-family:Inter,sans-serif;background:#05080f}
+#camera{position:absolute;inset:0;transform-origin:50% 42%}
 canvas{position:absolute;inset:0}
-#palco{position:absolute;left:${IX}px;top:${IY}px;width:${IW}px;height:${IH}px;perspective:1500px;perspective-origin:50% 40%}
+#palco{position:absolute;left:${IX}px;top:${IY}px;width:${IW}px;height:${IH}px;perspective:1400px;perspective-origin:50% 40%}
 #sim{position:absolute;inset:0;transform-style:preserve-3d}
 #sim .camada,#sim .face{position:absolute;left:0;top:0;width:${IW}px;height:${IH}px;backface-visibility:visible}
 #sim .face{-webkit-mask:url(${SIMB}) center/contain no-repeat;mask:url(${SIMB}) center/contain no-repeat;
-  background:linear-gradient(105deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 60%);background-size:300% 100%;background-repeat:no-repeat}
+  background:linear-gradient(100deg,rgba(255,255,255,0) 42%,rgba(255,250,235,.75) 50%,rgba(255,255,255,0) 58%);background-size:300% 100%;background-repeat:no-repeat}
 #gorro{position:absolute;width:${GW}px;height:${GH}px;left:${PX - 0.415 * GW}px;top:${PY + 0.55 * PR - 0.95 * GH}px;transform-origin:41.5% 95%;
-  filter:drop-shadow(0 10px 12px rgba(4,6,12,.55)) drop-shadow(0 2px 3px rgba(4,6,12,.5))}
+  filter:drop-shadow(0 8px 10px rgba(4,6,12,.6)) drop-shadow(0 2px 3px rgba(4,6,12,.5))}
 #nome{position:absolute;left:${NX}px;top:${NY}px;width:${NW}px;height:${NH}px;background:url(${NOME}) center/contain no-repeat}
-.arroba{position:absolute;top:44px;left:0;right:0;text-align:center;font-size:27px;font-weight:600;letter-spacing:.2px;opacity:.92}
-.conta{position:absolute;top:32px;right:40px;font-size:27px;font-weight:600;padding:11px 20px;border-radius:999px;background:rgba(255,255,255,.1)}
-#feliz{position:absolute;left:0;right:0;top:${NY + NH + 58}px;text-align:center;font-size:100px;line-height:1;font-weight:300;letter-spacing:-2px;
-  text-shadow:0 4px 30px rgba(0,0,0,.5)}
+#feliz{position:absolute;left:0;right:0;top:${TXT_Y}px;text-align:center;font-size:86px;line-height:1;font-weight:300;letter-spacing:-1.6px;
+  text-shadow:0 0 30px rgba(255,214,150,.35),0 4px 24px rgba(0,0,0,.6)}
 #feliz b{font-weight:800}
 #feliz i{font-style:normal;color:#00c87a}
-#sub{position:absolute;left:0;right:0;top:${NY + NH + 196}px;text-align:center;font-size:25px;font-weight:400;letter-spacing:.36em;color:#C6CEDF}
+#sub{position:absolute;left:0;right:0;top:${TXT_Y + 112}px;text-align:center;font-size:24px;font-weight:500;letter-spacing:.42em;color:#F1E2C2;
+  text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.arroba{position:absolute;top:44px;left:0;right:0;text-align:center;font-size:27px;font-weight:600;letter-spacing:.2px;opacity:.92;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.conta{position:absolute;top:32px;right:40px;font-size:27px;font-weight:600;padding:11px 20px;border-radius:999px;background:rgba(255,255,255,.1)}
 </style></head><body>
-<canvas id="c" width="1080" height="1350"></canvas>
+<div id="camera">
+<canvas id="fundo" width="1080" height="1350"></canvas>
 <div id="palco"><div id="sim">
 ${Array.from({ length: CAMADAS }, (_, i) => `<img class="camada lado" data-z="${-(i + 1)}" src="${SOLIDO}" alt="">`).join('')}
 <img class="camada" id="frente" src="${SIMB}" alt=""><div class="face" id="sheen"></div>
 <img id="gorro" src="${GORRO}" alt="">
 </div></div>
 <div id="nome"></div>
-<p class="arroba">@grupo.verticegestao</p><span class="conta">6/6</span>
+<canvas id="luz" width="1080" height="1350"></canvas>
 <p id="feliz">Feliz <b>Natal</b><i>.</i></p>
-<p id="sub">QUE 2027 SEJA DE CONQUISTAS</p>
+<p id="sub">UM ANO DE CONQUISTAS</p>
+</div>
+<canvas id="grao" width="1080" height="1350"></canvas>
+<p class="arroba">@grupo.verticegestao</p><span class="conta">6/6</span>
+<svg width="0" height="0" style="position:absolute">${DIGITOS.map((d, i) => `<path id="d${i}" d="${d}"/>`).join('')}</svg>
 <script>
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const W=1080,H=1350,R=rng(2027);
-const CORES=['#F7F9FD','#C6CEDF','#AEB7CE','#F4E4B4','#E8CF92'];
-const T_GIRO=1.8,T_POUSO=2.45;
-const BX=${IX + PX},BY=${IY + PY};
-const bokeh=[...Array(22)].map(()=>({x:R()*W,y:R()*H,r:30+R()*90,a:.04+R()*.09,f:R()*6.28,v:4+R()*10,q:R()<.5}));
-const neve=[...Array(140)].map(()=>({x:R()*W,y:R()*H,v:30+R()*80,s:1+R()*2.8,f:R()*6.28,a:.3+R()*.5,c:CORES[(R()*5)|0]}));
-const confete=[...Array(140)].map(()=>{const ang=R()*6.28,vel=300+R()*700;return{vx:Math.cos(ang)*vel,vy:Math.sin(ang)*vel-260,s:3+R()*6.5,rot:R()*6.28,vr:(R()-.5)*14,ret:R()<.55,c:CORES[(R()*5)|0],vida:1.4+R()*.9}});
 const cl=(x)=>Math.max(0,Math.min(1,x));
 const sai=(x)=>1-Math.pow(1-x,3);
 const vaivem=(x)=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-const ctx=document.getElementById('c').getContext('2d');
+const T_GIRO=2.0,T_QUEDA=2.0,T_POUSO=2.5,T_ESC=2.45,DUR_ESC=1.75,T_ACENDE=4.25;
+const LX=${SX + SW / 2},LY=${SY + SH * 0.45};          // fonte de luz atrás do símbolo
+const BX=${IX + PX},BY=${IY + PY};                     // ponto do alto (pouso do gorro)
+const NUM_CX=540,NUM_CY=${DY + 80 * E};
+// Amostra os 4 algarismos em pontos de tela, na ordem em que são escritos.
+const pts=[];let total=0;
+for(let i=0;i<4;i++){const p=document.getElementById('d'+i),L=p.getTotalLength(),n=Math.ceil(L/2.5);
+  for(let k=0;k<=n;k++){const q=p.getPointAtLength(L*k/n);const x=${D0}+i*${DX * E}+q.x*${E},y=${DY}+q.y*${E};
+    const ant=pts[pts.length-1];if(ant&&k>0)total+=Math.hypot(x-ant.x,y-ant.y);pts.push({x,y,s:total,dig:i,ini:k===0});}}
+function cabeca(p){const alvo=p*total;let lo=0,hi=pts.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(pts[m].s<=alvo)lo=m;else hi=m-1;}return lo;}
+const progresso=(t)=>vaivem(cl((t-T_ESC)/DUR_ESC))*.15+cl((t-T_ESC)/DUR_ESC)*.85;
+// Faíscas da estrelinha: nascem na ponta do traço enquanto o 2027 é escrito.
+const faiscas=[...Array(320)].map(()=>{const tb=T_ESC+R()*DUR_ESC,ang=R()*6.28,v=120+R()*420;return{tb,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v-60,vida:.25+R()*.45,c:R()<.5?'255,236,190':'255,250,240'}});
+faiscas.forEach(f=>{const h=pts[cabeca(progresso(f.tb))];f.x=h.x;f.y=h.y;});
+const pouso=[...Array(70)].map(()=>{const ang=-Math.PI*(.1+.8*R()),v=160+R()*380;return{vx:Math.cos(ang)*v*(R()<.5?-1:1),vy:Math.sin(ang)*v,vida:.5+R()*.6}});
+const poeira=[...Array(90)].map(()=>({x:R()*W,y:R()*H,z:.3+R()*.7,f:R()*6.28,v:6+R()*16}));
+const bokeh=[...Array(16)].map(()=>({x:R()*W,y:H*.45+R()*H*.55,r:40+R()*110,a:.03+R()*.07,f:R()*6.28,q:R()<.6}));
+const raios=[...Array(26)].map(()=>({a:R()*6.28,w:.02+R()*.06,l:520+R()*520,al:.05+R()*.1,v:(R()-.5)*.12}));
+const graos=[0,1,2,3].map(()=>{const c=document.createElement('canvas');c.width=540;c.height=675;const g=c.getContext('2d'),im=g.createImageData(540,675);
+  for(let i=0;i<im.data.length;i+=4){const v=R()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);return c;});
+const fundo=document.getElementById('fundo').getContext('2d'),luz=document.getElementById('luz').getContext('2d'),grao=document.getElementById('grao').getContext('2d');
+const raioC=document.createElement('canvas');raioC.width=W;raioC.height=H;const rc=raioC.getContext('2d');
 const lados=[...document.querySelectorAll('.lado')];
-lados.forEach((l,i)=>{l.style.transform='translateZ('+l.dataset.z+'px)';});
+lados.forEach((l,i)=>{l.style.transform='translateZ('+l.dataset.z+'px)';l.style.filter='brightness('+(0.6+0.14*(1-i/lados.length))+') saturate(.85)';});
 document.getElementById('sheen').style.transform='translateZ(.6px)';
+function flare(c,x,y,forca,cor){
+  c.save();c.globalCompositeOperation='lighter';
+  let g=c.createRadialGradient(x,y,0,x,y,90);g.addColorStop(0,'rgba(255,255,255,'+.9*forca+')');g.addColorStop(.3,'rgba('+cor+','+.35*forca+')');g.addColorStop(1,'rgba('+cor+',0)');
+  c.fillStyle=g;c.beginPath();c.arc(x,y,90,0,6.28);c.fill();
+  c.translate(x,y);c.scale(1,.028);g=c.createRadialGradient(0,0,0,0,0,760);g.addColorStop(0,'rgba(235,245,255,'+.95*forca+')');g.addColorStop(.25,'rgba(150,190,255,'+.4*forca+')');g.addColorStop(1,'rgba(120,160,255,0)');
+  c.fillStyle=g;c.beginPath();c.arc(0,0,760,0,6.28);c.fill();c.restore();
+  c.save();c.globalCompositeOperation='lighter';
+  [[.45,26,.10],[.75,14,.14],[1.35,44,.06],[1.7,9,.18]].forEach(([k,r,a])=>{const gx=x+(540-x)*k*2,gy=y+(LY-y)*k*2;
+    const gg=c.createRadialGradient(gx,gy,0,gx,gy,r);gg.addColorStop(0,'rgba(190,215,255,'+a*forca+')');gg.addColorStop(.7,'rgba(190,215,255,'+a*.6*forca+')');gg.addColorStop(1,'rgba(190,215,255,0)');
+    c.fillStyle=gg;c.beginPath();c.arc(gx,gy,r,0,6.28);c.fill();});
+  c.restore();}
 window.desenhar=function(t){
-  ctx.clearRect(0,0,W,H);
-  for(const b of bokeh){const y=((b.y-b.v*t)%H+H)%H;const a=b.a*(.75+.25*Math.sin(t*1.3+b.f));const cor=b.q?'240,214,160':'198,206,223';
-    const g=ctx.createRadialGradient(b.x,y,0,b.x,y,b.r);g.addColorStop(0,'rgba('+cor+','+a+')');g.addColorStop(.7,'rgba('+cor+','+a*.5+')');g.addColorStop(1,'rgba('+cor+',0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,y,b.r,0,6.28);ctx.fill();}
-  // Halo suave atrás do símbolo, para ele se destacar do fundo.
-  const hx=${SX + SW / 2},hy=${SY + SH * 0.55};const h=ctx.createRadialGradient(hx,hy,0,hx,hy,330);
-  h.addColorStop(0,'rgba(170,186,226,.20)');h.addColorStop(1,'rgba(170,186,226,0)');ctx.fillStyle=h;ctx.beginPath();ctx.arc(hx,hy,330,0,6.28);ctx.fill();
-  for(const p of neve){const y=(p.y+p.v*t)%(H+20)-10,x=p.x+Math.sin(t*.8+p.f)*12;const a=p.a*(.55+.45*Math.sin(t*3+p.f));
-    ctx.globalAlpha=a;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(x,y,p.s,0,6.28);ctx.fill();}
-  ctx.globalAlpha=1;
-  // Giro 3D: começa já visível, um pouco de lado, dá uma volta inteira e para de frente; depois balança de leve.
+  const acende=sai(cl((t-T_ACENDE)/.5)),flash=t>T_ACENDE?Math.exp(-(t-T_ACENDE)*4.5):0;
+  // Câmera: aproximação lenta e contínua, com uma leve deriva.
+  document.getElementById('camera').style.transform='scale('+(1+.055*t/6)+') translateY('+(-6*t/6)+'px)';
+  // Céu: azul profundo em cima e um amanhecer dourado embaixo, que sobe quando o 2027 acende.
+  const f=fundo;f.globalCompositeOperation='source-over';
+  let g=f.createLinearGradient(0,0,0,H);g.addColorStop(0,'#060a14');g.addColorStop(.45,'#0d1a30');g.addColorStop(.78,'#1d2238');g.addColorStop(1,'#2a1f22');f.fillStyle=g;f.fillRect(0,0,W,H);
+  const nasc=.55+.45*acende+.04*Math.sin(t*2);
+  f.globalCompositeOperation='lighter';
+  g=f.createRadialGradient(540,H+140,0,540,H+140,980);g.addColorStop(0,'rgba(255,196,120,'+.55*nasc+')');g.addColorStop(.35,'rgba(240,150,80,'+.22*nasc+')');g.addColorStop(1,'rgba(240,150,80,0)');
+  f.fillStyle=g;f.fillRect(0,0,W,H);
+  for(const b of bokeh){const a=b.a*(.7+.3*Math.sin(t*1.1+b.f))*(.8+.6*acende);const cor=b.q?'255,206,140':'180,200,240';const x=b.x+Math.sin(t*.3+b.f)*14;
+    const gg=f.createRadialGradient(x,b.y,0,x,b.y,b.r);gg.addColorStop(0,'rgba('+cor+','+a+')');gg.addColorStop(.75,'rgba('+cor+','+a*.55+')');gg.addColorStop(1,'rgba('+cor+',0)');
+    f.fillStyle=gg;f.beginPath();f.arc(x,b.y,b.r,0,6.28);f.fill();}
+  // Raios de luz atrás do símbolo, girando devagar, com desfoque de volume.
+  rc.clearRect(0,0,W,H);rc.globalCompositeOperation='lighter';
+  for(const r of raios){const a=r.a+r.v*t;const al=r.al*(.75+.25*Math.sin(t*1.7+r.a*3))*(1+.6*acende);
+    const gg=rc.createRadialGradient(LX,LY,0,LX,LY,r.l);gg.addColorStop(0,'rgba(220,232,255,'+al+')');gg.addColorStop(1,'rgba(220,232,255,0)');rc.fillStyle=gg;
+    rc.beginPath();rc.moveTo(LX,LY);rc.arc(LX,LY,r.l,a-r.w/2,a+r.w/2);rc.closePath();rc.fill();}
+  g=rc.createRadialGradient(LX,LY,0,LX,LY,260);g.addColorStop(0,'rgba(200,220,255,.30)');g.addColorStop(1,'rgba(200,220,255,0)');rc.fillStyle=g;rc.beginPath();rc.arc(LX,LY,260,0,6.28);rc.fill();
+  f.filter='blur(7px)';f.drawImage(raioC,0,0);f.filter='none';
+  f.globalCompositeOperation='source-over';
+  // Símbolo: uma volta inteira em 3D, já visível no primeiro quadro; depois um balanço lento.
   let ry,rx;
-  if(t<T_GIRO){const k=vaivem(t/T_GIRO);ry=-32+(360+32)*k;rx=8*(1-k);}
-  else{const d=t-T_POUSO;ry=d>0?7*Math.sin(d*1.8)*(1-Math.exp(-d*2.5)):0;rx=d>0?2*Math.sin(d*1.3):0;}
+  if(t<T_GIRO){const k=vaivem(t/T_GIRO);ry=-24+(360+24)*k;rx=7*(1-k);}
+  else{const d=t-T_GIRO;ry=6*Math.sin(d*1.5)*(1-Math.exp(-d*2));rx=1.5*Math.sin(d*1.1);}
   document.getElementById('sim').style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)';
-  const luz=.72+.28*Math.abs(Math.cos(ry*Math.PI/180));
-  document.getElementById('frente').style.filter='brightness('+luz+')';
-  lados.forEach((l,i)=>{l.style.filter='brightness('+(0.58+0.14*(1-i/lados.length))+') saturate(.85)';});
-  const s=cl((t-3.5)/1.1);document.getElementById('sheen').style.backgroundPosition=(100-s*100)+'% 0';
-  // Gorro: cai de cima no ponto do alto, achata ao pousar e balança até assentar, levemente inclinado.
-  const gr=document.getElementById('gorro'),q=cl((t-1.9)/(T_POUSO-1.9)),dt=t-T_POUSO;
-  gr.style.opacity=cl((t-1.9)/.08);
-  const queda=q*q;
-  const amassa=dt>0?Math.sin(Math.min(dt,.18)/.18*Math.PI)*.08:0;
-  const balanco=dt>0?5*Math.sin(dt*13)*Math.exp(-dt*4.2):0;
-  const giro=dt>0?-9+balanco:-24+15*queda;
-  gr.style.transform='translateZ(14px) translateY('+(-380*(1-queda))+'px) rotate('+giro+'deg) scale('+(1+amassa*.6)+','+(1-amassa)+')';
-  if(dt>0)for(const c of confete){if(dt>c.vida)continue;const x=BX+c.vx*dt,y=BY+c.vy*dt+380*dt*dt;
-    ctx.globalAlpha=1-cl(dt/c.vida);ctx.fillStyle=c.c;ctx.save();ctx.translate(x,y);ctx.rotate(c.rot+c.vr*dt);
-    if(c.ret)ctx.fillRect(-c.s,-c.s*.35,c.s*2,c.s*.7);else{ctx.beginPath();ctx.arc(0,0,c.s*.45,0,6.28);ctx.fill();}ctx.restore();}
-  ctx.globalAlpha=1;
-  const entra=(id,a,d,dy)=>{const k=sai(cl((t-a)/d));const el=document.getElementById(id);el.style.opacity=k;el.style.transform='translateY('+(dy*(1-k))+'px)';};
-  entra('feliz',2.85,.9,26);entra('sub',3.35,.8,16);
+  document.getElementById('frente').style.filter='brightness('+(.74+.26*Math.abs(Math.cos(ry*Math.PI/180))+.12*flash)+')';
+  const s1=cl((t-.25)/.8),s2=cl((t-T_ACENDE)/.9);document.getElementById('sheen').style.backgroundPosition=(100-(s2>0?s2:s1)*100)+'% 0';
+  // Gorro: cai no ponto do alto, achata ao pousar e balança até assentar.
+  const gr=document.getElementById('gorro'),q=cl((t-T_QUEDA)/(T_POUSO-T_QUEDA)),dt=t-T_POUSO;
+  gr.style.opacity=cl((t-T_QUEDA)/.08);
+  const amassa=dt>0?Math.sin(Math.min(dt,.18)/.18*Math.PI)*.08:0,balanco=dt>0?5*Math.sin(dt*13)*Math.exp(-dt*4.2):0;
+  gr.style.transform='translateZ(12px) translateY('+(-330*(1-q*q))+'px) rotate('+(dt>0?-9+balanco:-24+15*q*q)+'deg) scale('+(1+amassa*.6)+','+(1-amassa)+')';
+  // Camada de luz: poeira no ar, flare, 2027 escrito com luz, faíscas.
+  const c=luz;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';
+  for(const p of poeira){const x=p.x+Math.sin(t*.5+p.f)*20*p.z,y=((p.y-p.v*t*p.z)%H+H)%H;const perto=Math.exp(-Math.hypot(x-LX,y-LY)/420);
+    const a=(.12+.5*perto)*p.z*(.6+.4*Math.sin(t*2+p.f));c.fillStyle='rgba(255,240,215,'+a+')';c.beginPath();c.arc(x,y,.8+2.2*p.z,0,6.28);c.fill();}
+  // Flare anamórfico: atravessa a tela no começo e volta mais forte quando o 2027 acende.
+  const fx=LX+(t-.55)*1050;if(fx<W+800)flare(c,fx,LY+10,.85,'150,190,255');
+  if(t>T_ACENDE-.05)flare(c,NUM_CX,NUM_CY,.25+.75*flash+.15*acende,'255,200,130');
+  // Faíscas do gorro.
+  if(dt>0)for(const p of pouso){if(dt>p.vida)continue;const k=dt/p.vida,x=BX+p.vx*dt,y=BY+p.vy*dt+420*dt*dt;
+    c.strokeStyle='rgba(255,226,160,'+(1-k)+')';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x-p.vx*.025,y-(p.vy+840*dt)*.025);c.stroke();}
+  // 2027 com luz.
+  const pr=progresso(t);
+  if(pr>0){const fim=cabeca(pr);const brilho=1+.7*flash+.25*acende*(.8+.2*Math.sin(t*5));
+    const camadas=[[30,'255,190,110',.07],[16,'255,206,140',.16],[7,'255,226,180',.55],[2.6,'255,252,244',1]];
+    c.lineCap='round';c.lineJoin='round';
+    for(const [lw,cor,al] of camadas){c.lineWidth=lw*(lw>10?1+.3*acende:1);c.strokeStyle='rgba('+cor+','+Math.min(1,al*brilho)+')';c.beginPath();
+      for(let i=0;i<=fim;i++){const p=pts[i];if(p.ini)c.moveTo(p.x,p.y);else c.lineTo(p.x,p.y);}c.stroke();}
+    if(pr<1){const h=pts[fim];const gg=c.createRadialGradient(h.x,h.y,0,h.x,h.y,46);gg.addColorStop(0,'rgba(255,255,255,1)');gg.addColorStop(.25,'rgba(255,230,170,.7)');gg.addColorStop(1,'rgba(255,200,120,0)');
+      c.fillStyle=gg;c.beginPath();c.arc(h.x,h.y,46,0,6.28);c.fill();}}
+  for(const fa of faiscas){const d=t-fa.tb;if(d<0||d>fa.vida)continue;const k=d/fa.vida,x=fa.x+fa.vx*d,y=fa.y+fa.vy*d+500*d*d;
+    c.strokeStyle='rgba('+fa.c+','+(1-k)+')';c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);c.lineTo(x-fa.vx*.03,y-(fa.vy+1000*d)*.03);c.stroke();}
+  if(flash>0){const gg=c.createRadialGradient(NUM_CX,NUM_CY,0,NUM_CX,NUM_CY,520);gg.addColorStop(0,'rgba(255,236,200,'+.45*flash+')');gg.addColorStop(1,'rgba(255,236,200,0)');c.fillStyle=gg;c.fillRect(0,0,W,H);}
+  c.globalCompositeOperation='source-over';
+  const entra=(id,a,d,dy)=>{const k=sai(cl((t-a)/d));const el=document.getElementById(id);el.style.opacity=k;el.style.transform='translateY('+(dy*(1-k))+'px)';el.style.filter='blur('+(6*(1-k))+'px)';};
+  entra('feliz',T_ACENDE-.1,.9,22);entra('sub',T_ACENDE+.4,.8,14);
+  // Acabamento de cinema: grão de filme e vinheta nas bordas.
+  grao.clearRect(0,0,W,H);grao.globalAlpha=.07;grao.globalCompositeOperation='source-over';grao.imageSmoothingEnabled=false;
+  grao.drawImage(graos[Math.floor(t*24)%4],0,0,W,H);grao.globalAlpha=1;
+  g=grao.createRadialGradient(540,600,300,540,640,980);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');grao.fillStyle=g;grao.fillRect(0,0,W,H);
 };
 </script></body></html>`;
 
@@ -136,7 +209,7 @@ window.desenhar=function(t){
   if (erros.length) { console.error(erros.join('\n')); await b.close(); process.exit(1); }
   if (previa) {
     fs.mkdirSync(path.join(DIR, 'png'), { recursive: true });
-    const tempos = (process.argv[3] || '0,0.8,2.6,4.5').split(',').map(Number);
+    const tempos = (process.argv[3] || '0,1,2.7,3.4,4.6,5.8').split(',').map(Number);
     for (const t of tempos) {
       await pg.evaluate((x) => window.desenhar(x), t);
       await pg.screenshot({ path: path.join(DIR, 'png', `vinheta-${String(t).replace('.', '_')}s.png`) });
@@ -155,24 +228,31 @@ window.desenhar=function(t){
   }
   await b.close();
   if (erros.length) { console.error(erros.join('\n')); process.exit(1); }
-  // Som: um sininho no começo do giro, outro quando ele para de frente e um arpejo quando o gorro pousa, com um eco curto.
-  const sino = (t0, f, g) => `${g}*sin(2*PI*${f}*t)*exp(-3.2*(t-${t0}))*gte(t,${t0})`;
-  const som = [sino(0.05, 784, 0.12), sino(1.75, 1175, 0.1), sino(2.45, 1047, 0.15), sino(2.53, 1319, 0.14),
-    sino(2.61, 1568, 0.13), sino(2.69, 2093, 0.07), sino(2.45, 3136, 0.03)].join('+');
-  // Música: os últimos 6 s da trilha (cenas/trilha-norm.wav, que o montar.js prepara), por baixo dos sininhos.
+  // Som: sininhos no fim do giro, no pouso do gorro e um acorde quando o 2027 acende (com eco curto);
+  // um whoosh de ruído no flare do começo e estalos de estrelinha enquanto o 2027 é escrito.
+  const sino = (t0, f, g) => `${g}*sin(2*PI*${f}*t)*exp(-3.0*(t-${t0}))*gte(t,${t0})`;
+  const som = [sino(1.9, 1175, 0.08), sino(2.5, 1047, 0.12), sino(2.58, 1319, 0.1),
+    sino(4.25, 523, 0.12), sino(4.25, 1047, 0.12), sino(4.31, 1319, 0.11), sino(4.37, 1568, 0.11), sino(4.43, 2093, 0.07), sino(4.25, 3136, 0.03)].join('+');
+  const whoosh = "volume='0.5*exp(-pow((t-0.55)/0.32,2))':eval=frame";
+  const estalo = "volume='if(between(t,2.45,4.2),0.10*pow(0.5+0.5*sin(2*PI*31*t),6)*(0.6+0.4*sin(2*PI*7*t)),0)':eval=frame";
   const trilha = path.join(DIR, 'cenas', 'trilha-norm.wav');
-  let musica = [], mistura = '';
+  let musica = [], mistura = '[s][w][e]amix=inputs=3:normalize=0';
   if (fs.existsSync(trilha)) {
     const durTrilha = parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', trilha]).toString());
     musica = ['-ss', Math.max(0, durTrilha - DUR).toFixed(3), '-t', String(DUR), '-i', trilha];
-    mistura = '[s];[2:a]afade=t=in:d=0.3,volume=0.9[m];[s][m]amix=inputs=2:normalize=0';
-  } else console.warn('sem cenas/trilha-norm.wav (rode node montar.js antes): a vinheta sai só com os sininhos');
+    mistura = '[4:a]afade=t=in:d=0.3,volume=0.9[m];[s][w][e][m]amix=inputs=4:normalize=0';
+  } else console.warn('sem cenas/trilha-norm.wav (rode node montar.js antes): a vinheta sai sem a música');
   fs.mkdirSync(path.join(DIR, 'mp4'), { recursive: true });
   const saida = path.join(DIR, 'mp4', 'slide-6.mp4');
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(QPS), '-i', path.join(tmp, 'q%04d.png'),
     '-f', 'lavfi', '-i', `aevalsrc='${som}|${som}':s=48000:d=${DUR}`,
+    '-f', 'lavfi', '-i', `anoisesrc=color=pink:amplitude=0.6:sample_rate=48000:duration=${DUR}`,
+    '-f', 'lavfi', '-i', `anoisesrc=color=white:amplitude=0.6:sample_rate=48000:duration=${DUR}`,
     ...musica,
-    '-filter_complex', `[0:v]format=yuv420p[v];[1:a]aecho=0.8:0.6:70|140:0.25|0.15${mistura},afade=t=out:st=5.4:d=0.6,volume=1.9[a]`,
+    '-filter_complex', `[0:v]format=yuv420p[v];[1:a]aecho=0.8:0.6:70|140:0.25|0.15[s];`
+      + `[2:a]bandpass=f=900:width_type=o:w=2,${whoosh},pan=stereo|c0=c0|c1=c0[w];`
+      + `[3:a]highpass=f=3500,${estalo},pan=stereo|c0=c0|c1=c0[e];`
+      + `${mistura},afade=t=out:st=5.4:d=0.6,volume=1.8[a]`,
     '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-c:a', 'aac', '-b:a', '160k',
     '-movflags', '+faststart', '-t', String(DUR), saida], { stdio: 'inherit' });
   fs.rmSync(tmp, { recursive: true, force: true });
