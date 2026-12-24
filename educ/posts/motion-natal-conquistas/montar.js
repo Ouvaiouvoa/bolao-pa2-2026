@@ -1,10 +1,11 @@
-// Carrossel de Natal da Educ "As conquistas de 2026" (5 slides em vídeo).
-// Cada slide tem a sua cena (Higgsfield), com gente sorrindo e brindando: o brinde da turma, a banca que
-// aprovou, o capítulo que destravou, a família brindando, as taças de 2027.
-// Arte no formato do carrossel da Educ (selo "EDUC · NATAL 2026" no topo, título em Montserrat 800 caixa alta,
-// texto curto embaixo, @educ.academica e N/5 no rodapé), mas em tom quente de Natal: véu escuro quente
-// no lugar do azul e o acento no amarelo da paleta da Educ (#EFDA25). O ponto do selo segue ciano.
-// O título diminui sozinho (até 64 px) quando uma linha não cabe na margem.
+// Carrossel de Natal da Educ "As conquistas de 2026" (6 slides em vídeo).
+// Slides 1 a 5: cada um com a sua cena (Higgsfield), com gente sorrindo e brindando: o brinde da turma,
+// a banca que aprovou, o capítulo que destravou, a família brindando, as taças de 2027.
+// Slide 6: a vinheta da Educ com gorro e celebração, feita aqui mesmo (vinheta.js), sem gastar crédito.
+// Arte em tom quente e refinado: véu escuro quente, título em Cormorant Garamond com o destaque em itálico
+// dourado metálico, selo fino e espaçado no topo (EDUC, um fio dourado e NATAL 2026), texto em Montserrat
+// leve, @educ.academica e N/6 no rodapé.
+// O título diminui sozinho (até 80 px) quando uma linha não cabe na margem.
 // O slide 1 não tem fade de entrada: o primeiro quadro dele é a capa no feed e precisa mostrar a cena e o texto.
 //
 // Cenas: cenas/quadro-N.png (primeiro quadro) e cenas/video-N.mp4 (vídeo), N de 1 a 5.
@@ -12,6 +13,7 @@
 // Uso:
 //   node montar.js previa   -> png/previa-N.png (texto sobre o primeiro quadro, para revisar rápido)
 //   node montar.js          -> mp4/slide-N.mp4 (texto sobre o vídeo, 1080x1350, pronto para postar)
+//   node vinheta.js         -> mp4/slide-6.mp4 (a vinheta)
 
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -19,46 +21,52 @@ const fs = require('fs');
 const path = require('path');
 
 const DIR = __dirname;
-const FONTES = path.join(DIR, '..', '..', 'assets');
+const ASSETS = path.join(DIR, '..', '..', 'assets');
 const quadro = (n) => path.join(DIR, 'cenas', `quadro-${n}.png`);
 const video = (n) => path.join(DIR, 'cenas', `video-${n}.mp4`);
 const b64 = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('base64')}`;
+const TOTAL = 6;
 
-// <c> marca a parte do título em ciano.
+// <c> marca a parte do título em itálico dourado.
 const SLIDES = [
   { titulo: 'Este Natal tem<br><c>brinde de quem<br>conquistou.</c>', texto: 'E 2026 foi ano de conquista.' },
   { titulo: 'Teve banca<br><c>que aprovou.</c>', texto: 'E sorriso que não<br>saiu mais do rosto.' },
   { titulo: 'Teve capítulo<br><c>que destravou.</c>', texto: 'E noite de sono<br>que voltou.' },
   { titulo: 'Teve família<br><c>brindando junto.</c>', texto: 'E a Educ com a honra<br>de caminhar do seu lado.' },
-  { titulo: 'Em 2027,<br><c>novos começos.<br>Novas conquistas.</c>', texto: 'Feliz Natal,<br>da Educ para você.' },
+  { titulo: 'Em 2027,<br><c>novos começos.<br>Novas conquistas.</c>', texto: 'E a Educ do seu lado<br>em cada uma delas.' },
 ];
 
-const fonte = b64(path.join(FONTES, 'montserrat-latin.woff2'), 'font/woff2');
+const fonte = (f) => b64(path.join(ASSETS, f), 'font/woff2');
+const FONTES = `
+@font-face{font-family:Montserrat;src:url(${fonte('montserrat-latin.woff2')}) format('woff2');font-weight:300 900}
+@font-face{font-family:Cormorant;src:url(${fonte('cormorant-latin.woff2')}) format('woff2');font-weight:300 700;font-style:normal}
+@font-face{font-family:Cormorant;src:url(${fonte('cormorant-italic-latin.woff2')}) format('woff2');font-weight:300 700;font-style:italic}`;
+const OURO = 'linear-gradient(100deg,#9A7535 0%,#E8CF92 30%,#C9A45C 52%,#F4E4B4 72%,#A8823F 100%)';
+
 const pagina = (n, comFundo) => {
   const s = SLIDES[n - 1];
   const titulo = s.titulo.replace(/<c>/g, '<span class="c">').replace(/<\/c>/g, '</span>');
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:Montserrat;src:url(${fonte}) format('woff2');font-weight:300 900}
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${FONTES}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{background:transparent}
-body{width:1080px;height:1350px;overflow:hidden;position:relative;font-family:Montserrat,sans-serif;color:#F9F9F9}
+body{width:1080px;height:1350px;overflow:hidden;position:relative;font-family:Montserrat,sans-serif;color:#F5EFE3}
 .cena{position:absolute;inset:0;background:url(${comFundo ? b64(quadro(n), 'image/png') : ''}) center/cover no-repeat}
 .veu{position:absolute;inset:0;background:
-  linear-gradient(180deg,rgba(24,13,6,.80) 0%,rgba(24,13,6,.62) 26%,rgba(24,13,6,.26) 44%,rgba(24,13,6,0) 56%),
-  linear-gradient(0deg,rgba(24,13,6,.60) 0%,rgba(24,13,6,0) 14%)}
-.selo{position:absolute;top:70px;left:80px;display:flex;align-items:center;gap:14px;text-shadow:0 1px 10px rgba(0,0,0,.4)}
-.selo b{font-size:27px;font-weight:800;letter-spacing:.12em}
-.selo i{width:9px;height:9px;border-radius:50%;background:#04D9EC}
-.selo span{font-size:21px;font-weight:500;letter-spacing:.28em;opacity:.9}
-.bloco{position:absolute;top:170px;left:80px;right:80px}
-.titulo{font-size:86px;line-height:1.04;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 2px 24px rgba(20,10,4,.6)}
-.titulo .c{color:#EFDA25}
-.texto{margin-top:30px;font-size:36px;line-height:1.34;font-weight:500;opacity:.92;white-space:nowrap;text-shadow:0 2px 18px rgba(20,10,4,.75)}
-.rodape{position:absolute;bottom:58px;left:80px;right:80px;display:flex;justify-content:space-between;font-size:25px;font-weight:500;opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+  linear-gradient(180deg,rgba(22,12,6,.82) 0%,rgba(22,12,6,.64) 26%,rgba(22,12,6,.26) 44%,rgba(22,12,6,0) 56%),
+  linear-gradient(0deg,rgba(22,12,6,.62) 0%,rgba(22,12,6,0) 14%)}
+.selo{position:absolute;top:74px;left:84px;display:flex;align-items:center;gap:20px;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.selo b{font-size:22px;font-weight:500;letter-spacing:.48em}
+.selo i{width:48px;height:1px;background:${OURO}}
+.selo span{font-size:19px;font-weight:300;letter-spacing:.42em;color:#E3C88A}
+.bloco{position:absolute;top:156px;left:84px;right:84px}
+.titulo{font-family:Cormorant,serif;font-size:104px;line-height:.98;font-weight:500;letter-spacing:-.005em;white-space:nowrap;filter:drop-shadow(0 2px 16px rgba(20,10,4,.65))}
+.titulo .c{font-style:italic;background:${OURO};-webkit-background-clip:text;background-clip:text;color:transparent}
+.texto{margin-top:30px;font-size:33px;line-height:1.38;font-weight:300;letter-spacing:.01em;opacity:.93;white-space:nowrap;text-shadow:0 2px 16px rgba(20,10,4,.8)}
+.rodape{position:absolute;bottom:60px;left:84px;right:84px;display:flex;justify-content:space-between;font-size:21px;font-weight:300;letter-spacing:.2em;opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.5)}
 </style></head><body>${comFundo ? '<div class="cena"></div>' : ''}<div class="veu"></div>
 <div class="selo"><b>EDUC</b><i></i><span>NATAL 2026</span></div>
 <div class="bloco"><p class="titulo">${titulo}</p><p class="texto">${s.texto}</p></div>
-<div class="rodape"><span>@educ.academica</span><span>${n}/5</span></div></body></html>`;
+<div class="rodape"><span>@educ.academica</span><span>${n}/${TOTAL}</span></div></body></html>`;
 };
 
 async function renderizar(comFundo, pasta, nomeArq) {
@@ -74,7 +82,7 @@ async function renderizar(comFundo, pasta, nomeArq) {
     await pg.evaluate(() => {
       const t = document.querySelector('.titulo');
       const largura = document.querySelector('.bloco').clientWidth;
-      for (let px = 86; t.scrollWidth > largura + 1 && px > 64; ) { px -= 2; t.style.fontSize = `${px}px`; }
+      for (let px = 104; t.scrollWidth > largura + 1 && px > 80; ) { px -= 2; t.style.fontSize = `${px}px`; }
     });
     const m = await pg.evaluate(() => {
       const bl = document.querySelector('.bloco');

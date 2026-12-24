@@ -2,12 +2,13 @@
 
 Pedido da Andréa em 24/12/2026: um carrossel em vídeo da Educ como o "A pausa" do @rodasemvoce, de Natal e falando das conquistas do ano, com uma cena diferente em cada slide.
 Primeiro veio a versão "do nó à linha reta" (pasta motion-claro, guardada para outra data). Depois uma versão de Natal em azul, só com objetos (primeiros quadros em cenas/v1-azul).
-A Andréa pediu então: menos azul, brindes, sorrisos e 2027 como novos começos e conquistas (não "ponto final"). Esta é a versão atual.
+A Andréa pediu então: menos azul, brindes, sorrisos e 2027 como novos começos e conquistas (não "ponto final").
+Depois: dourado no lugar do amarelo, um acabamento mais refinado (mandou de referência o perfil de um estúdio de identidade de alto padrão: dourado metálico, letra fina e espaçada, muito respiro) e, no fim, uma vinheta da Educ com gorro e celebração. Esta é a versão atual.
 
 Ideia: 2026 teve conquista (banca que aprovou, capítulo que destravou, família brindando) e a Educ caminhou do lado. 2027 vem com novos começos e novas conquistas.
 Voz: calorosa, de Natal. Fala com "você".
 
-Arte no formato do carrossel da Educ (selo "EDUC · NATAL 2026" no topo, título em Montserrat 800 caixa alta, texto curto embaixo, @educ.academica e N/5 no rodapé), em tom quente: véu escuro quente no lugar do azul e o acento no amarelo da paleta da Educ (#EFDA25). O ponto do selo segue ciano.
+Arte refinada em tom quente: véu escuro quente, título em Cormorant Garamond com o destaque em itálico dourado metálico, selo fino e espaçado no topo (EDUC, um fio dourado e NATAL 2026), texto em Montserrat leve, @educ.academica e N/6 no rodapé. A referência serviu de nível, sem copiar símbolo, cor ou composição.
 Pessoas inventadas pelo Higgsfield (não são pessoas reais), sorrindo e brindando. Sem marca de terceiros. Ao postar, marcar "Rótulo de IA".
 O texto fica na metade de cima e a cena na de baixo. O slide 1 não tem fade de entrada: o primeiro quadro dele é a capa no feed e já mostra a cena e o texto.
 
@@ -21,7 +22,9 @@ Publicação: a definir (perfil e horário).
 | 2 | Teve banca **que aprovou.** / E sorriso que não saiu mais do rosto. | Ela abraça a dissertação, sorrindo e emocionada; amigos aplaudem atrás. | e1cc3cf5-90f7-479f-8fa1-78aa135b4ec4 |
 | 3 | Teve capítulo **que destravou.** / E noite de sono que voltou. | Ele termina o capítulo à noite e ergue a caneca num brinde, aliviado. | 5883006a-92e4-40a6-a29b-0a75a2d8826c |
 | 4 | Teve família **brindando junto.** / E a Educ com a honra de caminhar do seu lado. | A família na ceia ergue as taças para a nova doutora, com o diploma na mão. | ad562297-6933-46ab-8f11-85718b97410a |
-| 5 | Em 2027, **novos começos. Novas conquistas.** / Feliz Natal, da Educ para você. | Taças brindando, estrelinha soltando faísca, sorrisos e fogos ao fundo. | 3c3b7805-4214-4fec-9e60-c669a4b11b96 |
+| 5 | Em 2027, **novos começos. Novas conquistas.** / E a Educ do seu lado em cada uma delas. | Taças brindando, estrelinha soltando faísca, sorrisos e fogos ao fundo. | 3c3b7805-4214-4fec-9e60-c669a4b11b96 |
+
+| 6 | Vinheta: o logo oficial da Educ em dourado, o gorro de Natal cai no cérebro, chuva de confete dourado, **Feliz Natal** e NOVOS COMEÇOS EM 2027. | Feita aqui (vinheta.js), quadro a quadro, sem IA e sem crédito. Som de sininhos sintetizado. | |
 
 Primeiros quadros: modelo padrão do Higgsfield (auto), 4:5, 2k, 1 variação cada.
 Vídeos (a gerar depois do ok da Andréa): Cinema Studio Video 3.0, 6 s, 1080p, 3:4, primeiro quadro fixo, 78 créditos cada (390 os cinco).
@@ -34,7 +37,8 @@ Vídeos (a gerar depois do ok da Andréa): Cinema Studio Video 3.0, 6 s, 1080p, 
 4. The family raises their glasses toward the young woman and clinks them over the table, everyone laughing; she lifts the diploma; candles flicker; slow push-in. Christmas dinner ambience, glasses clinking, cheers. No text.
 5. The glasses clink, golden bubbles rise, the sparkler throws sparks and fireworks bloom softly in the background bokeh; slow motion, slow push-in. Glasses clinking and a soft cheer. No text.
 
-Uso: `node montar.js previa` para revisar o texto sobre os primeiros quadros e `node montar.js` para gerar os slides (mp4/slide-N.mp4), com os vídeos em cenas/video-N.mp4.
+Uso: `node montar.js previa` para revisar o texto sobre os primeiros quadros e `node montar.js` para gerar os slides 1 a 5 (mp4/slide-N.mp4), com os vídeos em cenas/video-N.mp4. `node vinheta.js` gera o slide 6 (mp4/slide-6.mp4) e `node vinheta.js previa` dois quadros dele para revisar.
+Logo: assets/logo-educ-branca.png, a versão branca oficial do Drive (logo_educ_branca.png, de 22/09/2026), pintada de dourado na vinheta.
 
 ## Legenda (rascunho)
 
