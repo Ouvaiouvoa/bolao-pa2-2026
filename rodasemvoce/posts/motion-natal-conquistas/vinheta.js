@@ -1,12 +1,14 @@
 // Vinheta do Grupo Vértice (slide 6 do carrossel de Natal "Conquistas de 2026" do @rodasemvoce).
-// O logo oficial do Grupo Vértice (assets/vertice-lockup-vertical.png, do Drive "Vertice-Lockup-Vertical.png",
-// só com a margem vazia recortada em assets/vertice-lockup-vertical-recorte.png) entra do jeito que é, sem IA e sem mudar a cor.
-// Ideia: as duas setas do símbolo lembram uma árvore, e o ponto no alto acende como a estrela dela;
-// sai uma chuva de confete prata e dourado, e entram "Feliz Natal" e "Que 2027 seja de conquistas".
-// Tudo desenhado aqui, quadro a quadro. Som: sininhos sintetizados pelo ffmpeg sobre o fim da trilha do carrossel.
+// Logo oficial do Grupo Vértice (assets/vertice-lockup-vertical.png, do Drive "Vertice-Lockup-Vertical.png"), sem IA e sem mudar a cor:
+// o símbolo (assets/vertice-simbolo-recorte.png) e o nome (assets/vertice-nome-recorte.png) são só recortes dele, na mesma posição do lockup.
+// Pedido da Andréa (24/12): nada de tela escura no começo, o logo girando em 3D e um gorro como o da vinheta da Educ.
+// Então: o logo já aparece no primeiro quadro, o símbolo dá uma volta inteira em 3D (com espessura de metal, feita de camadas),
+// o gorro da Educ (assets/gorro-natal.png) cai no ponto do alto do símbolo, sai confete prata e dourado,
+// e entram "Feliz Natal." e "Que 2027 seja de conquistas". Tudo desenhado aqui, quadro a quadro.
+// Som: sininhos sintetizados pelo ffmpeg sobre o fim da trilha do carrossel.
 //
 // Uso:
-//   node vinheta.js previa  -> png/vinheta-1_9s.png e png/vinheta-4_5s.png (dois quadros, para revisar)
+//   node vinheta.js previa  -> png/vinheta-0s.png, png/vinheta-0_8s.png, png/vinheta-2_6s.png e png/vinheta-4_5s.png
 //   node vinheta.js         -> mp4/slide-6.mp4 (6 s, 1080x1350, 30 qps, com som)
 
 const { chromium } = require('playwright');
@@ -15,36 +17,57 @@ const fs = require('fs');
 const path = require('path');
 
 const DIR = __dirname;
+const A = (f) => path.join(DIR, 'assets', f);
 const b64 = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('base64')}`;
-const LOGO = path.join(DIR, 'assets', 'vertice-lockup-vertical-recorte.png');
 const FONTE = path.join(DIR, '..', '..', 'previas', 'assets', 'inter-latin.woff2');
 const DUR = 6;
 const QPS = 30;
-// Logo recortado: 1038x1424; mostrado com 440 px de largura. O ponto do símbolo fica em (521,5; 45) no recorte.
-const LW = 440, LH = Math.round(1424 * LW / 1038), LX = (1080 - LW) / 2, LY = 300;
-const PX = LX + 521.5 * LW / 1038, PY = LY + 45 * LW / 1038;
+const SIMB = b64(A('vertice-simbolo-recorte.png'), 'image/png');
+const SOLIDO = b64(A('vertice-simbolo-solido.png'), 'image/png'); // o mesmo símbolo sem a sombra suave, para as camadas da espessura
+const NOME = b64(A('vertice-nome-recorte.png'), 'image/png');
+const GORRO = b64(A('gorro-natal.png'), 'image/png');
+
+// Escala do lockup: o símbolo ocupa 680x859 (o recorte tem 50 px de folga em volta, 780x959, para não cortar a sombra),
+// o nome 1038x289; no lockup o nome começa 264 px abaixo do símbolo.
+const K = 340 / 680;
+const SW = 680 * K, SH = 859 * K, SX = (1080 - SW) / 2, SY = 262;
+const NW = 1038 * K, NH = 289 * K, NX = (1080 - NW) / 2, NY = SY + SH + 264 * K;
+const PAD = 50 * K, IW = 780 * K, IH = 959 * K, IX = SX - PAD, IY = SY - PAD;
+// Ponto do alto do símbolo: centro (339,5; 32,5) e raio 33 no símbolo (mais a folga, no recorte).
+const PX = PAD + 339.5 * K, PY = PAD + 32.5 * K, PR = 33 * K;
+// Gorro: 560x497; a aba fica a 41,5% da largura e 95% da altura. Largura escolhida para a aba cobrir o ponto com folga.
+const GW = 185, GH = GW * 497 / 560;
+const CAMADAS = 18; // espessura do metal, 1 px por camada
 
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Inter;src:url(${b64(FONTE, 'font/woff2')}) format('woff2');font-weight:100 900}
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1080px;height:1350px;overflow:hidden;position:relative;color:#fff;font-family:Inter,sans-serif;
-  background:radial-gradient(ellipse 85% 62% at 50% 40%,#1f2840 0%,#111727 46%,#06080e 100%)}
+  background:radial-gradient(ellipse 85% 62% at 50% 38%,#24304d 0%,#121a2c 46%,#070910 100%)}
 canvas{position:absolute;inset:0}
-#logo{position:absolute;left:${LX}px;top:${LY}px;width:${LW}px;height:${LH}px;background:url(${b64(LOGO, 'image/png')}) center/contain no-repeat}
-#brilho{position:absolute;inset:0;-webkit-mask:url(${b64(LOGO, 'image/png')}) center/contain no-repeat;mask:url(${b64(LOGO, 'image/png')}) center/contain no-repeat;
-  background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 58%);background-size:300% 100%;background-repeat:no-repeat}
+#palco{position:absolute;left:${IX}px;top:${IY}px;width:${IW}px;height:${IH}px;perspective:1500px;perspective-origin:50% 40%}
+#sim{position:absolute;inset:0;transform-style:preserve-3d}
+#sim .camada,#sim .face{position:absolute;left:0;top:0;width:${IW}px;height:${IH}px;backface-visibility:visible}
+#sim .face{-webkit-mask:url(${SIMB}) center/contain no-repeat;mask:url(${SIMB}) center/contain no-repeat;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 60%);background-size:300% 100%;background-repeat:no-repeat}
+#gorro{position:absolute;width:${GW}px;height:${GH}px;left:${PX - 0.415 * GW}px;top:${PY + 0.55 * PR - 0.95 * GH}px;transform-origin:41.5% 95%;
+  filter:drop-shadow(0 10px 12px rgba(4,6,12,.55)) drop-shadow(0 2px 3px rgba(4,6,12,.5))}
+#nome{position:absolute;left:${NX}px;top:${NY}px;width:${NW}px;height:${NH}px;background:url(${NOME}) center/contain no-repeat}
 .arroba{position:absolute;top:44px;left:0;right:0;text-align:center;font-size:27px;font-weight:600;letter-spacing:.2px;opacity:.92}
-.arroba .x{font-weight:300;opacity:.75;margin:0 12px}
 .conta{position:absolute;top:32px;right:40px;font-size:27px;font-weight:600;padding:11px 20px;border-radius:999px;background:rgba(255,255,255,.1)}
-#feliz{position:absolute;left:0;right:0;top:${LY + LH + 70}px;text-align:center;font-size:104px;line-height:1;font-weight:300;letter-spacing:-2px;
+#feliz{position:absolute;left:0;right:0;top:${NY + NH + 58}px;text-align:center;font-size:100px;line-height:1;font-weight:300;letter-spacing:-2px;
   text-shadow:0 4px 30px rgba(0,0,0,.5)}
 #feliz b{font-weight:800}
 #feliz i{font-style:normal;color:#00c87a}
-#sub{position:absolute;left:0;right:0;top:${LY + LH + 214}px;text-align:center;font-size:25px;font-weight:400;letter-spacing:.36em;color:#C6CEDF}
+#sub{position:absolute;left:0;right:0;top:${NY + NH + 196}px;text-align:center;font-size:25px;font-weight:400;letter-spacing:.36em;color:#C6CEDF}
 </style></head><body>
 <canvas id="c" width="1080" height="1350"></canvas>
-<div id="logo"><div id="brilho"></div></div>
-<canvas id="luz" width="1080" height="1350"></canvas>
+<div id="palco"><div id="sim">
+${Array.from({ length: CAMADAS }, (_, i) => `<img class="camada lado" data-z="${-(i + 1)}" src="${SOLIDO}" alt="">`).join('')}
+<img class="camada" id="frente" src="${SIMB}" alt=""><div class="face" id="sheen"></div>
+<img id="gorro" src="${GORRO}" alt="">
+</div></div>
+<div id="nome"></div>
 <p class="arroba">@grupo.verticegestao</p><span class="conta">6/6</span>
 <p id="feliz">Feliz <b>Natal</b><i>.</i></p>
 <p id="sub">QUE 2027 SEJA DE CONQUISTAS</p>
@@ -52,44 +75,52 @@ canvas{position:absolute;inset:0}
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const W=1080,H=1350,R=rng(2027);
 const CORES=['#F7F9FD','#C6CEDF','#AEB7CE','#F4E4B4','#E8CF92'];
-const PX=${PX},PY=${PY},T_ACENDE=1.75;
+const T_GIRO=1.8,T_POUSO=2.45;
+const BX=${IX + PX},BY=${IY + PY};
 const bokeh=[...Array(22)].map(()=>({x:R()*W,y:R()*H,r:30+R()*90,a:.04+R()*.09,f:R()*6.28,v:4+R()*10,q:R()<.5}));
 const neve=[...Array(140)].map(()=>({x:R()*W,y:R()*H,v:30+R()*80,s:1+R()*2.8,f:R()*6.28,a:.3+R()*.5,c:CORES[(R()*5)|0]}));
-const confete=[...Array(140)].map(()=>{const ang=R()*6.28,vel=300+R()*700;return{vx:Math.cos(ang)*vel,vy:Math.sin(ang)*vel-240,s:3+R()*6.5,rot:R()*6.28,vr:(R()-.5)*14,ret:R()<.55,c:CORES[(R()*5)|0],vida:1.4+R()*.9}});
+const confete=[...Array(140)].map(()=>{const ang=R()*6.28,vel=300+R()*700;return{vx:Math.cos(ang)*vel,vy:Math.sin(ang)*vel-260,s:3+R()*6.5,rot:R()*6.28,vr:(R()-.5)*14,ret:R()<.55,c:CORES[(R()*5)|0],vida:1.4+R()*.9}});
 const cl=(x)=>Math.max(0,Math.min(1,x));
 const sai=(x)=>1-Math.pow(1-x,3);
+const vaivem=(x)=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const ctx=document.getElementById('c').getContext('2d');
-const luz=document.getElementById('luz').getContext('2d');
-function estrela(c,x,y,r,a,giro){c.save();c.translate(x,y);c.rotate(giro);c.globalAlpha=a;
-  for(const [l,w] of [[r,r*.07],[r*.55,r*.05]]){for(let k=0;k<4;k++){c.rotate(Math.PI/2*(k?1:0)+(l<r?Math.PI/4:0)*(k?0:1));
-    const g=c.createLinearGradient(0,0,l,0);g.addColorStop(0,'rgba(255,248,226,1)');g.addColorStop(1,'rgba(255,248,226,0)');
-    c.fillStyle=g;c.beginPath();c.moveTo(0,-w);c.lineTo(l,0);c.lineTo(0,w);c.fill();}}
-  c.restore();c.globalAlpha=1;}
+const lados=[...document.querySelectorAll('.lado')];
+lados.forEach((l,i)=>{l.style.transform='translateZ('+l.dataset.z+'px)';});
+document.getElementById('sheen').style.transform='translateZ(.6px)';
 window.desenhar=function(t){
-  ctx.clearRect(0,0,W,H);luz.clearRect(0,0,W,H);
+  ctx.clearRect(0,0,W,H);
   for(const b of bokeh){const y=((b.y-b.v*t)%H+H)%H;const a=b.a*(.75+.25*Math.sin(t*1.3+b.f));const cor=b.q?'240,214,160':'198,206,223';
     const g=ctx.createRadialGradient(b.x,y,0,b.x,y,b.r);g.addColorStop(0,'rgba('+cor+','+a+')');g.addColorStop(.7,'rgba('+cor+','+a*.5+')');g.addColorStop(1,'rgba('+cor+',0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,y,b.r,0,6.28);ctx.fill();}
+  // Halo suave atrás do símbolo, para ele se destacar do fundo.
+  const hx=${SX + SW / 2},hy=${SY + SH * 0.55};const h=ctx.createRadialGradient(hx,hy,0,hx,hy,330);
+  h.addColorStop(0,'rgba(170,186,226,.20)');h.addColorStop(1,'rgba(170,186,226,0)');ctx.fillStyle=h;ctx.beginPath();ctx.arc(hx,hy,330,0,6.28);ctx.fill();
   for(const p of neve){const y=(p.y+p.v*t)%(H+20)-10,x=p.x+Math.sin(t*.8+p.f)*12;const a=p.a*(.55+.45*Math.sin(t*3+p.f));
     ctx.globalAlpha=a;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(x,y,p.s,0,6.28);ctx.fill();}
   ctx.globalAlpha=1;
-  // Logo: entra com um leve zoom e desfoque; depois passa um brilho branco por cima.
-  const lg=document.getElementById('logo'),o=cl((t-.2)/.9);
-  lg.style.opacity=sai(o);lg.style.transform='scale('+(0.94+0.06*sai(o))+')';lg.style.filter='blur('+(8*(1-sai(o)))+'px)';
-  const s=cl((t-2.3)/1.0);document.getElementById('brilho').style.backgroundPosition=(100-s*100)+'% 0';
-  // Estrela: o ponto do símbolo acende (halo quente e raios em cruz) e solta o confete.
-  const dt=t-T_ACENDE,k=cl(dt/.35);
-  if(dt>0){const pulso=1+.12*Math.sin(dt*5);
-    const g=luz.createRadialGradient(PX,PY,0,PX,PY,120*pulso);g.addColorStop(0,'rgba(255,244,214,'+(.9*k)+')');g.addColorStop(.25,'rgba(244,214,150,'+(.45*k)+')');g.addColorStop(1,'rgba(244,214,150,0)');
-    luz.fillStyle=g;luz.beginPath();luz.arc(PX,PY,130*pulso,0,6.28);luz.fill();
-    const flash=dt<.5?Math.sin(dt/.5*Math.PI):0;
-    estrela(luz,PX,PY,(70+90*flash)*k*pulso,.95*k,dt*.35);
-    for(const c of confete){if(dt>c.vida)continue;const x=PX+c.vx*dt,y=PY+c.vy*dt+380*dt*dt;
-      ctx.globalAlpha=1-cl(dt/c.vida);ctx.fillStyle=c.c;ctx.save();ctx.translate(x,y);ctx.rotate(c.rot+c.vr*dt);
-      if(c.ret)ctx.fillRect(-c.s,-c.s*.35,c.s*2,c.s*.7);else{ctx.beginPath();ctx.arc(0,0,c.s*.45,0,6.28);ctx.fill();}ctx.restore();}
-    ctx.globalAlpha=1;}
-  const entra=(id,a,d,dy)=>{const q=sai(cl((t-a)/d));const el=document.getElementById(id);el.style.opacity=q;el.style.transform='translateY('+(dy*(1-q))+'px)';};
-  entra('feliz',2.4,.9,26);entra('sub',3.0,.8,16);
+  // Giro 3D: começa já visível, um pouco de lado, dá uma volta inteira e para de frente; depois balança de leve.
+  let ry,rx;
+  if(t<T_GIRO){const k=vaivem(t/T_GIRO);ry=-32+(360+32)*k;rx=8*(1-k);}
+  else{const d=t-T_POUSO;ry=d>0?7*Math.sin(d*1.8)*(1-Math.exp(-d*2.5)):0;rx=d>0?2*Math.sin(d*1.3):0;}
+  document.getElementById('sim').style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)';
+  const luz=.72+.28*Math.abs(Math.cos(ry*Math.PI/180));
+  document.getElementById('frente').style.filter='brightness('+luz+')';
+  lados.forEach((l,i)=>{l.style.filter='brightness('+(0.58+0.14*(1-i/lados.length))+') saturate(.85)';});
+  const s=cl((t-3.5)/1.1);document.getElementById('sheen').style.backgroundPosition=(100-s*100)+'% 0';
+  // Gorro: cai de cima no ponto do alto, achata ao pousar e balança até assentar, levemente inclinado.
+  const gr=document.getElementById('gorro'),q=cl((t-1.9)/(T_POUSO-1.9)),dt=t-T_POUSO;
+  gr.style.opacity=cl((t-1.9)/.08);
+  const queda=q*q;
+  const amassa=dt>0?Math.sin(Math.min(dt,.18)/.18*Math.PI)*.08:0;
+  const balanco=dt>0?5*Math.sin(dt*13)*Math.exp(-dt*4.2):0;
+  const giro=dt>0?-9+balanco:-24+15*queda;
+  gr.style.transform='translateZ(14px) translateY('+(-380*(1-queda))+'px) rotate('+giro+'deg) scale('+(1+amassa*.6)+','+(1-amassa)+')';
+  if(dt>0)for(const c of confete){if(dt>c.vida)continue;const x=BX+c.vx*dt,y=BY+c.vy*dt+380*dt*dt;
+    ctx.globalAlpha=1-cl(dt/c.vida);ctx.fillStyle=c.c;ctx.save();ctx.translate(x,y);ctx.rotate(c.rot+c.vr*dt);
+    if(c.ret)ctx.fillRect(-c.s,-c.s*.35,c.s*2,c.s*.7);else{ctx.beginPath();ctx.arc(0,0,c.s*.45,0,6.28);ctx.fill();}ctx.restore();}
+  ctx.globalAlpha=1;
+  const entra=(id,a,d,dy)=>{const k=sai(cl((t-a)/d));const el=document.getElementById(id);el.style.opacity=k;el.style.transform='translateY('+(dy*(1-k))+'px)';};
+  entra('feliz',2.85,.9,26);entra('sub',3.35,.8,16);
 };
 </script></body></html>`;
 
@@ -105,13 +136,14 @@ window.desenhar=function(t){
   if (erros.length) { console.error(erros.join('\n')); await b.close(); process.exit(1); }
   if (previa) {
     fs.mkdirSync(path.join(DIR, 'png'), { recursive: true });
-    for (const t of [1.9, 4.5]) {
+    const tempos = (process.argv[3] || '0,0.8,2.6,4.5').split(',').map(Number);
+    for (const t of tempos) {
       await pg.evaluate((x) => window.desenhar(x), t);
       await pg.screenshot({ path: path.join(DIR, 'png', `vinheta-${String(t).replace('.', '_')}s.png`) });
     }
     await b.close();
     if (erros.length) { console.error(erros.join('\n')); process.exit(1); }
-    console.log('ok: png/vinheta-1_9s.png e png/vinheta-4_5s.png');
+    console.log('ok:', tempos.map((t) => `png/vinheta-${String(t).replace('.', '_')}s.png`).join(' '));
     return;
   }
   const tmp = path.join(DIR, 'png', 'quadros-vinheta');
@@ -123,10 +155,10 @@ window.desenhar=function(t){
   }
   await b.close();
   if (erros.length) { console.error(erros.join('\n')); process.exit(1); }
-  // Som: um sininho quando o logo aparece e um arpejo quando a estrela acende, com um eco curto.
+  // Som: um sininho no começo do giro, outro quando ele para de frente e um arpejo quando o gorro pousa, com um eco curto.
   const sino = (t0, f, g) => `${g}*sin(2*PI*${f}*t)*exp(-3.2*(t-${t0}))*gte(t,${t0})`;
-  const som = [sino(0.35, 784, 0.16), sino(0.35, 1175, 0.09), sino(1.75, 1047, 0.15), sino(1.83, 1319, 0.14),
-    sino(1.91, 1568, 0.13), sino(1.99, 2093, 0.07), sino(1.75, 3136, 0.03)].join('+');
+  const som = [sino(0.05, 784, 0.12), sino(1.75, 1175, 0.1), sino(2.45, 1047, 0.15), sino(2.53, 1319, 0.14),
+    sino(2.61, 1568, 0.13), sino(2.69, 2093, 0.07), sino(2.45, 3136, 0.03)].join('+');
   // Música: os últimos 6 s da trilha (cenas/trilha-norm.wav, que o montar.js prepara), por baixo dos sininhos.
   const trilha = path.join(DIR, 'cenas', 'trilha-norm.wav');
   let musica = [], mistura = '';
