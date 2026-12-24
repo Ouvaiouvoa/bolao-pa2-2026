@@ -29,6 +29,16 @@ node video.js
 
 ## Envio
 
-O arquivo tem menos de 16 MB, então vai como vídeo normal no WhatsApp. Sugestão de mensagem junto, na voz da AmparA (você):
+O arquivo tem menos de 16 MB, então vai como vídeo normal no WhatsApp.
 
-> Neste Natal, nosso desejo é que você nunca se sinta sozinho. Em 2027, seguimos ao seu lado, com escuta, clareza e responsabilidade em cada etapa. Feliz Natal, de toda a equipe AmparA.
+Mensagem para mandar junto (a Andréa pediu, em 24/12, uma mensagem "bem mais bonita, como fizemos da Educ"; a primeira versão soava institucional). Recomendada:
+
+> Que neste Natal você sinta o abraço de quem caminha ao seu lado, e que 2027 chegue com mais paz, mais cuidado e boas notícias. Feliz Natal, de toda a equipe AmparA. 💛
+
+Outras opções:
+
+> Natal é lembrar que ninguém caminha sozinho. Que o seu seja cheio de amor, e que 2027 traga a tranquilidade que você merece. Feliz Natal, de toda a equipe AmparA. 💛
+
+> Que 2026 termine com o coração amparado e que 2027 chegue cheio de cuidado e boas notícias. Feliz Natal, de toda a equipe AmparA. 💛
+
+O coração amarelo é o da marca (o dourado da AmparA é a cor do afeto).
