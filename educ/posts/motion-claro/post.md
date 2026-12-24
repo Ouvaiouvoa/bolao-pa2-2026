@@ -10,7 +10,7 @@ Arte no padrão do carrossel da Educ: azul-tinta, selo "EDUC · MÉTODO" no topo
 O texto fica na metade de cima e a cena na de baixo. Sem rostos, sem marca de terceiros. Ao postar, marcar "Rótulo de IA".
 O slide 1 não tem fade de entrada: o primeiro quadro dele é a capa no feed e já mostra a cena e o texto.
 
-Publicação: a definir.
+Publicação: guardada para outra data. Em 24/12 a Andréa pediu a versão de Natal (pasta motion-natal-conquistas).
 
 ## Slides e cenas
 
