@@ -12,7 +12,7 @@ Arte refinada em tom quente: véu escuro quente, título em Cormorant Garamond c
 Pessoas inventadas pelo Higgsfield (não são pessoas reais), sorrindo e brindando. Sem marca de terceiros. Ao postar, marcar "Rótulo de IA".
 O texto fica na metade de cima e a cena na de baixo. Nenhum slide tem fade de entrada: o primeiro quadro de cada um já mostra a cena e o texto (o do slide 1 é a capa no feed).
 
-Publicação: Instagram @educ.academica, quinta 24/12/2026 às 20h30 de Belém, sem collab, com rótulo de IA (pedido da Andréa: "No Instagram da Educ programar para 20:30"). Agendada nesta sessão do Claude (tarefa trig_01QBgoeEfAr4RdYJzUk65bjG). Em 24/12 de manhã a conta da Educ ainda não estava conectada ao Windsor; precisa estar até a hora de publicar.
+Publicação: publicado no Instagram @educ.academica na quinta 24/12/2026 às 11h08 de Belém (14:08 UTC), pelo Windsor, sem collab, com rótulo de IA. Estava agendado para 20h30; antecipado a pedido da Andréa ("Post agora") depois de ver que os posts da noite da Educ alcançam menos (carrosséis às 12h: média de uns 31 contas; carrossel às 19h de 22/12: 23; reels de dia: 130 a 190; reel às 18h: 50). O agendamento das 20h30 foi cancelado. Conta da Educ no Windsor: 17841436074134066.
 Links públicos dos slides, na ordem (Higgsfield):
 1. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/06521b73-6f9a-4099-8a36-adc2e6e8fc3f.mp4
 2. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/c801823e-9f68-42f5-b23f-af61f39b4145.mp4
