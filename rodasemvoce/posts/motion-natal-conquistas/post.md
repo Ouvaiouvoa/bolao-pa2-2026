@@ -2,7 +2,7 @@
 
 Substitui "A pausa" (pasta motion-pausa, guardada). Em 24/12 a Andréa pediu para melhorar: "colocar pessoas e ter uma mensagem estilo da Educ, de conquista", e uma vinheta do Grupo Vértice no fim. Aprovou 5 cenas diferentes (390 créditos de vídeo), como no carrossel de Natal da Educ.
 
-Publicação: agendada para 24/12/2026 às 18h de Belém (21h UTC), em collab com @grupo.verticegestao, com rótulo de IA, no lugar de "A pausa" (mesmo agendamento, trig_01Sffs1NPNSATQTuF9T4UknW, com o texto trocado em 24/12 às 15h30 de Belém e os links trocados às 15h41, depois do ajuste do topo, o do slide 6 às 16h20, com a vinheta "a luz de 2027", os 6 às 17h28, com a música de Natal em sequência, e os 6 às 17h41, sem o fade preto no fim dos slides e com a vinheta emendada no slide 5).
+Publicação: publicado em 24/12/2026 às 18h02 de Belém (21h02 UTC), em collab com @grupo.verticegestao (convite pendente até o Grupo Vértice aceitar), com rótulo de IA, no lugar de "A pausa": https://www.instagram.com/p/DhWH0TzDsqp/ (media_id 18100898753689136). Versão final: os 6 links enviados às 17h41, sem o fade preto no fim dos slides e com a vinheta emendada no slide 5. A chamada deu timeout de 60 s e publicou assim mesmo (conferido no histórico de ações e no get_data antes de qualquer nova tentativa).
 
 Vídeos hospedados no Higgsfield (versão só com @grupo.verticegestao no topo, enviados em 24/12, conferidos com 200 video/mp4 e o mesmo tamanho dos arquivos):
 1. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/1e41b8ce-1893-4e37-9244-4b0947f65e8e.mp4
