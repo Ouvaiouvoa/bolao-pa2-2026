@@ -16,6 +16,7 @@
 // Uso:
 //   node vinheta.js previa [tempos]  -> png/vinheta-<t>s.png (padrão 0, 1, 2.7, 3.4, 4.6, 5.8)
 //   node vinheta.js                  -> mp4/slide-6.mp4 (6 s, 1080x1350, 30 qps, com som)
+//   node vinheta.js som              -> troca só o som de mp4/slide-6.mp4 já pronto (depois de node montar.js som)
 
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -28,6 +29,7 @@ const b64 = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('bas
 const FONTE = path.join(DIR, '..', '..', 'previas', 'assets', 'inter-latin.woff2');
 const DUR = 6;
 const QPS = 30;
+const INICIO_TRILHA = 1.3; // igual ao montar.js
 const SIMB = b64(A('vertice-simbolo-recorte.png'), 'image/png');
 const SOLIDO = b64(A('vertice-simbolo-solido.png'), 'image/png');
 const NOME = b64(A('vertice-nome-recorte.png'), 'image/png');
@@ -219,10 +221,11 @@ window.desenhar=function(t){
     console.log('ok:', tempos.map((t) => `png/vinheta-${String(t).replace('.', '_')}s.png`).join(' '));
     return;
   }
+  const soSom = process.argv[2] === 'som';
   const tmp = path.join(DIR, 'png', 'quadros-vinheta');
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp, { recursive: true });
-  for (let i = 0; i < DUR * QPS; i++) {
+  for (let i = 0; i < (soSom ? 0 : DUR * QPS); i++) {
     await pg.evaluate((x) => window.desenhar(x), i / QPS);
     await pg.screenshot({ path: path.join(tmp, `q${String(i).padStart(4, '0')}.png`) });
   }
@@ -235,26 +238,33 @@ window.desenhar=function(t){
     sino(4.25, 523, 0.12), sino(4.25, 1047, 0.12), sino(4.31, 1319, 0.11), sino(4.37, 1568, 0.11), sino(4.43, 2093, 0.07), sino(4.25, 3136, 0.03)].join('+');
   const whoosh = "volume='0.5*exp(-pow((t-0.55)/0.32,2))':eval=frame";
   const estalo = "volume='if(between(t,2.45,4.2),0.10*pow(0.5+0.5*sin(2*PI*31*t),6)*(0.6+0.4*sin(2*PI*7*t)),0)':eval=frame";
+  // Música: continua a trilha exatamente de onde o slide 5 parou (mesma conta do montar.js), sem fade de entrada;
+  // o fim da trilha de Natal cai aqui e fecha a música.
   const trilha = path.join(DIR, 'cenas', 'trilha-norm.wav');
   let musica = [], mistura = '[s][w][e]amix=inputs=3:normalize=0';
   if (fs.existsSync(trilha)) {
-    const durTrilha = parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', trilha]).toString());
-    musica = ['-ss', Math.max(0, durTrilha - DUR).toFixed(3), '-t', String(DUR), '-i', trilha];
-    mistura = '[4:a]afade=t=in:d=0.3,volume=0.9[m];[s][w][e][m]amix=inputs=4:normalize=0';
+    const duracao = (f) => parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
+    const inicio = INICIO_TRILHA + [1, 2, 3, 4, 5].reduce((a, n) => a + duracao(path.join(DIR, 'cenas', `video-${n}.mp4`)), 0);
+    musica = ['-ss', inicio.toFixed(3), '-t', String(DUR), '-i', trilha];
+    mistura = '[4:a]afade=t=in:d=0.02,volume=0.9[m];[s][w][e][m]amix=inputs=4:normalize=0';
   } else console.warn('sem cenas/trilha-norm.wav (rode node montar.js antes): a vinheta sai sem a música');
   fs.mkdirSync(path.join(DIR, 'mp4'), { recursive: true });
   const saida = path.join(DIR, 'mp4', 'slide-6.mp4');
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(QPS), '-i', path.join(tmp, 'q%04d.png'),
+  const pronto = saida.replace(/\.mp4$/, '-imagem.mp4');
+  if (soSom) fs.copyFileSync(saida, pronto);
+  const imagem = soSom ? ['-i', pronto] : ['-framerate', String(QPS), '-i', path.join(tmp, 'q%04d.png')];
+  execFileSync('ffmpeg', ['-y', '-v', 'error', ...imagem,
     '-f', 'lavfi', '-i', `aevalsrc='${som}|${som}':s=48000:d=${DUR}`,
     '-f', 'lavfi', '-i', `anoisesrc=color=pink:amplitude=0.6:sample_rate=48000:duration=${DUR}`,
     '-f', 'lavfi', '-i', `anoisesrc=color=white:amplitude=0.6:sample_rate=48000:duration=${DUR}`,
     ...musica,
-    '-filter_complex', `[0:v]format=yuv420p[v];[1:a]aecho=0.8:0.6:70|140:0.25|0.15[s];`
+    '-filter_complex', `${soSom ? '' : '[0:v]format=yuv420p[v];'}[1:a]aecho=0.8:0.6:70|140:0.25|0.15[s];`
       + `[2:a]bandpass=f=900:width_type=o:w=2,${whoosh},pan=stereo|c0=c0|c1=c0[w];`
       + `[3:a]highpass=f=3500,${estalo},pan=stereo|c0=c0|c1=c0[e];`
-      + `${mistura},afade=t=out:st=5.4:d=0.6,volume=1.8[a]`,
-    '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-c:a', 'aac', '-b:a', '160k',
+      + `${mistura},afade=t=out:st=5.4:d=0.6,volume=1.35[a]`,
+    '-map', soSom ? '0:v' : '[v]', '-map', '[a]', ...(soSom ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'slow', '-crf', '17']), '-c:a', 'aac', '-b:a', '160k',
     '-movflags', '+faststart', '-t', String(DUR), saida], { stdio: 'inherit' });
   fs.rmSync(tmp, { recursive: true, force: true });
+  fs.rmSync(pronto, { force: true });
   console.log('ok:', saida);
 })();

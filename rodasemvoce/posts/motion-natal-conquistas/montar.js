@@ -4,11 +4,14 @@
 // Estilo @rodasemvoce: frase branca no topo (Inter fina + negrito), só @grupo.verticegestao no topo (pedido da Andréa: a arte não leva o @rodasemvoce), contador N/6,
 // ponto final verde #00C87A no último slide. Slide 6 é a vinheta do Grupo Vértice (vinheta.js).
 // Nenhum slide entra com fade: o primeiro quadro de cada um já mostra a cena e o texto (o do slide 1 é a capa).
-// Música: cenas/trilha.mp3, normalizada em cenas/trilha-norm.wav; cada slide leva os 6 s seguintes da trilha.
+// Música: cenas/trilha.mp3 (instrumental de Natal), normalizada em cenas/trilha-norm.wav. A trilha corre em sequência, sem pausa
+// (pedido da Andréa em 24/12): cada slide leva exatamente o trecho seguinte ao do slide anterior, a partir de INICIO_TRILHA,
+// sem fade de entrada nem de saída (só 20 ms para não estalar), e a vinheta (vinheta.js) leva o trecho final, que fecha a música.
 //
 // Uso:
 //   node montar.js previa   -> png/previa-N.png (texto sobre cenas/quadro-N.png, para revisar rápido)
 //   node montar.js          -> mp4/slide-1..5.mp4 (texto sobre cenas/video-N.mp4, 1080x1350, com música)
+//   node montar.js som      -> troca só a música de mp4/slide-1..5.mp4 já prontos (a imagem fica igual)
 
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -22,6 +25,8 @@ const quadro = (n) => path.join(DIR, 'cenas', `quadro-${n}.png`);
 const video = (n) => path.join(DIR, 'cenas', `video-${n}.mp4`);
 const TRILHA = path.join(DIR, 'cenas', 'trilha.mp3');
 const TRILHA_NORM = path.join(DIR, 'cenas', 'trilha-norm.wav');
+// A trilha de 38 s fecha sozinha por volta de 37,5 s: começando em 1,3 s, o fim dela cai no fim da vinheta.
+const INICIO_TRILHA = 1.3;
 const b64 = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('base64')}`;
 
 const SLIDES = [
@@ -85,25 +90,37 @@ async function renderizar(comFundo, pasta, nomeArq) {
   }
   const faltam = SLIDES.map((_, i) => video(i + 1)).filter((f) => !fs.existsSync(f));
   if (faltam.length) { console.error(`falta ${faltam.join(', ')}`); process.exit(1); }
-  const camadas = await renderizar(false, 'png', (n) => `camada-${n}.png`);
+  const soSom = process.argv[2] === 'som';
+  const camadas = soSom ? SLIDES.map(() => null) : await renderizar(false, 'png', (n) => `camada-${n}.png`);
   const trilha = fs.existsSync(TRILHA);
   if (trilha) {
     execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', TRILHA, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-ac', '2', TRILHA_NORM]);
-  } else console.warn('sem cenas/trilha.mp3: os slides saem sem música');
+  } else if (soSom) { console.error('falta cenas/trilha.mp3'); process.exit(1); } else console.warn('sem cenas/trilha.mp3: os slides saem sem música');
   fs.mkdirSync(path.join(DIR, 'mp4'), { recursive: true });
+  const duracao = (f) => parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
+  let inicio = INICIO_TRILHA;
   camadas.forEach((camada, i) => {
     const v = video(i + 1);
-    const dur = parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v]).toString());
+    const dur = duracao(v);
     const saida = path.join(DIR, 'mp4', `slide-${i + 1}.mp4`);
+    // Música: o trecho seguinte da trilha, sem fade (só 20 ms nas pontas para não estalar).
+    const som = `afade=t=in:d=0.02,afade=t=out:st=${(dur - 0.02).toFixed(3)}:d=0.02`;
+    const trecho = ['-ss', inicio.toFixed(3), '-t', dur.toFixed(3), '-i', TRILHA_NORM];
+    inicio += dur;
+    if (soSom) {
+      const tmp = saida.replace(/\.mp4$/, '-tmp.mp4');
+      execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', saida, ...trecho, '-filter_complex', `[1:a]${som}[a]`, '-map', '0:v', '-map', '[a]',
+        '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', tmp], { stdio: 'inherit' });
+      fs.renameSync(tmp, saida);
+      console.log('ok (música trocada):', saida);
+      return;
+    }
     // Fundo: preenche 1080x1350 e sai com um fade curto para o loop não dar pulo seco. Sem fade de entrada.
     const filtro = `[0:v]scale=1080:1350:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1350,setsar=1,`
       + `fade=t=out:st=${(dur - 0.45).toFixed(2)}:d=0.45[f];[f][1:v]overlay=0:0,format=yuv420p[v]`;
     const args = ['-y', '-v', 'error', '-i', v, '-i', camada];
-    const somSai = `afade=t=out:st=${(dur - 0.45).toFixed(2)}:d=0.45`;
     if (trilha) {
-      // A música entra rápido (0,3 s) e sai junto com a imagem.
-      args.push('-ss', String(i * 6), '-t', dur.toFixed(3), '-i', TRILHA_NORM,
-        '-filter_complex', `${filtro};[2:a]afade=t=in:d=0.3,${somSai}[a]`, '-map', '[v]', '-map', '[a]', '-c:a', 'aac', '-b:a', '192k');
+      args.push(...trecho, '-filter_complex', `${filtro};[2:a]${som}[a]`, '-map', '[v]', '-map', '[a]', '-c:a', 'aac', '-b:a', '192k');
     } else {
       args.push('-filter_complex', filtro, '-map', '[v]');
     }
