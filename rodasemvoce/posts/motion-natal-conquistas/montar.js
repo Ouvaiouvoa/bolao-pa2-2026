@@ -3,7 +3,7 @@
 // e uma cena por slide, no tom de conquista do carrossel de Natal da Educ.
 // Estilo @rodasemvoce: frase branca no topo (Inter fina + negrito), só @grupo.verticegestao no topo (pedido da Andréa: a arte não leva o @rodasemvoce), contador N/6,
 // ponto final verde #00C87A no último slide. Slide 6 é a vinheta do Grupo Vértice (vinheta.js).
-// Nenhum slide entra com fade: o primeiro quadro de cada um já mostra a cena e o texto (o do slide 1 é a capa).
+// Nenhum slide entra nem sai com fade (sem tela preta na troca): o primeiro quadro de cada um já mostra a cena e o texto (o do slide 1 é a capa).
 // Música: cenas/trilha.mp3 (instrumental de Natal), normalizada em cenas/trilha-norm.wav. A trilha corre em sequência, sem pausa
 // (pedido da Andréa em 24/12): cada slide leva exatamente o trecho seguinte ao do slide anterior, a partir de INICIO_TRILHA,
 // sem fade de entrada nem de saída (só 20 ms para não estalar), e a vinheta (vinheta.js) leva o trecho final, que fecha a música.
@@ -115,9 +115,9 @@ async function renderizar(comFundo, pasta, nomeArq) {
       console.log('ok (música trocada):', saida);
       return;
     }
-    // Fundo: preenche 1080x1350 e sai com um fade curto para o loop não dar pulo seco. Sem fade de entrada.
-    const filtro = `[0:v]scale=1080:1350:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1350,setsar=1,`
-      + `fade=t=out:st=${(dur - 0.45).toFixed(2)}:d=0.45[f];[f][1:v]overlay=0:0,format=yuv420p[v]`;
+    // Fundo: preenche 1080x1350. Sem fade de entrada nem de saída: nada de tela preta entre um slide e outro (pedido da Andréa em 24/12).
+    const filtro = `[0:v]scale=1080:1350:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1350,setsar=1[f];`
+      + `[f][1:v]overlay=0:0,format=yuv420p[v]`;
     const args = ['-y', '-v', 'error', '-i', v, '-i', camada];
     if (trilha) {
       args.push(...trecho, '-filter_complex', `${filtro};[2:a]${som}[a]`, '-map', '[v]', '-map', '[a]', '-c:a', 'aac', '-b:a', '192k');
