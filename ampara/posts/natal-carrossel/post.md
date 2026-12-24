@@ -40,7 +40,10 @@ Feliz Natal, de toda a equipe AmparA. 💛🎄
 
 ## Publicação
 
-Ainda não publicado. O Instagram @amparabeneficios.pa não está conectado ao Windsor (só @rodasemvoce e @educ.academica estão).
+Publicado em 24/12/2026 às 19h00 (Belém), 22:00:17 UTC, no @amparabeneficios.pa: https://www.instagram.com/p/DhWOcf2kcIu/ (media_id 18003701675827603, CAROUSEL_ALBUM), com o rótulo de IA e sem collab. A chamada ao Windsor passou de 60 s, mas a publicação deu certo (conferido no histórico de ações e no get_data antes de qualquer nova tentativa: um post só).
+A Andréa conectou o @amparabeneficios.pa ao Windsor nesse dia, na mesma conta da Roda e da Educ (id da conta: 17841476790803283).
+
+Histórico:
 
 Em 24/12/2026, 18h52 (Belém), a Andréa pediu "Publique". Os 6 slides foram enviados ao Higgsfield (links públicos, conferidos: 200, video/mp4, tamanhos iguais aos arquivos):
 
@@ -50,5 +53,3 @@ Em 24/12/2026, 18h52 (Belém), a Andréa pediu "Publique". Os 6 slides foram env
 4. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/3265c6ce-bf27-4f07-ab01-e869e12aea2c.mp4
 5. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/ef465674-7bd0-4a14-a3aa-9681e5c96737.mp4
 6. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/8bb7f381-03fb-420f-8f83-62e62400aad6.mp4
-
-Falta a conta da AmparA ser conectada ao Windsor para publicar (instagram create_carousel_post, is_ai_generated true, sem collab).
