@@ -28,6 +28,8 @@ node video.js
 
 ## Envio
 
+Aprovado pela Andréa em 24/12/2026 às 18h05 de Belém, para mandar aos clientes pelo WhatsApp (versão do commit cf220bd).
+
 Para mandar no WhatsApp: o arquivo tem menos de 16 MB, então vai como vídeo normal. Sugestão de mensagem junto:
 
 > Que 2026 tenha sido de conquistas e que 2027 traga novos começos. Feliz Natal, de toda a equipe Educ.
