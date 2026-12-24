@@ -1,8 +1,9 @@
 // Carrossel de Natal da Educ "As conquistas de 2026" (5 slides em vídeo).
-// Cada slide tem a sua cena (Higgsfield): o presente, as luzinhas que desembolam, a tese aprovada,
-// a árvore de livros com a estrela, o ponto final que vira estrela.
-// Arte no padrão do carrossel da Educ: azul-tinta, selo "EDUC · NATAL 2026" no topo, título em
-// Montserrat 800 caixa alta com o acento em ciano, texto curto embaixo, @educ.academica e N/5 no rodapé.
+// Cada slide tem a sua cena (Higgsfield), com gente sorrindo e brindando: o brinde da turma, a banca que
+// aprovou, o capítulo que destravou, a família brindando, as taças de 2027.
+// Arte no formato do carrossel da Educ (selo "EDUC · NATAL 2026" no topo, título em Montserrat 800 caixa alta,
+// texto curto embaixo, @educ.academica e N/5 no rodapé), mas em tom quente de Natal: véu escuro quente
+// no lugar do azul e o acento no amarelo da paleta da Educ (#EFDA25). O ponto do selo segue ciano.
 // O título diminui sozinho (até 64 px) quando uma linha não cabe na margem.
 // O slide 1 não tem fade de entrada: o primeiro quadro dele é a capa no feed e precisa mostrar a cena e o texto.
 //
@@ -25,11 +26,11 @@ const b64 = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('bas
 
 // <c> marca a parte do título em ciano.
 const SLIDES = [
-  { titulo: 'O melhor presente<br>deste Natal<br><c>tem a sua autoria.</c>', texto: 'Olha quanta coisa<br>2026 guardou.' },
-  { titulo: 'O capítulo<br>que travou<br><c>destravou.</c>', texto: 'Um fio de cada vez.' },
-  { titulo: 'A banca<br><c>aprovou.</c>', texto: 'E aquela defesa<br>virou história.' },
-  { titulo: 'E em cada linha<br><c>tinha alguém<br>do seu lado.</c>', texto: 'Foi uma honra<br>caminhar com você.' },
-  { titulo: 'Que 2027 seja<br>o ano do seu<br><c>ponto final.</c>', texto: 'Feliz Natal,<br>da Educ para você.' },
+  { titulo: 'Este Natal tem<br><c>brinde de quem<br>conquistou.</c>', texto: 'E 2026 foi ano de conquista.' },
+  { titulo: 'Teve banca<br><c>que aprovou.</c>', texto: 'E sorriso que não<br>saiu mais do rosto.' },
+  { titulo: 'Teve capítulo<br><c>que destravou.</c>', texto: 'E noite de sono<br>que voltou.' },
+  { titulo: 'Teve família<br><c>brindando junto.</c>', texto: 'E a Educ com a honra<br>de caminhar do seu lado.' },
+  { titulo: 'Em 2027,<br><c>novos começos.<br>Novas conquistas.</c>', texto: 'Feliz Natal,<br>da Educ para você.' },
 ];
 
 const fonte = b64(path.join(FONTES, 'montserrat-latin.woff2'), 'font/woff2');
@@ -43,16 +44,16 @@ html,body{background:transparent}
 body{width:1080px;height:1350px;overflow:hidden;position:relative;font-family:Montserrat,sans-serif;color:#F9F9F9}
 .cena{position:absolute;inset:0;background:url(${comFundo ? b64(quadro(n), 'image/png') : ''}) center/cover no-repeat}
 .veu{position:absolute;inset:0;background:
-  linear-gradient(180deg,rgba(13,24,62,.86) 0%,rgba(13,24,62,.70) 26%,rgba(13,24,62,.30) 44%,rgba(13,24,62,0) 56%),
-  linear-gradient(0deg,rgba(13,24,62,.62) 0%,rgba(13,24,62,0) 14%)}
+  linear-gradient(180deg,rgba(24,13,6,.80) 0%,rgba(24,13,6,.62) 26%,rgba(24,13,6,.26) 44%,rgba(24,13,6,0) 56%),
+  linear-gradient(0deg,rgba(24,13,6,.60) 0%,rgba(24,13,6,0) 14%)}
 .selo{position:absolute;top:70px;left:80px;display:flex;align-items:center;gap:14px;text-shadow:0 1px 10px rgba(0,0,0,.4)}
 .selo b{font-size:27px;font-weight:800;letter-spacing:.12em}
 .selo i{width:9px;height:9px;border-radius:50%;background:#04D9EC}
 .selo span{font-size:21px;font-weight:500;letter-spacing:.28em;opacity:.9}
 .bloco{position:absolute;top:170px;left:80px;right:80px}
-.titulo{font-size:86px;line-height:1.04;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 2px 24px rgba(5,10,30,.55)}
-.titulo .c{color:#04D9EC}
-.texto{margin-top:30px;font-size:36px;line-height:1.34;font-weight:500;opacity:.92;white-space:nowrap;text-shadow:0 2px 18px rgba(5,10,30,.7)}
+.titulo{font-size:86px;line-height:1.04;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 2px 24px rgba(20,10,4,.6)}
+.titulo .c{color:#EFDA25}
+.texto{margin-top:30px;font-size:36px;line-height:1.34;font-weight:500;opacity:.92;white-space:nowrap;text-shadow:0 2px 18px rgba(20,10,4,.75)}
 .rodape{position:absolute;bottom:58px;left:80px;right:80px;display:flex;justify-content:space-between;font-size:25px;font-weight:500;opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.5)}
 </style></head><body>${comFundo ? '<div class="cena"></div>' : ''}<div class="veu"></div>
 <div class="selo"><b>EDUC</b><i></i><span>NATAL 2026</span></div>
