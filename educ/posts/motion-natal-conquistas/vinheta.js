@@ -2,7 +2,7 @@
 // O logo oficial da Educ (assets/logo-educ-branca.png) aparece em dourado, o gorro de Natal (assets/gorro-natal.png,
 // foto de veludo vinho com pelúcia e cordão dourado, gerada no Higgsfield e recortada) cai em cima do cérebro, sai uma chuva de confete dourado e entram "Feliz Natal" e "novos começos em 2027".
 // O resto é desenhado aqui, quadro a quadro, sem IA: o logo fica exatamente como é.
-// O som (dois sininhos) é sintetizado pelo ffmpeg.
+// O som: dois sininhos sintetizados pelo ffmpeg, por cima do fim da trilha do carrossel (se ela já estiver em cenas/).
 //
 // Uso:
 //   node vinheta.js previa  -> png/vinheta-2_2s.png e png/vinheta-4_5s.png (dois quadros, para revisar)
@@ -124,11 +124,20 @@ window.desenhar=function(t){
   const sino = (t0, f, g) => `${g}*sin(2*PI*${f}*t)*exp(-3.2*(t-${t0}))*gte(t,${t0})`;
   const som = [sino(0.45, 784, 0.16), sino(0.45, 1175, 0.09), sino(2.1, 1047, 0.15), sino(2.18, 1319, 0.14),
     sino(2.26, 1568, 0.13), sino(2.34, 2093, 0.07), sino(2.1, 3136, 0.03)].join('+');
+  // Música: os últimos 6 s da trilha (cenas/trilha-norm.wav, que o montar.js prepara), por baixo dos sininhos.
+  const trilha = path.join(DIR, 'cenas', 'trilha-norm.wav');
+  let musica = [], mistura = '';
+  if (fs.existsSync(trilha)) {
+    const durTrilha = parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', trilha]).toString());
+    musica = ['-ss', Math.max(0, durTrilha - DUR).toFixed(3), '-t', String(DUR), '-i', trilha];
+    mistura = '[s];[2:a]afade=t=in:d=0.3,volume=0.9[m];[s][m]amix=inputs=2:normalize=0';
+  } else console.warn('sem cenas/trilha-norm.wav (rode node montar.js antes): a vinheta sai só com os sininhos');
   fs.mkdirSync(path.join(DIR, 'mp4'), { recursive: true });
   const saida = path.join(DIR, 'mp4', 'slide-6.mp4');
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(QPS), '-i', path.join(tmp, 'q%04d.png'),
     '-f', 'lavfi', '-i', `aevalsrc='${som}|${som}':s=48000:d=${DUR}`,
-    '-filter_complex', '[0:v]fade=t=in:st=0:d=0.35,format=yuv420p[v];[1:a]aecho=0.8:0.6:70|140:0.25|0.15,afade=t=out:st=5.4:d=0.6[a]',
+    ...musica,
+    '-filter_complex', `[0:v]format=yuv420p[v];[1:a]aecho=0.8:0.6:70|140:0.25|0.15${mistura},afade=t=out:st=5.4:d=0.6,volume=1.9[a]`,
     '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-c:a', 'aac', '-b:a', '160k',
     '-movflags', '+faststart', '-t', String(DUR), saida], { stdio: 'inherit' });
   fs.rmSync(tmp, { recursive: true, force: true });

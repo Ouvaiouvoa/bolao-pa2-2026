@@ -6,9 +6,13 @@
 // dourado metálico, selo fino e espaçado no topo (EDUC, um fio dourado e NATAL 2026), texto em Montserrat
 // leve, @educ.academica e N/6 no rodapé.
 // O título diminui sozinho (até 80 px) quando uma linha não cabe na margem.
-// O slide 1 não tem fade de entrada: o primeiro quadro dele é a capa no feed e precisa mostrar a cena e o texto.
+// Nenhum slide tem fade de entrada: o primeiro quadro do slide 1 é a capa no feed, e o dos outros é o que aparece
+// enquanto a pessoa arrasta. Todos precisam abrir já na cena com o texto, nunca no preto.
 //
 // Cenas: cenas/quadro-N.png (primeiro quadro) e cenas/video-N.mp4 (vídeo), N de 1 a 5.
+// Som: cenas/trilha.mp3, trilha instrumental gerada no Higgsfield. Ela é normalizada (cenas/trilha-norm.wav) e
+// cada slide leva o trecho seguinte dela (slide 1 de 0 a 6 s, slide 2 de 6 a 12 s...), então quem passa os slides
+// no ritmo ouve a música seguindo. A vinheta (slide 6) leva os últimos 6 s, que fecham no acorde final.
 //
 // Uso:
 //   node montar.js previa   -> png/previa-N.png (texto sobre o primeiro quadro, para revisar rápido)
@@ -26,6 +30,8 @@ const quadro = (n) => path.join(DIR, 'cenas', `quadro-${n}.png`);
 const video = (n) => path.join(DIR, 'cenas', `video-${n}.mp4`);
 const b64 = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('base64')}`;
 const TOTAL = 6;
+const TRILHA = path.join(DIR, 'cenas', 'trilha.mp3');
+const TRILHA_NORM = path.join(DIR, 'cenas', 'trilha-norm.wav');
 
 // <c> marca a parte do título em itálico dourado.
 const SLIDES = [
@@ -112,21 +118,32 @@ async function renderizar(comFundo, pasta, nomeArq) {
   const faltam = SLIDES.map((_, i) => video(i + 1)).filter((f) => !fs.existsSync(f));
   if (faltam.length) { console.error(`falta ${faltam.join(', ')}`); process.exit(1); }
   const camadas = await renderizar(false, 'png', (n) => `camada-${n}.png`);
+  const trilha = fs.existsSync(TRILHA);
+  if (trilha) {
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', TRILHA, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-ac', '2', TRILHA_NORM]);
+  } else console.warn('sem cenas/trilha.mp3: os slides saem sem música');
   fs.mkdirSync(path.join(DIR, 'mp4'), { recursive: true });
   camadas.forEach((camada, i) => {
     const v = video(i + 1);
     const dur = parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v]).toString());
     const temAudio = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', v]).toString().trim() !== '';
     const saida = path.join(DIR, 'mp4', `slide-${i + 1}.mp4`);
-    // Fundo: preenche 1080x1350 e sai com um fade curto para o loop não dar pulo seco.
-    // Slides 2 a 5 também entram com fade; o slide 1 não, porque o primeiro quadro dele é a capa.
-    const entra = i === 0 ? '' : 'fade=t=in:st=0:d=0.35,';
+    // Fundo: preenche 1080x1350 e sai com um fade curto para o loop não dar pulo seco. Sem fade de entrada.
+    const entra = '';
     const filtro = `[0:v]scale=1080:1350:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1350,setsar=1,`
       + `${entra}fade=t=out:st=${(dur - 0.45).toFixed(2)}:d=0.45[f];[f][1:v]overlay=0:0,format=yuv420p[v]`;
-    const args = ['-y', '-v', 'error', '-i', v, '-i', camada, '-filter_complex', filtro, '-map', '[v]'];
-    const somEntra = i === 0 ? '' : 'afade=t=in:d=0.35,';
-    if (temAudio) args.push('-map', '0:a', '-c:a', 'aac', '-b:a', '160k', '-af', `${somEntra}afade=t=out:st=${(dur - 0.45).toFixed(2)}:d=0.45`);
-    args.push('-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-movflags', '+faststart', saida);
+    const args = ['-y', '-v', 'error', '-i', v, '-i', camada];
+    const somSai = `afade=t=out:st=${(dur - 0.45).toFixed(2)}:d=0.45`;
+    if (trilha) {
+      // A música entra rápido (0,3 s) e sai junto com a imagem. O som do vídeo, se houver, fica de fora.
+      args.push('-ss', String(i * 6), '-t', dur.toFixed(3), '-i', TRILHA_NORM,
+        '-filter_complex', `${filtro};[2:a]afade=t=in:d=0.3,${somSai}[a]`, '-map', '[v]', '-map', '[a]', '-c:a', 'aac', '-b:a', '192k');
+    } else {
+      args.push('-filter_complex', filtro, '-map', '[v]');
+      const somEntra = i === 0 ? '' : 'afade=t=in:d=0.35,';
+      if (temAudio) args.push('-map', '0:a', '-c:a', 'aac', '-b:a', '160k', '-af', `${somEntra}${somSai}`);
+    }
+    args.push('-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-movflags', '+faststart', '-shortest', saida);
     execFileSync('ffmpeg', args, { stdio: 'inherit' });
     console.log('ok:', saida);
   });
