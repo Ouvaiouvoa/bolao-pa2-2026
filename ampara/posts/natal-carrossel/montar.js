@@ -1,7 +1,8 @@
 // Carrossel de Natal da AmparA "O amparo de 2026" (6 slides em vídeo, 1080x1350), no padrão do carrossel de Natal da Educ.
 // Slides 1 a 5: cada um com a sua cena (Higgsfield, pessoas inventadas, famílias do Pará sorrindo na luz dourada de Natal).
 //   O movimento é feito aqui, quadro a quadro: aproximação lenta da câmera, poeira dourada subindo e luzes piscando.
-// Slide 6: a vinheta de luz da AmparA (vinheta.js), a mesma do vídeo para clientes, em 4:5.
+//   Cada slide tem 5,4 s.
+// Slide 6: a vinheta de luz da AmparA (vinheta.js): a árvore inteira do vídeo para clientes, em 4:5.
 // Arte: véu escuro quente, título em Cormorant Garamond com o destaque em itálico dourado (o dourado #EAB308 da AmparA),
 // selo fino no topo (AMPARA com o A final dourado, um fio dourado e NATAL 2026), texto em Montserrat leve,
 // @amparabeneficios.pa e N/6 no rodapé. Texto na metade de cima, cena na de baixo.
@@ -24,7 +25,7 @@ const ASSETS = path.join(DIR, '..', '..', 'assets');
 const quadro = (n) => path.join(DIR, 'cenas', `quadro-${n}.png`);
 const b64 = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(f).toString('base64')}`;
 const TOTAL = 6;
-const DUR = 6;
+const DUR = 5.4; // 5 x 5,4 s = 27 s; a vinheta (13,2 s) leva o resto da música, que fecha no acorde final
 const QPS = 30;
 const TRILHA = path.join(DIR, 'cenas', 'trilha.mp3');
 const TRILHA_NORM = path.join(DIR, 'cenas', 'trilha-norm.wav');
@@ -79,7 +80,7 @@ window.preparar=()=>new Promise(r=>{IMG=new Image();IMG.onload=r;IMG.src='${b64(
 function luz(c,x,y,r,cor,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+cor+','+a+')');g.addColorStop(1,'rgba('+cor+',0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.28);c.fill();}
 window.desenhar=function(t){
   const c=document.getElementById('cena').getContext('2d');c.globalCompositeOperation='source-over';
-  // Aproximação lenta e contínua (sem pulo no começo): de 1,00 a 1,07 em 6 s, na direção do foco.
+  // Aproximação lenta e contínua (sem pulo no começo): de 1,00 a 1,07 no slide inteiro, na direção do foco.
   const k=1+.07*(t/${DUR}),base=Math.max(W/IMG.width,H/IMG.height),w=IMG.width*base*k,h=IMG.height*base*k;
   const fx=FOCO[0]*IMG.width*base,fy=FOCO[1]*IMG.height*base,x=-(fx*k-fx)-(IMG.width*base-W)/2,y=-(fy*k-fy)-(IMG.height*base-H)/2;
   c.drawImage(IMG,x,y,w,h);

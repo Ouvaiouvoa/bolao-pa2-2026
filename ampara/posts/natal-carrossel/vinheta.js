@@ -1,14 +1,14 @@
 // Slide 6 do carrossel de Natal da AmparA: a vinheta de luz, a mesma do vídeo para clientes
 // (ampara/posts/video-natal-clientes/video.js), refeita em 4:5 (1080x1350) para o Instagram.
-// Ela começa com a árvore de luz quase pronta (o trecho de 4,3 s a 13,5 s do vídeo), para o slide abrir já na cena,
-// nunca no preto: a luz termina a árvore, desenha o símbolo da AmparA no topo, entra "Todo Natal é feito de amparo.",
+// A árvore inteira (o vídeo de 0,3 s a 13,5 s): o slide abre com a luz já em movimento, nunca num quadro parado no preto.
+// A luz desenha o colo na base, sobe em guirlandas, desenha o símbolo da AmparA no topo, entra "Todo Natal é feito de amparo.",
 // a árvore se desfaz, o símbolo desce para o logo oficial e entram "Feliz Natal." e "AO SEU LADO EM 2027".
-// Som: o fim da trilha do carrossel (cenas/trilha-norm.wav, feita pelo montar.js), a partir de 30 s, então a música
+// Som: o fim da trilha do carrossel (cenas/trilha-norm.wav, feita pelo montar.js), a partir de 27 s, então a música
 // continua exatamente de onde o slide 5 parou; mais os sininhos.
 //
 // Uso:
-//   node vinheta.js previa [tempos]  -> png/v6-<t>s.png (tempos do vídeo original, de 4,3 a 13,5)
-//   node vinheta.js                  -> mp4/slide-6.mp4 (1080x1350, 30 qps, 9,2 s, com som)
+//   node vinheta.js previa [tempos]  -> png/v6-<t>s.png (tempos do vídeo original, de 0,3 a 13,5)
+//   node vinheta.js                  -> mp4/slide-6.mp4 (1080x1350, 30 qps, 13,2 s, com som)
 
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -18,7 +18,8 @@ const path = require('path');
 const DIR = __dirname;
 const ASSETS = path.join(DIR, '..', '..', 'assets');
 const b64 = (f, tipo) => `data:${tipo};base64,${fs.readFileSync(path.join(ASSETS, f)).toString('base64')}`;
-const INICIO = 4.3, FIM = 13.5, DUR = +(FIM - INICIO).toFixed(2); // trecho do vídeo original que vira o slide
+const INICIO = 0.3, FIM = 13.5, DUR = +(FIM - INICIO).toFixed(2); // o vídeo original quase inteiro (0,3 s: a luz já está desenhando)
+const MUSICA = 27; // onde a vinheta entra na trilha: depois dos 5 slides de 5,4 s
 const QPS = 30;
 
 // Logo: viewBox 15 80 1316 274. O símbolo (arco) ocupa x 66 a 194 e y 154 a 296 do viewBox; centro (130, 225).
@@ -166,7 +167,7 @@ window.desenhar=function(t){
   if (erros.length) { console.error(erros.join('\n')); await b.close(); process.exit(1); }
   fs.mkdirSync(path.join(DIR, 'png'), { recursive: true });
   if (previa) {
-    const tempos = (process.argv[3] || '4.3,5,5.6,7,10.2,10.9,13.4').split(',').map(Number);
+    const tempos = (process.argv[3] || '0.3,1,2.6,4.9,5.6,7,10.2,13.4').split(',').map(Number);
     for (const t of tempos) {
       await pg.evaluate((x) => window.desenhar(x), t);
       await pg.screenshot({ path: path.join(DIR, 'png', `v6-${String(t).replace('.', '_')}s.png`) });
@@ -194,7 +195,7 @@ window.desenhar=function(t){
   const entradas = ['-framerate', String(QPS), '-i', path.join(tmp, 'q%04d.png'), '-f', 'lavfi', '-i', `aevalsrc='${sinos}|${sinos}':s=48000:d=${DUR}`];
   let mistura = '[1:a]aecho=0.8:0.6:60|120:0.25|0.15[a]';
   if (fs.existsSync(trilha)) {
-    entradas.push('-ss', '30', '-t', String(DUR), '-i', trilha);
+    entradas.push('-ss', String(MUSICA), '-t', String(DUR), '-i', trilha);
     mistura = `[1:a]aecho=0.8:0.6:60|120:0.25|0.15[s];[2:a]aresample=48000,afade=t=in:d=0.02,apad[m];[s][m]amix=inputs=2:normalize=0,afade=t=out:st=${(DUR - 0.5).toFixed(2)}:d=0.5[a]`;
   } else console.warn('sem cenas/trilha-norm.wav (rode antes node montar.js): o slide sai só com os sininhos');
   fs.mkdirSync(path.join(DIR, 'mp4'), { recursive: true });
