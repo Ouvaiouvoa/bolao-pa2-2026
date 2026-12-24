@@ -12,7 +12,14 @@ Arte refinada em tom quente: véu escuro quente, título em Cormorant Garamond c
 Pessoas inventadas pelo Higgsfield (não são pessoas reais), sorrindo e brindando. Sem marca de terceiros. Ao postar, marcar "Rótulo de IA".
 O texto fica na metade de cima e a cena na de baixo. Nenhum slide tem fade de entrada: o primeiro quadro de cada um já mostra a cena e o texto (o do slide 1 é a capa no feed).
 
-Publicação: a definir (perfil e horário).
+Publicação: Instagram @educ.academica, quinta 24/12/2026 às 20h30 de Belém, sem collab, com rótulo de IA (pedido da Andréa: "No Instagram da Educ programar para 20:30"). Agendada nesta sessão do Claude (tarefa trig_01QBgoeEfAr4RdYJzUk65bjG). Em 24/12 de manhã a conta da Educ ainda não estava conectada ao Windsor; precisa estar até a hora de publicar.
+Links públicos dos slides, na ordem (Higgsfield):
+1. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/06521b73-6f9a-4099-8a36-adc2e6e8fc3f.mp4
+2. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/c801823e-9f68-42f5-b23f-af61f39b4145.mp4
+3. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/3682aab7-3ac7-42bf-a6a2-6a4c09dba219.mp4
+4. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/6ea6b9fa-6345-4080-a31d-b32b08b3e429.mp4
+5. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/76ad4d08-6e91-4335-bbb0-08b12157c9e4.mp4
+6. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/1a0b72c4-3cf9-420f-957f-5216268ea1df.mp4
 
 ## Slides e cenas
 
@@ -42,11 +49,11 @@ Nenhum slide entra com fade: todos abrem já na cena, inclusive quando a pessoa 
 Uso: `node montar.js previa` para revisar o texto sobre os primeiros quadros e `node montar.js` para gerar os slides 1 a 5 (mp4/slide-N.mp4), com os vídeos em cenas/video-N.mp4. `node vinheta.js` gera o slide 6 (mp4/slide-6.mp4) e `node vinheta.js previa` dois quadros dele para revisar.
 Logo: assets/logo-educ-branca.png, a versão branca oficial do Drive (logo_educ_branca.png, de 22/09/2026), pintada de dourado na vinheta.
 
-## Legenda (rascunho)
+## Legenda
 
 2026 teve banca que aprovou, capítulo que destravou e muita família brindando junto.
 
-Cada uma dessas conquistas tem a dedicação de quem pesquisa. A Educ teve a honra de caminhar do lado.
+Cada uma dessas conquistas tem a dedicação de quem pesquisa. E a Educ teve a honra de caminhar do seu lado.
 
 Que 2027 venha com novos começos e novas conquistas.
 
