@@ -24,7 +24,7 @@ Publicação: a definir (perfil e horário).
 | 4 | Teve família **brindando junto.** / E a Educ com a honra de caminhar do seu lado. | A família na ceia ergue as taças para a nova doutora, com o diploma na mão. | ad562297-6933-46ab-8f11-85718b97410a |
 | 5 | Em 2027, **novos começos. Novas conquistas.** / E a Educ do seu lado em cada uma delas. | Taças brindando, estrelinha soltando faísca, sorrisos e fogos ao fundo. | 3c3b7805-4214-4fec-9e60-c669a4b11b96 |
 
-| 6 | Vinheta: o logo oficial da Educ em dourado, o gorro de Natal cai no cérebro, chuva de confete dourado, **Feliz Natal** e NOVOS COMEÇOS EM 2027. | Feita aqui (vinheta.js), quadro a quadro, sem IA e sem crédito. Som de sininhos sintetizado. | |
+| 6 | Vinheta: o logo oficial da Educ em dourado, o gorro de Natal (foto de veludo vinho com pelúcia e cordão dourado) cai no cérebro, balança e assenta, chuva de confete dourado, **Feliz Natal** e NOVOS COMEÇOS EM 2027. | Feita aqui (vinheta.js), quadro a quadro. O primeiro gorro, desenhado em vetor, a Andréa achou artificial; o atual é uma foto gerada no Higgsfield (job b23f6667-8d1d-465c-b516-24041da1a5bc, recorte 54c61855-86b2-4c14-b040-be1dc619f361) em assets/gorro-natal.png. Logo sem IA. Som de sininhos sintetizado. | |
 
 Primeiros quadros: modelo padrão do Higgsfield (auto), 4:5, 2k, 1 variação cada.
 Vídeos (a gerar depois do ok da Andréa): Cinema Studio Video 3.0, 6 s, 1080p, 3:4, primeiro quadro fixo, 78 créditos cada (390 os cinco).

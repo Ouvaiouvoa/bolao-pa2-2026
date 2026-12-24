@@ -1,11 +1,11 @@
 // Vinheta de Natal da Educ (slide 6 do carrossel "As conquistas de 2026").
-// O logo oficial da Educ (assets/logo-educ-branca.png) aparece em dourado, o gorro de Natal cai em cima do
-// cérebro, sai uma chuva de confete dourado e entram "Feliz Natal" e "novos começos em 2027".
-// Tudo é desenhado aqui, quadro a quadro, sem IA: o logo fica exatamente como é.
+// O logo oficial da Educ (assets/logo-educ-branca.png) aparece em dourado, o gorro de Natal (assets/gorro-natal.png,
+// foto de veludo vinho com pelúcia e cordão dourado, gerada no Higgsfield e recortada) cai em cima do cérebro, sai uma chuva de confete dourado e entram "Feliz Natal" e "novos começos em 2027".
+// O resto é desenhado aqui, quadro a quadro, sem IA: o logo fica exatamente como é.
 // O som (dois sininhos) é sintetizado pelo ffmpeg.
 //
 // Uso:
-//   node vinheta.js previa  -> png/vinheta-previa.png (o quadro de 4,5 s, para revisar)
+//   node vinheta.js previa  -> png/vinheta-2_2s.png e png/vinheta-4_5s.png (dois quadros, para revisar)
 //   node vinheta.js         -> mp4/slide-6.mp4 (6 s, 1080x1350, 30 qps, com som)
 
 const { chromium } = require('playwright');
@@ -32,7 +32,8 @@ canvas{position:absolute;inset:0}
   mask:url(${b64('logo-educ-branca.png', 'image/png')}) center/contain no-repeat;
   background-image:linear-gradient(105deg,rgba(255,250,235,0) 40%,rgba(255,250,235,.85) 50%,rgba(255,250,235,0) 60%),${OURO};
   background-size:300% 100%,100% 100%;background-repeat:no-repeat}
-#gorro{position:absolute;left:-6px;top:-150px;width:240px;transform-origin:47% 86%}
+#gorro{position:absolute;left:12px;top:-162px;width:248px;transform-origin:41% 94%;
+  filter:drop-shadow(0 14px 16px rgba(8,4,2,.55)) drop-shadow(0 3px 4px rgba(8,4,2,.5)) saturate(.95) sepia(.08)}
 #feliz{position:absolute;left:0;right:0;top:770px;text-align:center;font-family:Cormorant,serif;font-style:italic;font-weight:500;
   font-size:132px;line-height:1;background:${OURO};-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 4px 22px rgba(0,0,0,.45))}
@@ -42,17 +43,7 @@ canvas{position:absolute;inset:0}
 </style></head><body>
 <canvas id="c" width="1080" height="1350"></canvas>
 <div id="logo"><div id="ouro"></div>
-<svg id="gorro" viewBox="0 0 260 230">
-  <defs>
-    <linearGradient id="vel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D4392F"/><stop offset=".55" stop-color="#A41E1E"/><stop offset="1" stop-color="#651010"/></linearGradient>
-    <linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF7"/><stop offset="1" stop-color="#E6DAC4"/></linearGradient>
-    <linearGradient id="fio" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9A7535"/><stop offset=".35" stop-color="#E8CF92"/><stop offset=".7" stop-color="#C9A45C"/><stop offset="1" stop-color="#F4E4B4"/></linearGradient>
-  </defs>
-  <path d="M34 176 C 48 110, 92 46, 168 34 C 206 28, 236 50, 244 96 C 228 74, 206 66, 188 74 C 172 104, 178 140, 206 176 Z" fill="url(#vel)"/>
-  <path d="M60 150 C 76 104, 110 62, 160 50" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6" stroke-linecap="round"/>
-  <rect x="18" y="162" width="210" height="44" rx="22" fill="url(#pelo)" stroke="url(#fio)" stroke-width="2.5"/>
-  <circle cx="244" cy="104" r="22" fill="url(#pelo)" stroke="url(#fio)" stroke-width="2.5"/>
-</svg></div>
+<img id="gorro" src="${b64('gorro-natal.png', 'image/png')}" alt=""></div>
 <p id="feliz">Feliz Natal</p><i id="linha"></i>
 <p id="sub">NOVOS COMEÇOS EM 2027</p>
 <p id="arroba">@educ.academica</p>
@@ -86,10 +77,14 @@ window.desenhar=function(t){
   lg.style.opacity=sai(o);lg.style.transform='scale('+(0.94+0.06*sai(o))+')';lg.style.filter='blur('+(8*(1-sai(o)))+'px)';
   const sheen=(a,b)=>cl((t-a)/(b-a));const s1=sheen(1,2),s2=sheen(4.2,5.2);const s=s2>0?s2:s1;
   document.getElementById('ouro').style.backgroundPosition=(100-s*100)+'% 0, 0 0';
-  const gr=document.getElementById('gorro'),q=cl((t-1.5)/(T_POUSO-1.5));
-  gr.style.opacity=cl((t-1.5)/.12);const e=volta(q);
-  const pulo=dt>0?Math.sin(Math.min(dt,.5)*6.28*2)*Math.exp(-dt*7)*6:0;
-  gr.style.transform='translateY('+(-420*(1-e)+pulo)+'px) rotate('+(-30+16*e)+'deg)';
+  // Gorro: cai de cima, achata um pouco ao pousar e balança até assentar, levemente inclinado.
+  const gr=document.getElementById('gorro'),q=cl((t-1.45)/(T_POUSO-1.45));
+  gr.style.opacity=cl((t-1.45)/.1);
+  const queda=q*q;
+  const amassa=dt>0?Math.sin(Math.min(dt,.18)/.18*Math.PI)*.07:0;
+  const balanco=dt>0?4.5*Math.sin(dt*13)*Math.exp(-dt*4.2):0;
+  const giro=dt>0?-6+balanco:-20+14*queda;
+  gr.style.transform='translateY('+(-470*(1-queda))+'px) rotate('+giro+'deg) scale('+(1+amassa*.6)+','+(1-amassa)+')';
   const entra=(id,a,d,dy)=>{const k=sai(cl((t-a)/d));const el=document.getElementById(id);el.style.opacity=k;el.style.transform='translateY('+(dy*(1-k))+'px)';};
   entra('feliz',2.5,.9,26);entra('linha',3.0,.7,0);entra('sub',3.1,.8,16);entra('arroba',3.5,.7,10);
 };
