@@ -41,3 +41,14 @@ Feliz Natal, de toda a equipe AmparA. 💛🎄
 ## Publicação
 
 Ainda não publicado. O Instagram @amparabeneficios.pa não está conectado ao Windsor (só @rodasemvoce e @educ.academica estão).
+
+Em 24/12/2026, 18h52 (Belém), a Andréa pediu "Publique". Os 6 slides foram enviados ao Higgsfield (links públicos, conferidos: 200, video/mp4, tamanhos iguais aos arquivos):
+
+1. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/fa67e309-635e-46fc-b8bd-7730691cbaae.mp4
+2. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/10a602cd-75db-4c43-8636-1a4a01f73dc9.mp4
+3. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/a6e43848-39b9-49f1-9ea5-4518f18ed758.mp4
+4. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/3265c6ce-bf27-4f07-ab01-e869e12aea2c.mp4
+5. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/ef465674-7bd0-4a14-a3aa-9681e5c96737.mp4
+6. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/8bb7f381-03fb-420f-8f83-62e62400aad6.mp4
+
+Falta a conta da AmparA ser conectada ao Windsor para publicar (instagram create_carousel_post, is_ai_generated true, sem collab).
