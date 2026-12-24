@@ -1,18 +1,18 @@
-# Carrossel em motion de Natal "Conquistas de 2026" (@rodasemvoce × Grupo Vértice, 24/12/2026)
+# Carrossel em motion de Natal "Conquistas de 2026" (@rodasemvoce em collab com o Grupo Vértice, 24/12/2026)
 
 Substitui "A pausa" (pasta motion-pausa, guardada). Em 24/12 a Andréa pediu para melhorar: "colocar pessoas e ter uma mensagem estilo da Educ, de conquista", e uma vinheta do Grupo Vértice no fim. Aprovou 5 cenas diferentes (390 créditos de vídeo), como no carrossel de Natal da Educ.
 
-Publicação: agendada para 24/12/2026 às 18h de Belém (21h UTC), em collab com @grupo.verticegestao, com rótulo de IA, no lugar de "A pausa" (mesmo agendamento, trig_01Sffs1NPNSATQTuF9T4UknW, com o texto trocado em 24/12 às 15h30 de Belém).
+Publicação: agendada para 24/12/2026 às 18h de Belém (21h UTC), em collab com @grupo.verticegestao, com rótulo de IA, no lugar de "A pausa" (mesmo agendamento, trig_01Sffs1NPNSATQTuF9T4UknW, com o texto trocado em 24/12 às 15h30 de Belém e os links trocados às 15h41, depois do ajuste do topo).
 
-Vídeos hospedados no Higgsfield (enviados em 24/12, conferidos com 200 video/mp4 e o mesmo tamanho dos arquivos):
-1. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/e031fe04-6eaa-426d-ae7b-71ba76d7331e.mp4
-2. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/ee50512f-c360-4ae0-a409-5c8a978fca7f.mp4
-3. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/0afd0577-64a8-43f6-ac59-0322ecdce7bc.mp4
-4. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/3f6ff4d9-04bd-4453-a6ca-9679b69b4d2e.mp4
-5. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/49597e1a-98f4-48f7-8ec6-a6927ae9187e.mp4
-6. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/c10a606f-6491-4c2a-90ee-889a97ad9b6f.mp4
+Vídeos hospedados no Higgsfield (versão só com @grupo.verticegestao no topo, enviados em 24/12, conferidos com 200 video/mp4 e o mesmo tamanho dos arquivos):
+1. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/d2ffd41c-aac1-4f68-8960-b79479d0ac41.mp4
+2. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/e4339f2d-b4f2-4047-821b-f1c052436468.mp4
+3. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/45ae75f6-0c9f-41eb-af99-81c0e492e9bf.mp4
+4. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/c0c39109-a46e-45d0-9a6d-7dfb6959176b.mp4
+5. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/09f0908d-2789-44e4-9911-42ceb75069d9.mp4
+6. https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/df56deba-b3b8-4afb-9f47-b7f1c6660749.mp4
 
-Estilo @rodasemvoce: frase branca no topo (Inter fina + negrito), "@rodasemvoce × @grupo.verticegestao" no topo de todos os slides, contador N/6, ponto final verde #00C87A no slide 5 e na vinheta. Pessoas inventadas pelo Higgsfield, sorrindo, sem rosto de ninguém real e sem marca. Nenhum slide entra com fade: o primeiro quadro de cada um já mostra a cena e o texto.
+Estilo @rodasemvoce: frase branca no topo (Inter fina + negrito), só "@grupo.verticegestao" no topo de todos os slides (a Andréa pediu em 24/12: "não é para colocar o @rodasemvoce, só Grupo Vértice"; o post sai no perfil @rodasemvoce, em collab), contador N/6, ponto final verde #00C87A no slide 5 e na vinheta. Pessoas inventadas pelo Higgsfield, sorrindo, sem rosto de ninguém real e sem marca. Nenhum slide entra com fade: o primeiro quadro de cada um já mostra a cena e o texto.
 
 | Slide | Texto | Cena | Primeiro quadro (job) | Vídeo (job) |
 |---|---|---|---|---|

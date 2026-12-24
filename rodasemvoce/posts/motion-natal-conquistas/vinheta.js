@@ -45,7 +45,7 @@ canvas{position:absolute;inset:0}
 <canvas id="c" width="1080" height="1350"></canvas>
 <div id="logo"><div id="brilho"></div></div>
 <canvas id="luz" width="1080" height="1350"></canvas>
-<p class="arroba">@rodasemvoce<span class="x">×</span>@grupo.verticegestao</p><span class="conta">6/6</span>
+<p class="arroba">@grupo.verticegestao</p><span class="conta">6/6</span>
 <p id="feliz">Feliz <b>Natal</b><i>.</i></p>
 <p id="sub">QUE 2027 SEJA DE CONQUISTAS</p>
 <script>

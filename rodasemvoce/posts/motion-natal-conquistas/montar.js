@@ -1,7 +1,7 @@
 // Carrossel em motion de Natal "Conquistas de 2026" do @rodasemvoce, em collab com o Grupo Vértice.
 // Substitui "A pausa" (mesma ideia: a pausa como conquista de quem formou o time), agora com pessoas
 // e uma cena por slide, no tom de conquista do carrossel de Natal da Educ.
-// Estilo @rodasemvoce: frase branca no topo (Inter fina + negrito), os dois perfis no topo, contador N/6,
+// Estilo @rodasemvoce: frase branca no topo (Inter fina + negrito), só @grupo.verticegestao no topo (pedido da Andréa: a arte não leva o @rodasemvoce), contador N/6,
 // ponto final verde #00C87A no último slide. Slide 6 é a vinheta do Grupo Vértice (vinheta.js).
 // Nenhum slide entra com fade: o primeiro quadro de cada um já mostra a cena e o texto (o do slide 1 é a capa).
 // Música: cenas/trilha.mp3, normalizada em cenas/trilha-norm.wav; cada slide leva os 6 s seguintes da trilha.
@@ -49,7 +49,7 @@ body{width:1080px;height:1350px;overflow:hidden;position:relative;font-family:In
 .frase i{font-style:normal;color:#00c87a}
 .sub{margin-top:24px;font-size:34px;line-height:1.3;font-weight:400;opacity:.94;white-space:nowrap}
 </style></head><body>${comFundo ? '<div class="cena"></div>' : ''}<div class="veu"></div>
-<p class="arroba">@rodasemvoce<span class="x">×</span>@grupo.verticegestao</p><span class="conta">${n}/${TOTAL}</span>
+<p class="arroba">@grupo.verticegestao</p><span class="conta">${n}/${TOTAL}</span>
 <div class="bloco"><p class="frase">${SLIDES[n - 1][0]}</p><p class="sub">${SLIDES[n - 1][1]}</p></div></body></html>`;
 
 async function renderizar(comFundo, pasta, nomeArq) {
