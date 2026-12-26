@@ -16,12 +16,9 @@ Estático para o @grupo.verticegestao, em collab com o @rodasemvoce. Primeiro po
 
 Lição de CEO Nº 01 · uma releitura do livro Manual do CEO, de Josh Kaufman.
 
-No livro, Kaufman mostra que todo sistema tem peças críticas: se uma delas falha, o resto para junto. E ele deixa um alerta que nós, líderes do Grupo Vértice, trazemos para a nossa gestão:
+No livro, Kaufman mostra que todo sistema tem peças críticas: se uma delas falha, o resto para junto. E que o plano B só funciona se for montado antes de ser necessário.
 
-"Para ser eficaz, um sistema de segurança precisa ser criado antes de você precisar dele. Se você espera precisar dele para criá-lo, já é tarde demais para fazer diferença."
-(Josh Kaufman, Manual do CEO, tradução livre)
-
-Trazendo para a nossa realidade: em muita empresa, a peça crítica não é a máquina nem o sistema. É o líder. É quem tem a única chave, quem aprova tudo, quem sabe a senha, quem resolve o que ninguém mais resolve.
+Trazendo para a nossa realidade de líderes do Grupo Vértice: em muita empresa, a peça crítica não é a máquina nem o sistema. É o líder. É quem tem a única chave, quem aprova tudo, quem sabe a senha, quem resolve o que ninguém mais resolve.
 
 Isso parece força, mas é fragilidade. A empresa só não parou ainda porque o líder ainda não faltou.
 
@@ -31,7 +28,7 @@ E você: se faltasse amanhã, o que pararia na sua empresa? Conta pra gente aqui
 
 #gestao #lideranca #manualdoceo #grupovertice #rodasemvoce
 
-Versão 2 da legenda (26/12, pedido da Andréa: releitura na voz dos líderes do Vértice, citando o livro). A citação é tradução livre do texto de Kaufman na página do conceito Fail-Safe do site oficial do livro (https://personalmba.com/failsafe/), que reproduz o capítulo de sistemas. Se houver a edição brasileira em mãos, trocar pela redação exata dela.
+Versão 3 da legenda (26/12): releitura na voz dos líderes do Vértice, sem citação literal do livro (pedido da Andréa: "Não vamos citar não"). O livro fica só como crédito na primeira linha.
 
 ## Publicação
 
