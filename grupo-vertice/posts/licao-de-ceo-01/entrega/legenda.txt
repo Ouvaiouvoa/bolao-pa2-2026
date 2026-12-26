@@ -1,14 +1,16 @@
-Lição de CEO Nº 01: o ponto único de falha.
+Lição de CEO Nº 01 · uma releitura do livro Manual do CEO, de Josh Kaufman.
 
-Toda empresa tem uma peça que, se faltar, faz o resto parar. Às vezes é um sistema, um fornecedor, uma senha. Muitas vezes, é o próprio dono ou o gerente.
+No livro, Kaufman mostra que todo sistema tem peças críticas: se uma delas falha, o resto para junto. E ele deixa um alerta que nós, líderes do Grupo Vértice, trazemos para a nossa gestão:
 
-Se só você tem a chave, abre o caixa, aprova a troca e sabe a senha do sistema, a empresa não está forte. Ela está frágil, só ainda não chegou o dia em que você não apareceu.
+"Para ser eficaz, um sistema de segurança precisa ser criado antes de você precisar dele. Se você espera precisar dele para criá-lo, já é tarde demais para fazer diferença."
+(Josh Kaufman, Manual do CEO, tradução livre)
 
-A saída não é trabalhar mais. É ter reserva: alguém do time que sabe fazer, a regra escrita e um plano B combinado antes do problema.
+Trazendo para a nossa realidade: em muita empresa, a peça crítica não é a máquina nem o sistema. É o líder. É quem tem a única chave, quem aprova tudo, quem sabe a senha, quem resolve o que ninguém mais resolve.
 
-Comece por uma pergunta: o que trava hoje se você não aparecer amanhã? Me conta aqui embaixo.
+Isso parece força, mas é fragilidade. A empresa só não parou ainda porque o líder ainda não faltou.
 
-Inspirado no livro Manual do CEO, de Josh Kaufman.
+Por isso, para nós, liderar é construir a reserva antes do problema: gente preparada para decidir, processo escrito e plano B combinado. Não para o líder sumir, mas para a empresa não depender só dele.
 
-#gestao #lideranca #varejo #empreendedorismo #manualdoceo
+E você: se faltasse amanhã, o que pararia na sua empresa? Conta pra gente aqui embaixo.
 
+#gestao #lideranca #manualdoceo #grupovertice #rodasemvoce
