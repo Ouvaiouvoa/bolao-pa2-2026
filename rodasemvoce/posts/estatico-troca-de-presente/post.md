@@ -30,4 +30,4 @@ Onde tu vais passar esta semana? Me conta aqui embaixo.
 
 ## Publicação
 
-Ainda não publicado. Aguardando a Andréa escolher a versão.
+Agendado para hoje, 26/12/2026, às 19h30 (Belém), 22:30 UTC: a Andréa pediu "Pode ser 19:30". Vai a versão 1 (a sugerida), pela tarefa agendada trig_01Wte7tPUU5GJvFGx9oksfc2 nesta sessão (Windsor create_image_post, conta 17841402898774945, rótulo de IA).
