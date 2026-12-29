@@ -27,3 +27,5 @@ Quais são as tuas 3? Me conta aqui embaixo.
 ## Publicação
 
 Versão 2 aprovada pela Andréa em 29/12 às 10h22. Agendada para 29/12/2026 às 19h30 (Belém) no @rodasemvoce pela tarefa trig_01AokZ83JA7wz9Rz1TSUfB7i (Windsor create_image_post, conta 17841402898774945, rótulo de IA). Arte hospedada em https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/2c8a6619-3d1d-482f-8c99-71356a3e1910.png
+
+Publicado em 29/12/2026 às 20h35 (Belém), 23:35:31 UTC, versão 2, pela tarefa trig_01AokZ83JA7wz9Rz1TSUfB7i (Windsor create_image_post, conta 17841402898774945, rótulo de IA). Saiu 1h05 depois das 19h30 porque o processo da sessão reiniciou na hora da tarefa. media_id 18394979806239933. O Instagram converteu o PNG para JPEG. Link: https://www.instagram.com/p/DhjRUNHjHOc/
