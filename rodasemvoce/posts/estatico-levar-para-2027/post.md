@@ -6,7 +6,7 @@ Mesmo layout do estatico-caixa-mais-caro (cena realista com contradição + perg
 
 - Frase: "Tu vais levar para **2027** tudo o que **só passa por ti**?"
 - Cena planejada: executiva de terninho carregando uma pilha enorme de caixas, pastas, celular e chaves numa festa de virada no escritório, com o time brindando de mãos livres ao fundo. Sem texto, números ou marcas.
-- Situação em 29/12, 8h20: a cena não foi gerada porque o Higgsfield ficou sem créditos (0,29). O prompt está abaixo.
+- Cenas geradas em 29/12 às 10h18 (Belém), 1,5 crédito, nano_banana_3 (model auto), 4:5, 2k: cenas/1.png = job 5d99258f-f110-46d0-84a0-d958cec8071b, cenas/2.png = job 346b621c-c80b-4814-b419-1d6b45fd1c47. `node montar.js 1` e `node montar.js 2`.
 
 Prompt: Cinematic photorealistic editorial photo. A New Year's Eve celebration in an elegant modern company office at night, warm golden bokeh lights and soft falling confetti. In the center, a confident Brazilian businesswoman in her early 40s wearing an impeccable charcoal tailored suit walks forward carrying an absurdly tall, teetering stack of cardboard archive boxes, thick binders, a clipboard, a ringing smartphone and a heavy bunch of keys, struggling to balance it all. Behind her, slightly out of focus, her well-dressed team stands relaxed and smiling, empty-handed, raising champagne glasses in a toast. Visual irony: everyone celebrates the new year free, while she carries everything alone into it. Rich contrast, deep graphite shadows with warm gold highlights and a subtle emerald green accent, shallow depth of field, 35mm lens. Subject in the upper two thirds of the frame; the lower third is dark polished floor with calm empty space. No text, no numbers, no letters, no logos, no signage, no brand names anywhere.
 
@@ -26,4 +26,4 @@ Quais são as tuas 3? Me conta aqui embaixo.
 
 ## Publicação
 
-Planejado para 29/12/2026 às 19h30 (Belém) no @rodasemvoce. Ainda não produzido.
+Planejado para 29/12/2026 às 19h30 (Belém) no @rodasemvoce. Arte pronta, esperando a aprovação da Andréa.
