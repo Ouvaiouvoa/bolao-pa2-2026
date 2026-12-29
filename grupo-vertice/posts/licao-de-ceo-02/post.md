@@ -27,4 +27,4 @@ E você: o que está parado hoje esperando por você? Conta pra gente aqui embai
 
 ## Publicação
 
-Planejado para 29/12/2026 às 20h30 (Belém). A Andréa posta pelo app do Grupo Vértice e convida o @rodasemvoce. Arte pronta, esperando a aprovação dela.
+Planejado para 29/12/2026 às 20h30 (Belém). Versão 1 aprovada pela Andréa em 29/12. Ela posta pelo app do Grupo Vértice às 20h30 e convida o @rodasemvoce (o @grupo.verticegestao não está conectado no Windsor). Arquivos: entrega/licao-de-ceo-02-versao-1.png e entrega/legenda.txt.
