@@ -32,4 +32,4 @@ Versão 3 da legenda (26/12): releitura na voz dos líderes do Vértice, sem cit
 
 ## Publicação
 
-Pendente. O @grupo.verticegestao não está conectado no Windsor; a Andréa posta pelo app e convida o @rodasemvoce como colaborador.
+Publicada pela Andréa pelo app do Grupo Vértice, em collab com o @rodasemvoce (ela confirmou em 29/12/2026). Horário e link não registrados aqui: o @grupo.verticegestao não está conectado no Windsor.
