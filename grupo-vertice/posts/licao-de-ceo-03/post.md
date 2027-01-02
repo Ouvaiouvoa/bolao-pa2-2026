@@ -37,4 +37,4 @@ E você: em qual das 5 partes passou o seu dia ontem? Conta pra gente aqui embai
 
 ## Publicação
 
-Planejado para terça 05/01/2027 às 20h30 (Belém). A Andréa posta pelo app do Grupo Vértice e convida o @rodasemvoce (o @grupo.verticegestao não está conectado no Windsor). Aguardando aprovação dela.
+Planejado para terça 05/01/2027 às 20h30 (Belém). A Andréa posta pelo app do Grupo Vértice e convida o @rodasemvoce (o @grupo.verticegestao não está conectado no Windsor). Aprovado pela Andréa em 02/01/2027.
