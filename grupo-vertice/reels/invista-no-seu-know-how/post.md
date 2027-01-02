@@ -28,3 +28,5 @@ Qual dessas você vai colocar no seu plano de 2027? Conta pra gente aqui embaixo
 ## Publicação
 
 A Andréa posta pelo app do Grupo Vértice (não está conectado no Windsor), com uma música instrumental da biblioteca do Instagram.
+
+Publicado pela Andréa no @grupo.verticegestao (ela confirmou em 02/01/2027).
