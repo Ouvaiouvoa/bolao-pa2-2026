@@ -6,11 +6,12 @@ Primeiro post de 2027 do @rodasemvoce. Continua o estático de 29/12 ("escolhe 3
 
 - Só tipografia, sem crédito de IA (a Andréa pediu em 29/12 que nenhum crédito seja gasto sem autorização dela; neste post ela escolheu programar sem cena).
 - Começou como estático; a Andréa pediu "tem que ser um carrossel de 2".
-- Slide 1 (grafite #1E201F, verde #00C87A): a pergunta, contador 1/2 e "› ARRASTA PRO LADO".
-- Slide 2 (creme #F4F1EA, verde tinta #006B41): "Salva e completa com o teu time:", ficha com 3 linhas em branco (tarefa, dono, prazo) e "Tarefa sem dono volta para a tua mesa."
-- `node montar.js` gera png/slide-1.png e png/slide-2.png. Hospedados em:
-  - https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/906f258b-f870-46fe-ba49-896e0e184c4e.png
-  - https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/947e40c3-437e-4c3b-8bc7-406b692a6bb3.png
+- Depois ela pediu "deixe mais explicado": cada slide ganhou um texto de apoio.
+- Slide 1 (grafite #1E201F, verde #00C87A): a pergunta, um parágrafo lembrando o post de 29/12, contador 1/2 e "› ARRASTA PRO LADO".
+- Slide 2 (creme #F4F1EA, verde tinta #006B41): "Salva e completa com o teu time:", o que pôr em cada campo (tarefa com exemplos, dono = uma pessoa com nome, prazo = o dia em que ela faz sem te chamar), ficha com 3 linhas em branco e "Tarefa sem dono volta para a tua mesa."
+- `node montar.js` gera png/slide-1.png e png/slide-2.png. Versão publicada hospedada em:
+  - https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/17cd11ec-e4d9-4b8a-bfff-c850b55d9460.png
+  - https://d2ol7oe51mr4n9.cloudfront.net/user_3ERpbqpeAWJpP6sphQbP180eTg8/0d10f6b9-aace-47f8-958e-a288c88e07f1.png
 
 ## Legenda
 
